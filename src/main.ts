@@ -174,7 +174,8 @@ function updateProfileButtons(activeId: ProfileId): void {
     profileOpenBtn.innerHTML = `${activeProfile.emoji} ${s.profileNames[activeId]} · ⭐ ${activeProfile.totalCumulativeStars} <span class="keycap">P</span>`;
   }
   const profiles = saveManager.getAllProfiles();
-  for (const btn of profileCardButtons) {
+  for (let idx = 0; idx < profileCardButtons.length; idx++) {
+    const btn = profileCardButtons[idx];
     const id = btn.dataset.profile as ProfileId | undefined;
     const pData = profiles.find((p) => p.id === id);
     if (!id || !pData) continue;
@@ -184,7 +185,7 @@ function updateProfileButtons(activeId: ProfileId): void {
     const s3 = "⭐".repeat(pData.bestGradeByStage[2] ?? 0) || "—";
     btn.innerHTML = `
       <span style="font-size:28px">${pData.emoji}</span>
-      <span style="font-size:17px">${s.profileNames[id]}</span>
+      <span style="font-size:17px">${s.profileNames[id]} <span class="keycap">${idx + 1}</span></span>
       <span style="font-size:13px;color:#0077b6">⭐ ${pData.totalCumulativeStars} · ${charName}</span>
       <span style="font-size:11px;opacity:0.8">${s1} | ${s2} | ${s3}</span>
     `;
@@ -479,6 +480,62 @@ window.addEventListener("keydown", (e) => {
     toggleVoice();
     return;
   }
+  if (e.code === "KeyP") {
+    setProfileOpen(!profileOpen);
+    return;
+  }
+
+  // Full keyboard control inside Profile Picker modal (1-4, Arrows, Enter/Space)
+  if (profileOpen) {
+    const profileIds = profileCardButtons
+      .map((btn) => btn.dataset.profile as ProfileId | undefined)
+      .filter((id): id is ProfileId => Boolean(id));
+    if (profileIds.length > 0) {
+      const currentIdx = Math.max(0, profileIds.indexOf(saveManager.getActiveProfile().id));
+      if (e.code === "Digit1" || e.code === "Numpad1") {
+        if (profileIds[0]) switchProfile(profileIds[0]);
+        return;
+      }
+      if (e.code === "Digit2" || e.code === "Numpad2") {
+        if (profileIds[1]) switchProfile(profileIds[1]);
+        return;
+      }
+      if (e.code === "Digit3" || e.code === "Numpad3") {
+        if (profileIds[2]) switchProfile(profileIds[2]);
+        return;
+      }
+      if (e.code === "Digit4" || e.code === "Numpad4") {
+        if (profileIds[3]) switchProfile(profileIds[3]);
+        return;
+      }
+      if (e.code === "ArrowRight" || e.code === "KeyD" || e.code === "ArrowDown" || e.code === "KeyS") {
+        const nextId = profileIds[(currentIdx + 1) % profileIds.length];
+        switchProfile(nextId);
+        setProfileOpen(true);
+        return;
+      }
+      if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowUp" || e.code === "KeyW") {
+        const prevId = profileIds[(currentIdx - 1 + profileIds.length) % profileIds.length];
+        switchProfile(prevId);
+        setProfileOpen(true);
+        return;
+      }
+      if (e.code === "Enter" || e.code === "Space") {
+        setProfileOpen(false);
+        return;
+      }
+    }
+    return;
+  }
+
+  // Full keyboard control inside Help modal (Enter/Space closes)
+  if (helpOpen) {
+    if (e.code === "Enter" || e.code === "Space") {
+      setHelpOpen(false);
+    }
+    return;
+  }
+
   if (e.code === "KeyR") {
     resetStage();
     return;
@@ -528,12 +585,12 @@ window.addEventListener("keydown", (e) => {
     switchStage(5, true);
     return;
   }
-  if (e.code === "KeyL") {
+  if (e.code === "KeyL" || e.code === "BracketRight") {
     switchStage((level.currentStageIndex + 1) % STAGE_DEFINITIONS.length, true);
     return;
   }
-  if (e.code === "KeyP") {
-    setProfileOpen(!profileOpen);
+  if (e.code === "BracketLeft") {
+    switchStage((level.currentStageIndex - 1 + STAGE_DEFINITIONS.length) % STAGE_DEFINITIONS.length, true);
   }
 });
 

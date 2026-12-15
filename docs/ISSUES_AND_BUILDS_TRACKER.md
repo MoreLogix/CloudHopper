@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#31` (`2026-12-15T14:50:43.192Z`) |
+| **Build** | `#32` (`2026-12-15T14:54:04.771Z`) |
 | **Branch** | `main` |
-| **Git** | `87745e7` |
+| **Git** | `011c21f` |
+
+---
+
+## CH-0034: 100% Keyboard Control for Profile Picker & Modals (No Mouse Required) [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0034` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `controls` / `ui` |
+| **Opened At** | `2026-12-15 16:53 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#31`) |
+| **Opened Git SHA** | `011c21f` (`main`) |
+| **Closed At** | `2026-12-15 16:54 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#32`) |
+| **Last Updated** | `2026-12-15 16:54 (local)` |
+
+- **Request:** All controls—including profile cards and modals—must work by keyboard, not only mouse.
+- **Resolution:** Added `1`–`4` keycap badges on all 4 profile cards in `syncProfileUI()`, wired `1`–`4`, `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown` (`WASD`), and `Enter`/`Space` inside the Profile Picker modal (`P`), wired `Enter`/`Space` to close the Help modal (`H`), and added `[` / `]` alongside `L` and `5`–`0` for previous/next stage selection in `src/main.ts`.
 
 ---
 
