@@ -21,5 +21,5 @@ export const BUILD_META: BuildMetadata = {
 };
 
 export function formatBuildBadge(meta: BuildMetadata = BUILD_META): string {
-  return `${meta.developer} · v${meta.version} · Build #${meta.buildNumber} (${meta.gitSha})`;
+  return `${meta.appName} · ${meta.developer} · v${meta.version} · Build #${meta.buildNumber} (${meta.gitSha})`;
 }

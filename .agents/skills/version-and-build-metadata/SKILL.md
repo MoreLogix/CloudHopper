@@ -8,6 +8,7 @@ description: Manage Cloud Hopper version, build number, build timestamp, git SHA
 Replicated and adapted from **Logix SimPanel** (`simpanel-build-number.mdc`, `document-snapshot-metadata.mdc`, `export-report-metadata.mdc`).
 
 ## Sources of Truth
+- **Game Name:** `Cloud Hopper (קופצני העננים)` (`BUILD_META.appName`)
 - **App Version:** `package.json` (`version`, e.g. `0.1.0`)
 - **Build Number & Timestamp:** `build.json` (`buildNumber`, `builtAt`, `channel`)
 - **Developer Information:**

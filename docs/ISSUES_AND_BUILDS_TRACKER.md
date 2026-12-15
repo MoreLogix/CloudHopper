@@ -7,9 +7,30 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#12` (`2026-12-15T14:21:08.023Z`) |
+| **Build** | `#14` (`2026-12-15T14:24:00Z`) |
 | **Branch** | `main` |
-| **Git** | `b4d1d40` |
+| **Git** | `c91cb48` |
+
+---
+
+## CH-0016: Include Game Name in Build Badge, Help Footer & Metadata Skill [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0016` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `build` |
+| **Opened At** | `2026-12-15 16:19 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#13`) |
+| **Opened Git SHA** | `c91cb48` (`main`) |
+| **Closed At** | `2026-12-15 16:24 (local)` |
+| **Closed In Build** | `0.1.0` Build `#14` |
+| **Last Updated** | `2026-12-15 16:24 (local)` |
+
+- **Reported Issue:** User requested: *"and name of the game"* alongside version, build, and developer (`MoreLogix`) metadata.
+- **Implementation & Fix:** Added `BUILD_META.appName` (`Cloud Hopper (קופצני העננים)`) to `formatBuildBadge()` (`src/version.ts`), `#help-dev-footer` (`src/main.ts`), `help.html`, and `.agents/skills/version-and-build-metadata/SKILL.md`.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 
