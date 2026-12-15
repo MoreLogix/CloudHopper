@@ -75,7 +75,8 @@ export class PlayerCharacter {
 
   public readonly position: THREE.Vector3;
   public readonly velocity = new THREE.Vector3();
-  public readonly radius = 0.55;
+  public readonly radius = 0.85;
+  private readonly baseScale = 1.62;
 
   public characterId: CharacterId = "coral-hop";
   public onGround = false;
@@ -86,9 +87,9 @@ export class PlayerCharacter {
   private facingYaw = 0;
   private walkCycle = 0;
 
-  private readonly squashScale = new THREE.Vector3(1, 1, 1);
-  private readonly idleScale = new THREE.Vector3(1, 1, 1);
-  private readonly neutralScale = new THREE.Vector3(1, 1, 1);
+  private readonly squashScale = new THREE.Vector3(1.62, 1.62, 1.62);
+  private readonly idleScale = new THREE.Vector3(1.62, 1.62, 1.62);
+  private readonly neutralScale = new THREE.Vector3(1.62, 1.62, 1.62);
 
   private maxSpeed = CHARACTER_PRESETS["coral-hop"].maxSpeed;
   private jumpVelocity = CHARACTER_PRESETS["coral-hop"].jumpVelocity;
@@ -112,6 +113,7 @@ export class PlayerCharacter {
     this.position = this.group.position;
 
     this.rigContainer = new THREE.Group();
+    this.rigContainer.scale.setScalar(this.baseScale);
     this.group.add(this.rigContainer);
 
     this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x1b2a4a, roughness: 0.18 });
@@ -641,7 +643,7 @@ export class PlayerCharacter {
   }
 
   public triggerSquash(scaleX: number, scaleY: number): void {
-    this.squashScale.set(scaleX, scaleY, scaleX);
+    this.squashScale.set(scaleX * this.baseScale, scaleY * this.baseScale, scaleX * this.baseScale);
     this.squashTimer = 0.18;
   }
 
@@ -743,7 +745,11 @@ export class PlayerCharacter {
       this.rigContainer.scale.lerp(this.squashScale, 1 - Math.exp(-14 * dt));
     } else if (this.onGround && Math.abs(this.velocity.x) < 0.2) {
       const breath = Math.sin(elapsedSec * 4.2) * 0.045;
-      this.idleScale.set(1 - breath * 0.6, 1 + breath, 1 - breath * 0.6);
+      this.idleScale.set(
+        (1 - breath * 0.6) * this.baseScale,
+        (1 + breath) * this.baseScale,
+        (1 - breath * 0.6) * this.baseScale
+      );
       this.rigContainer.scale.lerp(this.idleScale, 1 - Math.exp(-10 * dt));
     } else {
       this.rigContainer.scale.lerp(this.neutralScale, 1 - Math.exp(-12 * dt));

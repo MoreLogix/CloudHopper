@@ -30,6 +30,7 @@ export class LivingWorldCompanions {
 
   constructor() {
     this.buildFollowingCompanion();
+    this.companionGroup.scale.setScalar(1.5);
     this.group.add(this.companionGroup);
   }
 
@@ -113,6 +114,7 @@ export class LivingWorldCompanions {
     neighborGroup.position.copy(position);
 
     const bodyRoot = new THREE.Group();
+    bodyRoot.scale.setScalar(1.65);
     neighborGroup.add(bodyRoot);
 
     const mainMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 });

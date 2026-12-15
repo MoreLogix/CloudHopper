@@ -7,9 +7,34 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#2` (`2026-12-15T11:31:50.736Z`) |
+| **Build** | `#3` (`2026-12-15T12:56:16.253Z`) |
 | **Branch** | `main` |
-| **Git** | `b3cc5d7` |
+| **Git** | `6e17979` |
+
+---
+
+## CH-0006: Increase 3D Figure Size & Camera Framing for Better Visibility [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0006` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `player` |
+| **Opened At** | `2026-12-15 14:56 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#3`) |
+| **Opened Git SHA** | `6e17979` (`main`) |
+| **Closed At** | `2026-12-15 14:58 (local)` |
+| **Closed In Build** | `0.1.0` Build `#4` |
+| **Last Updated** | `2026-12-15 14:58 (local)` |
+
+- **Reported Issue:** User reported: *"make the figures much larger, they are still small."*
+- **Root Cause / Triage:** Player rig (`radius = 0.55`), companion/neighbor rigs, and camera distance (`z = +12.5`) made the 3D characters appear too small on screen.
+- **Implementation & Fix:**
+  - Scaled `PlayerCharacter` in `src/player.ts` (`radius = 0.85`, `baseScale = 1.62` preserved across squash/stretch and idle breathing).
+  - Scaled `LivingWorldCompanions` in `src/companions.ts` (companion bird `1.5x`, platform neighbors `1.65x`) and adjusted neighbor Y offsets in `src/main.ts`.
+  - Moved `GameScene.updateCamera` closer in `src/scene.ts` (`z = +10.2`, `y = +4.0`).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

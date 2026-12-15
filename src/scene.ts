@@ -84,14 +84,14 @@ export class GameScene {
 
   public updateCamera(playerPos: THREE.Vector3, dt: number): void {
     this.desiredCamPos.set(
-      playerPos.x + 1.5,
-      Math.max(4.5, playerPos.y + 4.8),
-      playerPos.z + 12.5
+      playerPos.x + 1.4,
+      Math.max(4.0, playerPos.y + 4.0),
+      playerPos.z + 10.2
     );
     const lerpFactor = 1 - Math.exp(-6.5 * dt);
     this.camera.position.lerp(this.desiredCamPos, lerpFactor);
 
-    this.targetLookAt.set(playerPos.x + 1.5, playerPos.y + 1.15, playerPos.z);
+    this.targetLookAt.set(playerPos.x + 1.4, playerPos.y + 1.1, playerPos.z);
     this.camera.lookAt(this.targetLookAt);
   }
 
