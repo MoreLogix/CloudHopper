@@ -95,7 +95,7 @@ export class PlayerCharacter {
   private maxSpeed = CHARACTER_PRESETS["coral-hop"].maxSpeed;
   private jumpVelocity = CHARACTER_PRESETS["coral-hop"].jumpVelocity;
   private readonly gravity = -22;
-  private readonly springVelocity = 14.8;
+  private readonly springVelocity = 15.6;
   private readonly coyoteDuration = 0.14;
   private readonly jumpBufferDuration = 0.15;
 

@@ -754,6 +754,8 @@ export class StarterLevel {
 
   private readonly deckGeo: THREE.BoxGeometry;
   private readonly puffGeo: THREE.SphereGeometry;
+  private readonly springCoilGeo: THREE.TorusGeometry;
+  private readonly springCoilMat: THREE.MeshStandardMaterial;
   private readonly starGeo: THREE.OctahedronGeometry;
   private readonly starMat: THREE.MeshStandardMaterial;
   private readonly goalGeo: THREE.TorusGeometry;
@@ -1022,6 +1024,14 @@ export class StarterLevel {
       emissive: 0xdff2ff,
       emissiveIntensity: 0.18,
       roughness: 0.42,
+    });
+
+    this.springCoilGeo = new THREE.TorusGeometry(0.62, 0.12, 10, 22);
+    this.springCoilMat = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      emissive: 0xff9f1c,
+      emissiveIntensity: 0.35,
+      roughness: 0.25,
     });
 
     this.starGeo = new THREE.OctahedronGeometry(0.42, 0);
@@ -1595,9 +1605,9 @@ export class StarterLevel {
 
     for (let i = 1; i < platCount; i++) {
       const isLast = i === platCount - 1;
-      const isLongPlat: boolean = !isLast && Math.random() < 0.36;
-      const width = isLast ? 6.2 : isLongPlat ? 6.4 + Math.random() * 2.8 : 3.6 + Math.random() * 2.0;
-      const gap = Math.min(3.45, 1.9 + Math.random() * 1.35 + base.index * 0.12);
+      const isLongPlat: boolean = !isLast && Math.random() < 0.32;
+      const width = isLast ? 6.2 : isLongPlat ? 6.4 + Math.random() * 2.6 : 3.2 + Math.random() * 1.6;
+      const gap = Math.min(3.85, 2.2 + Math.random() * 1.45 + base.index * 0.14);
       const x = prevX + prevWidth * 0.5 + gap + width * 0.5;
 
       let stepY = (Math.random() - 0.44) * 3.9; // goes up AND down with elevated bias
@@ -1609,9 +1619,9 @@ export class StarterLevel {
       const y = Math.max(-2.2, Math.min(14.5, prevY + stepY));
 
       const roll = Math.random();
-      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.2;
-      const isMoving: boolean = !isLast && !isSpring && roll >= 0.2 && roll < 0.54;
-      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.54 && roll < 0.74;
+      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.28;
+      const isMoving: boolean = !isLast && !isSpring && roll >= 0.28 && roll < 0.6;
+      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.6 && roll < 0.78;
       const color = isSpring
         ? 0xff9f1c
         : isMoving
@@ -1659,6 +1669,22 @@ export class StarterLevel {
           }
           : undefined,
       });
+
+      // Mid-gap floating Spring Pad object so players can bounce across wide gaps
+      if (!isLast && gap > 2.75 && Math.random() < 0.72) {
+        const springGapX = prevX + prevWidth * 0.5 + gap * 0.5;
+        const springGapY = Math.min(prevY, y) - 0.35;
+        platforms.push({
+          x: springGapX,
+          y: springGapY,
+          width: 2.1,
+          height: 0.55,
+          depth: 2.6,
+          color: 0xff9f1c,
+          isSpring: true,
+          isSinking: false,
+        });
+      }
 
       // Star above most platforms
       if (i % 1 === 0 && stars.length < base.stars.length + 2) {
@@ -1802,16 +1828,35 @@ export class StarterLevel {
     isSpring: boolean,
     isSinking: boolean
   ): void {
-    const mesh = new THREE.Mesh(this.deckGeo, this.getPlatformMaterial(color));
-    mesh.scale.set(width, height, depth);
-    mesh.position.set(x, y, 0);
-    mesh.receiveShadow = true;
-    mesh.castShadow = true;
-    this.stageContentGroup.add(mesh);
+    let rootObj: THREE.Object3D;
+    if (isSpring) {
+      const springGroup = new THREE.Group();
+      springGroup.position.set(x, y, 0);
+      const deck = new THREE.Mesh(this.deckGeo, this.getPlatformMaterial(color));
+      deck.scale.set(width, height, depth);
+      deck.receiveShadow = true;
+      deck.castShadow = true;
+      springGroup.add(deck);
+
+      const coil = new THREE.Mesh(this.springCoilGeo, this.springCoilMat);
+      coil.rotation.x = Math.PI * 0.5;
+      coil.position.set(0, height * 0.5 + 0.08, 0);
+      coil.scale.set(Math.min(1.25, width * 0.28), Math.min(1.25, depth * 0.28), 1);
+      springGroup.add(coil);
+      rootObj = springGroup;
+    } else {
+      const mesh = new THREE.Mesh(this.deckGeo, this.getPlatformMaterial(color));
+      mesh.scale.set(width, height, depth);
+      mesh.position.set(x, y, 0);
+      mesh.receiveShadow = true;
+      mesh.castShadow = true;
+      rootObj = mesh;
+    }
+    this.stageContentGroup.add(rootObj);
 
     const topY = y + height * 0.5;
     this.platforms.push({
-      mesh,
+      mesh: rootObj,
       width,
       height,
       baseY: y,
@@ -2070,6 +2115,8 @@ export class StarterLevel {
     this.particles.dispose();
     this.deckGeo.dispose();
     this.puffGeo.dispose();
+    this.springCoilGeo.dispose();
+    this.springCoilMat.dispose();
     this.starGeo.dispose();
     this.starMat.dispose();
     this.goalGeo.dispose();

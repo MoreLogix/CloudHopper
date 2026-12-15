@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#25` (`2026-12-15T14:40:45.212Z`) |
+| **Build** | `#26` (`2026-12-15T14:41:45.465Z`) |
 | **Branch** | `main` |
-| **Git** | `07861c9` |
+| **Git** | `0d696f8` |
+
+---
+
+## CH-0028: Wider Gaps, Mid-Gap Spring Objects & Spring Coil Visuals [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0028` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `levels` / `player` |
+| **Opened At** | `2026-12-15 16:40 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#25`) |
+| **Opened Git SHA** | `0d696f8` (`main`) |
+| **Closed At** | `2026-12-15 16:42 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#26`) |
+| **Last Updated** | `2026-12-15 16:42 (local)` |
+
+- **Request:** Add more gaps and the ability to jump between platforms using spring objects.
+- **Resolution:** Widened randomized gaps (`2.2–3.85`) with more compact normal platforms (`3.2–4.8`), added mid-gap floating spring pad objects across wide gaps (`gap > 2.75`), added 3D golden spring coil visuals (`springCoilGeo`, `springCoilMat`) on all spring platforms, and boosted `springVelocity` from `14.8` to `15.6` in `src/player.ts`.
 
 ---
 
