@@ -2,12 +2,19 @@ import type { AppLanguage } from "./i18n";
 
 const PENTATONIC_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0];
 
+const LANG_BCP47: Record<AppLanguage, string> = {
+  he: "he-IL",
+  en: "en-US",
+};
+
 export class MultiSensoryAudio {
   private ctx: AudioContext | null = null;
   private muted = false;
   private speechEnabled = true;
   private language: AppLanguage = "he";
   private lastSpeechTime = 0;
+  private cachedVoices: SpeechSynthesisVoice[] = [];
+  private voicesListenerAttached = false;
 
   public isMuted(): boolean {
     return this.muted;
@@ -59,6 +66,37 @@ export class MultiSensoryAudio {
     }
   }
 
+  private refreshVoices(): SpeechSynthesisVoice[] {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
+    if (!this.voicesListenerAttached) {
+      this.voicesListenerAttached = true;
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        this.cachedVoices = window.speechSynthesis.getVoices();
+      });
+    }
+    const current = window.speechSynthesis.getVoices();
+    if (current.length > 0) {
+      this.cachedVoices = current;
+    }
+    return this.cachedVoices;
+  }
+
+  private pickVoiceForLanguage(bcp47: string): SpeechSynthesisVoice | undefined {
+    const voices = this.refreshVoices();
+    const targetLower = bcp47.toLowerCase();
+    const prefix = targetLower.split("-")[0];
+    return (
+      voices.find((v) => v.lang.toLowerCase() === targetLower && v.localService) ||
+      voices.find((v) => v.lang.toLowerCase() === targetLower) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(prefix) && v.localService) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(prefix))
+    );
+  }
+
+  public getAvailableVoiceLanguages(): string[] {
+    return Array.from(new Set(this.refreshVoices().map((v) => v.lang)));
+  }
+
   public speak(phrase: string, urgent = false): void {
     if (this.muted || !this.speechEnabled) return;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -72,13 +110,12 @@ export class MultiSensoryAudio {
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(phrase);
-      const targetLangPrefix = this.language === "en" ? "en" : "he";
-      utterance.lang = this.language === "en" ? "en-US" : "he-IL";
+      const bcp47 = LANG_BCP47[this.language] ?? "he-IL";
+      utterance.lang = bcp47;
       utterance.rate = 0.95;
       utterance.pitch = 1.15;
 
-      const voices = window.speechSynthesis.getVoices();
-      const matchingVoice = voices.find((v) => v.lang.toLowerCase().startsWith(targetLangPrefix));
+      const matchingVoice = this.pickVoiceForLanguage(bcp47);
       if (matchingVoice) {
         utterance.voice = matchingVoice;
       }

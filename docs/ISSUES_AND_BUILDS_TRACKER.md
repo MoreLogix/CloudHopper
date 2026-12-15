@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#29` (`2026-12-15T14:45:24.238Z`) |
+| **Build** | `#30` (`2026-12-15T14:49:26.966Z`) |
 | **Branch** | `main` |
-| **Git** | `d8f24cb` |
+| **Git** | `f4347fd` |
+
+---
+
+## CH-0032: Multilingual Voice Technology Skill & Improved TTS Voice Selection [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0032` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `audio` / `skills` |
+| **Opened At** | `2026-12-15 16:48 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#29`) |
+| **Opened Git SHA** | `f4347fd` (`main`) |
+| **Closed At** | `2026-12-15 16:50 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#30`) |
+| **Last Updated** | `2026-12-15 16:50 (local)` |
+
+- **Request:** Add the use of voice technology as a skill and in relevant languages.
+- **Resolution:** Added `.agents/skills/voice-technology-multilingual/SKILL.md` documenting the bilingual/multilingual Web Speech API (`he-IL`, `en-US`, extensible `LANG_BCP47` mapping), `voiceschanged` caching, local-service voice priority, child-friendly prosody, and safety toggles; upgraded `src/audio.ts` with `LANG_BCP47`, `refreshVoices()`, `pickVoiceForLanguage()`, and `getAvailableVoiceLanguages()`.
 
 ---
 
