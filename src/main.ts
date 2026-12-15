@@ -57,9 +57,12 @@ let helpOpen = false;
 
 const burstOrigin = new THREE.Vector3();
 const keysDown = new Set<string>();
-let touchMoveX = 0;
+const leftPointers = new Set<number>();
+const rightPointers = new Set<number>();
 let touchJumpPending = false;
 let prevJumpHeld = false;
+
+container.addEventListener("contextmenu", (e) => e.preventDefault());
 
 function setStatus(text: string): void {
   if (statusBanner) statusBanner.textContent = text;
@@ -89,9 +92,10 @@ function setHelpOpen(open: boolean): void {
   }
   if (open) {
     keysDown.clear();
-    touchMoveX = 0;
+    leftPointers.clear();
+    rightPointers.clear();
     touchJumpPending = false;
-    audio.speakHebrew("מדריך המקשים פתוח");
+    audio.speakHebrew("מדריך המקשים פתוח", true);
   }
 }
 
@@ -280,29 +284,26 @@ window.addEventListener("keyup", (e) => {
 
 document.addEventListener("fullscreenchange", updateFullscreenButton);
 
-btnLeft?.addEventListener("pointerdown", () => {
+btnLeft?.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
   audio.unlock();
-  touchMoveX = -1;
+  leftPointers.add(e.pointerId);
 });
-btnLeft?.addEventListener("pointerup", () => {
-  if (touchMoveX === -1) touchMoveX = 0;
-});
-btnLeft?.addEventListener("pointerleave", () => {
-  if (touchMoveX === -1) touchMoveX = 0;
-});
+btnLeft?.addEventListener("pointerup", (e) => leftPointers.delete(e.pointerId));
+btnLeft?.addEventListener("pointercancel", (e) => leftPointers.delete(e.pointerId));
+btnLeft?.addEventListener("pointerleave", (e) => leftPointers.delete(e.pointerId));
 
-btnRight?.addEventListener("pointerdown", () => {
+btnRight?.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
   audio.unlock();
-  touchMoveX = 1;
+  rightPointers.add(e.pointerId);
 });
-btnRight?.addEventListener("pointerup", () => {
-  if (touchMoveX === 1) touchMoveX = 0;
-});
-btnRight?.addEventListener("pointerleave", () => {
-  if (touchMoveX === 1) touchMoveX = 0;
-});
+btnRight?.addEventListener("pointerup", (e) => rightPointers.delete(e.pointerId));
+btnRight?.addEventListener("pointercancel", (e) => rightPointers.delete(e.pointerId));
+btnRight?.addEventListener("pointerleave", (e) => rightPointers.delete(e.pointerId));
 
-btnJump?.addEventListener("pointerdown", () => {
+btnJump?.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
   audio.unlock();
   touchJumpPending = true;
 });
@@ -327,7 +328,9 @@ function readInput(): PlayerInputState {
   const leftKey = keysDown.has("ArrowLeft") || keysDown.has("KeyA");
   const jumpHeld = keysDown.has("Space") || keysDown.has("ArrowUp") || keysDown.has("KeyW") || touchJumpPending;
 
-  let moveX = touchMoveX;
+  let moveX = 0;
+  if (rightPointers.size > 0 && leftPointers.size === 0) moveX = 1;
+  else if (leftPointers.size > 0 && rightPointers.size === 0) moveX = -1;
   if (rightKey && !leftKey) moveX = 1;
   else if (leftKey && !rightKey) moveX = -1;
 
@@ -431,6 +434,7 @@ let elapsed = 0;
 function loop(now: number): void {
   const rawDt = (now - lastTime) / 1000;
   lastTime = now;
+  gameScene.monitorFrameBudget(rawDt);
   const dt = Math.min(Math.max(rawDt, 0), 0.05);
   elapsed += dt;
 
@@ -443,6 +447,7 @@ function loop(now: number): void {
   });
 
   resolvePlatformCollisions(dt);
+  level.updatePlayerShadow(player.position.x, player.position.y, player.radius);
 
   if (!stageCompleted && player.position.y < level.fallThresholdY) {
     player.respawnAt(currentSafeSpawn);

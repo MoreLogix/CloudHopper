@@ -9,7 +9,30 @@
 | **Version** | `0.1.0` |
 | **Build** | `#1` (`2026-12-15T13:15:00+02:00`) |
 | **Branch** | `main` |
-| **Git** | `c23958d` |
+| **Git** | `652be25` |
+
+---
+
+## CH-0003: Advanced Kids 3D Game Skills & Runtime Polish [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0003` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 13:15 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#1`) |
+| **Opened Git SHA** | `652be25` (`main`) |
+| **Closed At** | `2026-12-15 13:20 (local)` |
+| **Closed In Build** | `0.1.0` Build `#1` (`652be25`) |
+| **Last Updated** | `2026-12-15 13:20 (local)` |
+
+- **Reported Issue:** Add advanced relevant kids 3D game skills (`docs/advanced_kids_3d_game_skills_bundle_antigravity.md` + browser QA smoke + reward FX) and apply their runtime polish to Cloud Hopper.
+- **Implementation & Fix:**
+  - Added 7 skills under `.agents/skills/` (and 5 under `skills/`): `threejs-visual-polish`, `kids-accessibility-safety`, `web-audio-hebrew-tts`, `threejs-performance-budget`, `procedural-level-director`, `browser-game-qa-playwright-smoke`, and `kids-reward-and-celebration-fx`.
+  - Applied procedural `CanvasTexture` platform stripes & radial drop-shadow blob (`src/levels.ts`), `THREE.InstancedMesh` drifting background clouds (`src/levels.ts`), pentatonic star chimes + `"interrupted"` AudioContext recovery + 600ms debounced Hebrew TTS (`src/audio.ts`), adaptive FPS `pixelRatio` guard (`src/scene.ts`), and `PointerEvent.pointerId` multi-touch + `contextmenu` prevention (`src/main.ts`).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

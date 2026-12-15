@@ -1,7 +1,10 @@
+const PENTATONIC_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0];
+
 export class MultiSensoryAudio {
   private ctx: AudioContext | null = null;
   private muted = false;
   private hebrewSpeechEnabled = true;
+  private lastSpeechTime = 0;
 
   public isMuted(): boolean {
     return this.muted;
@@ -40,14 +43,20 @@ export class MultiSensoryAudio {
         this.ctx = new AudioCtx();
       }
     }
-    if (this.ctx && this.ctx.state === "suspended") {
+    if (this.ctx && (this.ctx.state === "suspended" || (this.ctx.state as string) === "interrupted")) {
       void this.ctx.resume();
     }
   }
 
-  public speakHebrew(phrase: string): void {
+  public speakHebrew(phrase: string, urgent = false): void {
     if (this.muted || !this.hebrewSpeechEnabled) return;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    const now = performance.now();
+    if (!urgent && now - this.lastSpeechTime < 600) {
+      return;
+    }
+    this.lastSpeechTime = now;
 
     try {
       window.speechSynthesis.cancel();
@@ -78,6 +87,7 @@ export class MultiSensoryAudio {
     this.unlock();
     if (!this.ctx) return;
 
+    const safeGain = Math.min(0.18, Math.max(0.01, gainPeak));
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -87,7 +97,7 @@ export class MultiSensoryAudio {
     osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + durationSec);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.02);
+    gain.gain.linearRampToValueAtTime(safeGain, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
@@ -102,22 +112,24 @@ export class MultiSensoryAudio {
   }
 
   public onBounce(): void {
-    this.playTone(220, 780, 0.24, "triangle", 0.18);
+    this.playTone(220, 780, 0.24, "triangle", 0.17);
   }
 
   public onStarCollect(count: number, total: number): void {
-    this.playTone(523.25, 1046.5, 0.2, "sine", 0.15);
+    const idx = Math.max(0, Math.min(PENTATONIC_FREQS.length - 1, count - 1));
+    const baseFreq = PENTATONIC_FREQS[idx];
+    this.playTone(baseFreq, baseFreq * 1.5, 0.22, "sine", 0.15);
     this.speakHebrew(`כל הכבוד! אספת ${count} מתוך ${total} כוכבים`);
   }
 
   public onSafeRespawn(): void {
     this.playTone(360, 240, 0.2, "sine", 0.12);
-    this.speakHebrew("הופ! חוזרים לענן הבטוח");
+    this.speakHebrew("הופ! חוזרים לענן הבטוח", true);
   }
 
   public onGoalReached(): void {
     this.playTone(523.25, 659.25, 0.16, "triangle", 0.16);
     setTimeout(() => this.playTone(659.25, 1046.5, 0.3, "triangle", 0.18), 140);
-    this.speakHebrew("יש! הגענו ליעד! כל הכבוד!");
+    this.speakHebrew("יש! הגענו ליעד! כל הכבוד!", true);
   }
 }

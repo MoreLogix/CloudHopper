@@ -7,6 +7,8 @@ export class GameScene {
 
   private readonly desiredCamPos = new THREE.Vector3();
   private readonly targetLookAt = new THREE.Vector3();
+  private slowFrameCount = 0;
+  private downscaledPixelRatio = false;
 
   constructor(container: HTMLElement) {
     this.scene = new THREE.Scene();
@@ -62,9 +64,23 @@ export class GameScene {
     const height = parent?.clientHeight || window.innerHeight;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const maxRatio = this.downscaledPixelRatio ? 1.25 : 2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
     this.renderer.setSize(width, height);
   };
+
+  public monitorFrameBudget(rawDtSec: number): void {
+    if (this.downscaledPixelRatio) return;
+    if (rawDtSec > 0.028) {
+      this.slowFrameCount += 1;
+      if (this.slowFrameCount >= 18) {
+        this.downscaledPixelRatio = true;
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      }
+    } else {
+      this.slowFrameCount = Math.max(0, this.slowFrameCount - 1);
+    }
+  }
 
   public updateCamera(playerPos: THREE.Vector3, dt: number): void {
     this.desiredCamPos.set(

@@ -253,11 +253,57 @@ export class StarterLevel {
   private readonly goalGeo: THREE.TorusGeometry;
   private readonly goalMat: THREE.MeshStandardMaterial;
   private readonly cloudMat: THREE.MeshStandardMaterial;
+  private readonly deckTexture: THREE.CanvasTexture;
+  private readonly shadowTexture: THREE.CanvasTexture;
+  private readonly shadowGeo: THREE.CircleGeometry;
+  private readonly shadowMat: THREE.MeshBasicMaterial;
+  private readonly shadowMesh: THREE.Mesh;
+  private readonly bgCloudGeo: THREE.SphereGeometry;
+  private readonly bgCloudMat: THREE.MeshStandardMaterial;
+  private readonly bgClouds: THREE.InstancedMesh;
+  private readonly bgCloudDummy = new THREE.Object3D();
+  private readonly bgCloudCount = 18;
+  private readonly bgCloudSeeds: { x: number; y: number; z: number; scaleX: number; scaleY: number; speed: number }[] = [];
   private readonly platformMaterials = new Map<number, THREE.MeshStandardMaterial>();
 
   constructor(initialStageIndex = 0) {
     this.group.add(this.particles.group);
     this.group.add(this.stageContentGroup);
+
+    this.deckTexture = this.createDeckTexture();
+    this.shadowTexture = this.createShadowTexture();
+
+    this.shadowGeo = new THREE.CircleGeometry(0.62, 24);
+    this.shadowMat = new THREE.MeshBasicMaterial({
+      map: this.shadowTexture,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.55,
+    });
+    this.shadowMesh = new THREE.Mesh(this.shadowGeo, this.shadowMat);
+    this.shadowMesh.rotation.x = -Math.PI / 2;
+    this.shadowMesh.visible = false;
+    this.group.add(this.shadowMesh);
+
+    this.bgCloudGeo = new THREE.SphereGeometry(1, 14, 12);
+    this.bgCloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xe6f5ff,
+      emissiveIntensity: 0.25,
+      roughness: 0.85,
+    });
+    this.bgClouds = new THREE.InstancedMesh(this.bgCloudGeo, this.bgCloudMat, this.bgCloudCount);
+    for (let i = 0; i < this.bgCloudCount; i++) {
+      this.bgCloudSeeds.push({
+        x: -8 + i * 3.2,
+        y: 1.5 + ((i * 7) % 9),
+        z: -9 - (i % 4) * 3.5,
+        scaleX: 1.8 + (i % 3) * 0.7,
+        scaleY: 0.75 + (i % 2) * 0.25,
+        speed: 0.25 + (i % 3) * 0.12,
+      });
+    }
+    this.group.add(this.bgClouds);
 
     this.deckGeo = new THREE.BoxGeometry(1, 1, 1);
     this.puffGeo = new THREE.SphereGeometry(0.62, 20, 16);
@@ -291,10 +337,48 @@ export class StarterLevel {
     this.loadStage(initialStageIndex);
   }
 
+  private createDeckTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      for (let i = 0; i < 512; i += 64) {
+        ctx.fillRect(i, 0, 24, 512);
+      }
+      ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
+      ctx.fillRect(0, 440, 512, 72);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  private createShadowTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 120);
+      grad.addColorStop(0, "rgba(20, 35, 65, 0.65)");
+      grad.addColorStop(0.65, "rgba(20, 35, 65, 0.24)");
+      grad.addColorStop(1, "rgba(20, 35, 65, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   private getPlatformMaterial(color: number): THREE.MeshStandardMaterial {
     let mat = this.platformMaterials.get(color);
     if (!mat) {
-      mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
+      mat = new THREE.MeshStandardMaterial({ color, map: this.deckTexture, roughness: 0.48 });
       this.platformMaterials.set(color, mat);
     }
     return mat;
@@ -480,7 +564,38 @@ export class StarterLevel {
       this.goalMesh.scale.setScalar(1);
     }
 
+    for (let i = 0; i < this.bgCloudCount; i++) {
+      const seed = this.bgCloudSeeds[i];
+      const wrappedX = ((seed.x + elapsedSec * seed.speed + 12) % 58) - 12;
+      this.bgCloudDummy.position.set(wrappedX, seed.y + Math.sin(elapsedSec * 0.7 + i) * 0.22, seed.z);
+      this.bgCloudDummy.scale.set(seed.scaleX, seed.scaleY, seed.scaleY * 1.15);
+      this.bgCloudDummy.updateMatrix();
+      this.bgClouds.setMatrixAt(i, this.bgCloudDummy.matrix);
+    }
+    this.bgClouds.instanceMatrix.needsUpdate = true;
+
     this.particles.update(dt);
+  }
+
+  public updatePlayerShadow(playerX: number, playerY: number, playerRadius: number): void {
+    let bestTopY = -Infinity;
+    for (const plat of this.platforms) {
+      if (playerX >= plat.minX - 0.35 && playerX <= plat.maxX + 0.35 && plat.topY <= playerY - playerRadius + 0.2) {
+        if (plat.topY > bestTopY) {
+          bestTopY = plat.topY;
+        }
+      }
+    }
+    if (bestTopY > -Infinity) {
+      const heightAbove = Math.max(0, playerY - playerRadius - bestTopY);
+      const scale = Math.max(0.35, 1.05 - heightAbove * 0.12);
+      this.shadowMesh.visible = true;
+      this.shadowMesh.position.set(playerX, bestTopY + 0.02, 0);
+      this.shadowMesh.scale.setScalar(scale);
+      this.shadowMat.opacity = Math.max(0.18, 0.58 - heightAbove * 0.07);
+    } else {
+      this.shadowMesh.visible = false;
+    }
   }
 
   public resetStars(): void {
@@ -500,6 +615,12 @@ export class StarterLevel {
     this.goalGeo.dispose();
     this.goalMat.dispose();
     this.cloudMat.dispose();
+    this.deckTexture.dispose();
+    this.shadowTexture.dispose();
+    this.shadowGeo.dispose();
+    this.shadowMat.dispose();
+    this.bgCloudGeo.dispose();
+    this.bgCloudMat.dispose();
     for (const mat of this.platformMaterials.values()) {
       mat.dispose();
     }
