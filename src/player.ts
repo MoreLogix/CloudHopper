@@ -83,6 +83,7 @@ export class PlayerCharacter {
 
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
+  private knockbackTimer = 0;
   private squashTimer = 0;
   private facingYaw = 0;
   private walkCycle = 0;
@@ -582,6 +583,7 @@ export class PlayerCharacter {
     this.onGround = false;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+    this.knockbackTimer = 0;
     this.triggerSquash(1.3, 0.72);
   }
 
@@ -597,6 +599,15 @@ export class PlayerCharacter {
     this.triggerSquash(0.75, 1.35);
   }
 
+  public applyKnockback(vx: number, vy: number, stunSec = 0.3): void {
+    this.velocity.x = vx;
+    this.velocity.y = vy;
+    this.onGround = false;
+    this.coyoteTimer = 0;
+    this.knockbackTimer = Math.max(this.knockbackTimer, stunSec);
+    this.triggerSquash(1.3, 0.74);
+  }
+
   public update(dt: number, input: PlayerInputState, elapsedSec: number, onJumpTriggered: () => void): void {
     if (input.jumpPressed) {
       this.jumpBufferTimer = this.jumpBufferDuration;
@@ -610,8 +621,12 @@ export class PlayerCharacter {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
     }
 
+    if (this.knockbackTimer > 0) {
+      this.knockbackTimer = Math.max(0, this.knockbackTimer - dt);
+    }
+
     const targetVx = input.moveX * this.maxSpeed;
-    const accel = this.onGround ? 18 : 11;
+    const accel = this.knockbackTimer > 0 ? 1.8 : this.onGround ? 18 : 11;
     this.velocity.x += (targetVx - this.velocity.x) * (1 - Math.exp(-accel * dt));
 
     if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {

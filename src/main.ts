@@ -691,12 +691,11 @@ function resolveMonsters(dt: number): void {
         setStatus(t().monsterPopped);
         audio.speak(t().monsterPopped, true);
       } else {
-        bumperCooldown = 0.4;
+        bumperCooldown = 0.42;
         const pushDir = player.position.x >= m.group.position.x ? 1 : -1;
-        player.velocity.x = pushDir * 5.6;
-        player.velocity.y = 6.4;
-        player.onGround = false;
-        player.triggerSquash(1.28, 0.78);
+        player.position.x = m.group.position.x + pushDir * (player.radius + m.radius + 0.14);
+        player.applyKnockback(pushDir * 10.6, 7.6, 0.34);
+        level.particles.spawnBurst(m.group.position, 14, 5.2, 3.0, 0.55);
         audio.playTone(260, 150, 0.18, "triangle", 0.14);
         setStatus(t().monsterSideBump);
         speakAlert("monsterSide", t().monsterSideBump, 4500);
@@ -716,10 +715,7 @@ function resolveBumperObstacles(dt: number): void {
     if (player.position.distanceTo(b.mesh.position) < player.radius + b.radius * 0.85) {
       bumperCooldown = 0.35;
       const pushDir = player.position.x >= b.mesh.position.x ? 1 : -1;
-      player.velocity.x = pushDir * 8.2;
-      player.velocity.y = 7.8;
-      player.onGround = false;
-      player.triggerSquash(1.3, 0.75);
+      player.applyKnockback(pushDir * 10.2, 8.2, 0.28);
       audio.onBounce();
       level.particles.spawnBurst(b.mesh.position, 14, 5.0, 3.0, 0.55);
       setStatus(t().bumperBounce);
@@ -731,10 +727,7 @@ function resolveBumperObstacles(dt: number): void {
     if (player.position.distanceTo(sw.mesh.position) < player.radius + sw.radius) {
       bumperCooldown = 0.35;
       const pushDir = player.position.x >= sw.mesh.position.x ? 1 : -1;
-      player.velocity.x = pushDir * 8.8;
-      player.velocity.y = 7.2;
-      player.onGround = false;
-      player.triggerSquash(1.3, 0.75);
+      player.applyKnockback(pushDir * 10.8, 7.8, 0.3);
       audio.onBounce();
       level.particles.spawnBurst(sw.mesh.position, 14, 5.2, 3.0, 0.55);
       setStatus(t().bumperBounce);

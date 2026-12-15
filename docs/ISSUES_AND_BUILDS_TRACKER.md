@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#21` (`2026-12-15T14:34:52.249Z`) |
+| **Build** | `#22` (`2026-12-15T14:36:35.292Z`) |
 | **Branch** | `main` |
-| **Git** | `4cd31bd` |
+| **Git** | `3e55601` |
+
+---
+
+## CH-0024: Strong Monster & Obstacle Knockback Push-Out Physics [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0024` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `player` / `physics` |
+| **Opened At** | `2026-12-15 16:35 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#21`) |
+| **Opened Git SHA** | `3e55601` (`main`) |
+| **Closed At** | `2026-12-15 16:37 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#22`) |
+| **Last Updated** | `2026-12-15 16:37 (local)` |
+
+- **Request:** Make monsters genuinely push the player figure out on side contact.
+- **Resolution:** Added `knockbackTimer` and `applyKnockback(vx, vy, stunSec)` in `src/player.ts` (reducing horizontal input override while stunned) and updated `resolveMonsters` and `resolveBumperObstacles` in `src/main.ts` to separate `player.position.x` outside the monster and launch the player with `10.6` horizontal knockback + `7.6` upward pop + particle burst.
 
 ---
 
