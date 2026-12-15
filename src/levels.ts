@@ -810,6 +810,11 @@ export class StarterLevel {
   private readonly bgMountainsBack: THREE.InstancedMesh;
   private readonly bgMountainsFront: THREE.InstancedMesh;
   private readonly bgSnowCaps: THREE.InstancedMesh;
+  private readonly bgCityGeo: THREE.BoxGeometry;
+  private readonly bgCityMat: THREE.MeshStandardMaterial;
+  private readonly bgCityWindowMat: THREE.MeshStandardMaterial;
+  private readonly bgCityBuildings: THREE.InstancedMesh;
+  private readonly bgCityWindows: THREE.InstancedMesh;
   private readonly rainbowGeos: THREE.TorusGeometry[] = [];
   private readonly rainbowMats: THREE.MeshBasicMaterial[] = [];
   private readonly platformMaterials = new Map<number, THREE.MeshStandardMaterial>();
@@ -934,8 +939,8 @@ export class StarterLevel {
     }
     this.group.add(this.bgButterflies);
 
-    // Distant Snow-Capped 3D Mountain Ranges (InstancedMesh, 2 parallax rows)
-    const mtnCount = 16;
+    // Distant Snow-Capped 3D Mountain Ranges (spread out, InstancedMesh)
+    const mtnCount = 7;
     this.bgMountainGeo = new THREE.ConeGeometry(8.5, 22, 6);
     this.bgMountainBackMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.9 });
     this.bgMountainFrontMat = new THREE.MeshStandardMaterial({ color: 0x3a506b, roughness: 0.85 });
@@ -945,24 +950,24 @@ export class StarterLevel {
     this.bgSnowCaps = new THREE.InstancedMesh(this.bgMountainGeo, this.bgSnowCapMat, mtnCount);
 
     for (let i = 0; i < mtnCount; i++) {
-      const mx = -18 + i * 9.5;
-      const ms = 0.85 + (i % 3) * 0.35;
-      this.bgCloudDummy.position.set(mx, -8 + ms * 4, -42);
-      this.bgCloudDummy.rotation.set(0, i * 0.5, 0);
-      this.bgCloudDummy.scale.set(ms * 1.25, ms * 1.35, ms);
+      const mx = -26 + i * 24;
+      const ms = 0.88 + (i % 3) * 0.28;
+      this.bgCloudDummy.position.set(mx, -9 + ms * 4, -44);
+      this.bgCloudDummy.rotation.set(0, i * 0.65, 0);
+      this.bgCloudDummy.scale.set(ms * 1.25, ms * 1.32, ms);
       this.bgCloudDummy.updateMatrix();
       this.bgMountainsBack.setMatrixAt(i, this.bgCloudDummy.matrix);
 
-      const fx = -12 + i * 8.8;
-      const fs = 0.75 + ((i + 1) % 3) * 0.3;
-      const fy = -8 + fs * 3;
-      this.bgCloudDummy.position.set(fx, fy, -29);
-      this.bgCloudDummy.rotation.set(0, i * 0.4, 0);
+      const fx = -14 + i * 24;
+      const fs = 0.78 + ((i + 1) % 3) * 0.26;
+      const fy = -9 + fs * 3;
+      this.bgCloudDummy.position.set(fx, fy, -33);
+      this.bgCloudDummy.rotation.set(0, i * 0.5, 0);
       this.bgCloudDummy.scale.set(fs * 1.1, fs * 1.05, fs);
       this.bgCloudDummy.updateMatrix();
       this.bgMountainsFront.setMatrixAt(i, this.bgCloudDummy.matrix);
 
-      this.bgCloudDummy.position.set(fx, fy + fs * 7.8, -29);
+      this.bgCloudDummy.position.set(fx, fy + fs * 7.8, -33);
       this.bgCloudDummy.scale.set(fs * 0.38, fs * 0.36, fs * 0.36);
       this.bgCloudDummy.updateMatrix();
       this.bgSnowCaps.setMatrixAt(i, this.bgCloudDummy.matrix);
@@ -971,6 +976,43 @@ export class StarterLevel {
     this.bgMountainsFront.instanceMatrix.needsUpdate = true;
     this.bgSnowCaps.instanceMatrix.needsUpdate = true;
     this.group.add(this.bgMountainsBack, this.bgMountainsFront, this.bgSnowCaps);
+
+    // Distant 3D Cities & Glowing Skyscraper Skylines in the valleys between mountains
+    const cityCount = 24;
+    this.bgCityGeo = new THREE.BoxGeometry(1, 1, 1);
+    this.bgCityMat = new THREE.MeshStandardMaterial({ color: 0x3b4d6b, roughness: 0.75 });
+    this.bgCityWindowMat = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      emissive: 0xffb703,
+      emissiveIntensity: 0.85,
+      roughness: 0.35,
+    });
+    this.bgCityBuildings = new THREE.InstancedMesh(this.bgCityGeo, this.bgCityMat, cityCount);
+    this.bgCityWindows = new THREE.InstancedMesh(this.bgCityGeo, this.bgCityWindowMat, cityCount);
+    const clusterCenters = [-12, 12, 36, 62, 88, 112];
+    for (let i = 0; i < cityCount; i++) {
+      const cluster = clusterCenters[Math.floor(i / 4) % clusterCenters.length];
+      const offsetInCluster = ((i % 4) - 1.5) * 3.1;
+      const bx = cluster + offsetInCluster;
+      const bh = 6.5 + ((i * 7) % 10) * 1.15;
+      const bw = 2.1 + (i % 3) * 0.65;
+      const bz = -30 - (i % 2) * 3.5;
+      const by = -11 + bh * 0.5;
+      this.bgCloudDummy.position.set(bx, by, bz);
+      this.bgCloudDummy.rotation.set(0, 0, 0);
+      this.bgCloudDummy.scale.set(bw, bh, bw * 0.9);
+      this.bgCloudDummy.updateMatrix();
+      this.bgCityBuildings.setMatrixAt(i, this.bgCloudDummy.matrix);
+
+      // Glowing lit window band near top of each skyscraper
+      this.bgCloudDummy.position.set(bx, by + bh * 0.22, bz + bw * 0.46);
+      this.bgCloudDummy.scale.set(bw * 0.72, bh * 0.34, 0.25);
+      this.bgCloudDummy.updateMatrix();
+      this.bgCityWindows.setMatrixAt(i, this.bgCloudDummy.matrix);
+    }
+    this.bgCityBuildings.instanceMatrix.needsUpdate = true;
+    this.bgCityWindows.instanceMatrix.needsUpdate = true;
+    this.group.add(this.bgCityBuildings, this.bgCityWindows);
 
     this.deckGeo = new THREE.BoxGeometry(1, 1, 1);
     this.puffGeo = new THREE.SphereGeometry(0.62, 20, 16);
@@ -1552,7 +1594,8 @@ export class StarterLevel {
 
     for (let i = 1; i < platCount; i++) {
       const isLast = i === platCount - 1;
-      const width = isLast ? 5.8 : 3.4 + Math.random() * 1.9;
+      const isLongPlat: boolean = !isLast && Math.random() < 0.36;
+      const width = isLast ? 6.2 : isLongPlat ? 6.4 + Math.random() * 2.8 : 3.6 + Math.random() * 2.0;
       const gap = 1.25 + Math.random() * 1.1;
       const x = prevX + prevWidth * 0.5 + gap + width * 0.5;
 
@@ -1600,38 +1643,80 @@ export class StarterLevel {
         stars.push(new THREE.Vector3(x, y + (isSpring ? 3.0 : 1.85), 0));
       }
 
+      // Multi-platform lower routes in higher grades of levels, plus safety catch platforms below
+      let addedLowerHere = false;
+      if (!isLast && base.index >= 1 && y > 0.2 && Math.random() < 0.35 + base.index * 0.05) {
+        const lowerY = Math.max(-3.4, y - (2.7 + Math.random() * 1.1));
+        const lowerW = 4.4 + Math.random() * 2.0;
+        const lowerSpring: boolean = Math.random() < 0.55;
+        platforms.push({
+          x,
+          y: lowerY,
+          width: lowerW,
+          height: 0.75,
+          depth: 3.0,
+          color: lowerSpring ? 0xff9f1c : palette[Math.floor(Math.random() * palette.length)],
+          isSpring: lowerSpring,
+          isSinking: false,
+        });
+        if (stars.length < base.stars.length + 3) {
+          stars.push(new THREE.Vector3(x, lowerY + 1.8, 0));
+        }
+        addedLowerHere = true;
+      }
+
       // Obstacles on non-spring, non-first platforms
+      let hasHazardHere = false;
       if (!isSpring && !isMoving && width >= 3.8) {
         const obsRoll = Math.random();
-        if (obsRoll < 0.45 + base.index * 0.06) {
+        if (obsRoll < 0.32 + base.index * 0.08) {
+          hasHazardHere = true;
           monsters.push({
             x,
             y: y + 0.95,
-            patrolX: Math.min(1.6, width * 0.3),
-            speed: 1.4 + Math.random() * 0.7,
+            patrolX: Math.min(1.8, width * 0.32),
+            speed: 1.3 + base.index * 0.16 + Math.random() * 0.65,
             phase: Math.random() * Math.PI * 2,
             species: Math.floor(Math.random() * 4),
             colorIndex: Math.floor(Math.random() * this.monsterBodyMats.length),
           });
         }
-        if (Math.random() < 0.45 + base.index * 0.06) {
+        if (Math.random() < 0.32 + base.index * 0.07) {
+          hasHazardHere = true;
           bumpers.push({
             x,
             y: y + 0.95,
-            patrolX: Math.min(1.7, width * 0.32),
-            speed: 1.5 + Math.random() * 0.7,
+            patrolX: Math.min(1.8, width * 0.32),
+            speed: 1.4 + base.index * 0.12 + Math.random() * 0.65,
             phase: Math.random() * Math.PI * 2,
           });
         }
-        if (!isLast && Math.random() < 0.28 + base.index * 0.05) {
+        if (!isLast && Math.random() < 0.24 + base.index * 0.06) {
+          hasHazardHere = true;
           sweeps.push({
             x,
             y: y + 1.25,
-            patrolX: Math.min(1.5, width * 0.28),
-            speed: 1.9 + Math.random() * 0.6,
+            patrolX: Math.min(1.6, width * 0.28),
+            speed: 1.8 + base.index * 0.15 + Math.random() * 0.6,
             phase: Math.random() * Math.PI * 2,
           });
         }
+      }
+
+      // Safety catch platform below hazards, big gaps, or high platforms to save the figure from falling
+      if (!isLast && !addedLowerHere && (hasHazardHere || gap > 1.85 || y > 2.4) && Math.random() < 0.65) {
+        const catchY = Math.max(-4.2, y - (3.2 + Math.random() * 0.9));
+        const catchSpring: boolean = y - catchY > 3.1;
+        platforms.push({
+          x: x - gap * 0.35,
+          y: catchY,
+          width: 5.0 + Math.random() * 1.6,
+          height: 0.75,
+          depth: 3.1,
+          color: catchSpring ? 0xff9f1c : 0x9bf6ff,
+          isSpring: catchSpring,
+          isSinking: false,
+        });
       }
 
       if (!isLast && base.index >= 2 && Math.random() < 0.22) {
@@ -1998,6 +2083,9 @@ export class StarterLevel {
     this.bgMountainBackMat.dispose();
     this.bgMountainFrontMat.dispose();
     this.bgSnowCapMat.dispose();
+    this.bgCityGeo.dispose();
+    this.bgCityMat.dispose();
+    this.bgCityWindowMat.dispose();
     for (const geo of this.rainbowGeos) geo.dispose();
     for (const mat of this.rainbowMats) mat.dispose();
     for (const mat of this.platformMaterials.values()) {

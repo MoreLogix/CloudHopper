@@ -693,8 +693,12 @@ function resolveMonsters(dt: number): void {
       } else {
         bumperCooldown = 0.42;
         const pushDir = player.position.x >= m.group.position.x ? 1 : -1;
+        const st = level.currentStageIndex;
+        const knockVx = st === 0 ? 6.6 : st === 1 ? 8.0 : 9.6 + st * 0.85;
+        const knockVy = st === 0 ? 6.2 : st === 1 ? 6.8 : 7.4 + st * 0.3;
+        const knockStun = st === 0 ? 0.16 : st === 1 ? 0.22 : 0.28 + st * 0.025;
         player.position.x = m.group.position.x + pushDir * (player.radius + m.radius + 0.14);
-        player.applyKnockback(pushDir * 10.6, 7.6, 0.34);
+        player.applyKnockback(pushDir * knockVx, knockVy, knockStun);
         level.particles.spawnBurst(m.group.position, 14, 5.2, 3.0, 0.55);
         audio.playTone(260, 150, 0.18, "triangle", 0.14);
         setStatus(t().monsterSideBump);

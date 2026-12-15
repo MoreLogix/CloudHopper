@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#22` (`2026-12-15T14:36:35.292Z`) |
+| **Build** | `#23` (`2026-12-15T14:38:11.512Z`) |
 | **Branch** | `main` |
-| **Git** | `3e55601` |
+| **Git** | `3af84a0` |
+
+---
+
+## CH-0025: Spread Mountains, 3D Cityscapes, Longer/Lower Multi-Platforms, Safety Catch Clouds & Stage-Scaled Push-Out [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0025` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` / `scenery` / `physics` |
+| **Opened At** | `2026-12-15 16:37 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#22`) |
+| **Opened Git SHA** | `3af84a0` (`main`) |
+| **Closed At** | `2026-12-15 16:39 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#23`) |
+| **Last Updated** | `2026-12-15 16:39 (local)` |
+
+- **Request:** Spread out mountains, add distant cities and buildings, make longer platforms randomly, add lower multi-platforms in higher stages, add safety catch platforms below to save the figure from falling, and scale monster push-out in higher grades of levels.
+- **Resolution:** Reduced mountain pairs from 16 to 7 spread at 24-unit intervals; added 24 instanced 3D city buildings with glowing window strips (`bgCityBuildings`, `bgCityWindows`); added randomly longer platforms (`6.4–9.2`), lower multi-platform routes (`stage >= 1`), and forgiving safety catch clouds (`catchY`) below hazards/gaps in `generateRandomizedStage`; and scaled `resolveMonsters` knockback force & stun by `level.currentStageIndex`.
 
 ---
 
