@@ -790,7 +790,7 @@ export class StarterLevel {
   private readonly bgCloudMat: THREE.MeshStandardMaterial;
   private readonly bgClouds: THREE.InstancedMesh;
   private readonly bgCloudDummy = new THREE.Object3D();
-  private readonly bgCloudCount = 36;
+  private readonly bgCloudCount = 14;
   private readonly bgCloudSeeds: { x: number; y: number; z: number; scaleX: number; scaleY: number; speed: number }[] = [];
   private readonly bgIslandTopGeo: THREE.CylinderGeometry;
   private readonly bgIslandBottomGeo: THREE.ConeGeometry;
@@ -804,7 +804,7 @@ export class StarterLevel {
   private readonly bgButterflyGeo: THREE.OctahedronGeometry;
   private readonly bgButterflyMat: THREE.MeshStandardMaterial;
   private readonly bgButterflies: THREE.InstancedMesh;
-  private readonly bgButterflyCount = 36;
+  private readonly bgButterflyCount = 14;
   private readonly bgButterflySeeds: { x: number; y: number; z: number; speed: number; phase: number }[] = [];
   private readonly bgMountainGeo: THREE.ConeGeometry;
   private readonly bgMountainBackMat: THREE.MeshStandardMaterial;
@@ -851,9 +851,9 @@ export class StarterLevel {
     this.bgClouds = new THREE.InstancedMesh(this.bgCloudGeo, this.bgCloudMat, this.bgCloudCount);
     for (let i = 0; i < this.bgCloudCount; i++) {
       this.bgCloudSeeds.push({
-        x: -10 + i * 3.1,
-        y: -1.0 + ((i * 7) % 18),
-        z: -8 - (i % 6) * 3.8,
+        x: -12 + i * 8.5,
+        y: 0.5 + ((i * 7) % 16),
+        z: -10 - (i % 5) * 4.2,
         scaleX: 1.9 + (i % 4) * 0.65,
         scaleY: 0.72 + (i % 3) * 0.22,
         speed: 0.22 + (i % 4) * 0.12,
@@ -861,8 +861,8 @@ export class StarterLevel {
     }
     this.group.add(this.bgClouds);
 
-    // Distant Floating Islands + Lollipop Trees (InstancedMesh)
-    const islandCount = 14;
+    // Distant Floating Islands + Lollipop Trees (InstancedMesh, airy spacing)
+    const islandCount = 6;
     this.bgIslandTopGeo = new THREE.CylinderGeometry(2.6, 2.2, 0.75, 16);
     this.bgIslandBottomGeo = new THREE.ConeGeometry(2.2, 2.6, 12);
     this.bgIslandTopMat = new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.75 });
@@ -875,9 +875,9 @@ export class StarterLevel {
     this.bgTrees = new THREE.InstancedMesh(this.bgTreeGeo, this.bgTreeMat, islandCount * 2);
 
     for (let i = 0; i < islandCount; i++) {
-      const ix = -6 + i * 7.2;
-      const iy = -2.5 + ((i * 5) % 11);
-      const iz = -16 - (i % 3) * 4.5;
+      const ix = -4 + i * 19;
+      const iy = -1.5 + ((i * 5) % 10);
+      const iz = -18 - (i % 3) * 4.5;
       const s = 0.8 + (i % 3) * 0.35;
 
       this.bgCloudDummy.position.set(ix, iy, iz);
@@ -933,7 +933,7 @@ export class StarterLevel {
     this.bgButterflies = new THREE.InstancedMesh(this.bgButterflyGeo, this.bgButterflyMat, this.bgButterflyCount);
     for (let i = 0; i < this.bgButterflyCount; i++) {
       this.bgButterflySeeds.push({
-        x: -4 + i * 2.5,
+        x: -4 + i * 7.5,
         y: 1 + ((i * 3) % 12),
         z: -6.5 - (i % 4) * 2.0,
         speed: 0.8 + (i % 5) * 0.25,
@@ -942,8 +942,8 @@ export class StarterLevel {
     }
     this.group.add(this.bgButterflies);
 
-    // Distant Snow-Capped 3D Mountain Ranges (spread out, InstancedMesh)
-    const mtnCount = 7;
+    // Distant Snow-Capped 3D Mountain Ranges (widely spaced, InstancedMesh)
+    const mtnCount = 4;
     this.bgMountainGeo = new THREE.ConeGeometry(8.5, 22, 6);
     this.bgMountainBackMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.9 });
     this.bgMountainFrontMat = new THREE.MeshStandardMaterial({ color: 0x3a506b, roughness: 0.85 });
@@ -953,7 +953,7 @@ export class StarterLevel {
     this.bgSnowCaps = new THREE.InstancedMesh(this.bgMountainGeo, this.bgSnowCapMat, mtnCount);
 
     for (let i = 0; i < mtnCount; i++) {
-      const mx = -26 + i * 24;
+      const mx = -20 + i * 36;
       const ms = 0.88 + (i % 3) * 0.28;
       this.bgCloudDummy.position.set(mx, -9 + ms * 4, -44);
       this.bgCloudDummy.rotation.set(0, i * 0.65, 0);
@@ -961,7 +961,7 @@ export class StarterLevel {
       this.bgCloudDummy.updateMatrix();
       this.bgMountainsBack.setMatrixAt(i, this.bgCloudDummy.matrix);
 
-      const fx = -14 + i * 24;
+      const fx = -4 + i * 36;
       const fs = 0.78 + ((i + 1) % 3) * 0.26;
       const fy = -9 + fs * 3;
       this.bgCloudDummy.position.set(fx, fy, -33);
@@ -980,8 +980,8 @@ export class StarterLevel {
     this.bgSnowCaps.instanceMatrix.needsUpdate = true;
     this.group.add(this.bgMountainsBack, this.bgMountainsFront, this.bgSnowCaps);
 
-    // Distant 3D Cities & Glowing Skyscraper Skylines in the valleys between mountains
-    const cityCount = 24;
+    // Distant 3D Cities & Glowing Skyscraper Skylines in open valleys
+    const cityCount = 12;
     this.bgCityGeo = new THREE.BoxGeometry(1, 1, 1);
     this.bgCityMat = new THREE.MeshStandardMaterial({ color: 0x3b4d6b, roughness: 0.75 });
     this.bgCityWindowMat = new THREE.MeshStandardMaterial({
@@ -992,7 +992,7 @@ export class StarterLevel {
     });
     this.bgCityBuildings = new THREE.InstancedMesh(this.bgCityGeo, this.bgCityMat, cityCount);
     this.bgCityWindows = new THREE.InstancedMesh(this.bgCityGeo, this.bgCityWindowMat, cityCount);
-    const clusterCenters = [-12, 12, 36, 62, 88, 112];
+    const clusterCenters = [14, 52, 90];
     for (let i = 0; i < cityCount; i++) {
       const cluster = clusterCenters[Math.floor(i / 4) % clusterCenters.length];
       const offsetInCluster = ((i % 4) - 1.5) * 3.1;

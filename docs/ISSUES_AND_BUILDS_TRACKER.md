@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#26` (`2026-12-15T14:41:45.465Z`) |
+| **Build** | `#27` (`2026-12-15T14:43:08.304Z`) |
 | **Branch** | `main` |
-| **Git** | `0d696f8` |
+| **Git** | `fca97cd` |
+
+---
+
+## CH-0029: De-Condensed Airy Background Scenery [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0029` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `scenery` |
+| **Opened At** | `2026-12-15 16:42 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#26`) |
+| **Opened Git SHA** | `fca97cd` (`main`) |
+| **Closed At** | `2026-12-15 16:43 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#27`) |
+| **Last Updated** | `2026-12-15 16:43 (local)` |
+
+- **Request:** Reduce background clutter so the sky and horizon feel spacious instead of condensed.
+- **Resolution:** Cut background clouds (`36 → 14`), fluttering butterflies (`36 → 14`), floating islands (`14 → 6`), mountain pairs (`7 → 4` spaced every `36` units), and city buildings (`24 → 12` in 3 open clusters) in `src/levels.ts`.
 
 ---
 
