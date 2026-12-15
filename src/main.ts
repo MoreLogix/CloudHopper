@@ -6,6 +6,7 @@ import { MultiSensoryAudio } from "./audio";
 import { LivingWorldCompanions } from "./companions";
 import { ProfileId, SaveProfileManager } from "./storage";
 import { attachWebGlContextGuard, GameLifecycleController } from "./lifecycle";
+import { AppLanguage, STRINGS } from "./i18n";
 import { BUILD_META, BuildMetadata, formatBuildBadge } from "./version";
 
 declare global {
@@ -28,6 +29,7 @@ if (buildBadge) {
 
 const statusBanner = document.getElementById("status-banner");
 const starCounter = document.getElementById("star-counter");
+const langBtn = document.getElementById("lang-btn");
 const muteBtn = document.getElementById("mute-btn");
 const hebrewVoiceBtn = document.getElementById("hebrew-voice-btn");
 const fullscreenBtn = document.getElementById("fullscreen-btn");
@@ -43,10 +45,17 @@ const btnJump = document.getElementById("btn-jump");
 
 const CHARACTER_ORDER: CharacterId[] = ["coral-hop", "sunny-cloud", "mint-sprout", "star-berry"];
 const PROFILE_ORDER: ProfileId[] = ["lion", "butterfly", "dolphin", "star"];
+const PROFILE_EMOJIS: Record<ProfileId, string> = {
+  lion: "🦁",
+  butterfly: "🦋",
+  dolphin: "🐬",
+  star: "🌟",
+};
 
 const saveManager = new SaveProfileManager();
 const initialProfile = saveManager.getActiveProfile();
 const savedAudioPrefs = saveManager.getAudioPreferences();
+let currentLang: AppLanguage = saveManager.getLanguage();
 
 const gameScene = new GameScene(container);
 const level = new StarterLevel(initialProfile.lastPlayedStageIndex);
@@ -55,6 +64,7 @@ gameScene.scene.add(level.group);
 const audio = new MultiSensoryAudio();
 audio.setMuted(savedAudioPrefs.muted);
 audio.setHebrewSpeech(savedAudioPrefs.hebrewSpeechEnabled);
+audio.setLanguage(currentLang);
 
 const player = new PlayerCharacter(level.startSpawn, initialProfile.selectedCharacter);
 gameScene.scene.add(player.group);
@@ -80,6 +90,15 @@ let prevJumpHeld = false;
 
 container.addEventListener("contextmenu", (e) => e.preventDefault());
 
+function t() {
+  return STRINGS[currentLang];
+}
+
+function setText(id: string, value: string): void {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
 function clearAllInputs(): void {
   keysDown.clear();
   leftPointers.clear();
@@ -100,46 +119,124 @@ function updateStarCounter(): void {
 }
 
 function updateCharacterButtons(activeId: CharacterId): void {
+  const s = t();
   for (const btn of charButtons) {
-    btn.classList.toggle("active", btn.dataset.char === activeId);
+    const id = btn.dataset.char as CharacterId | undefined;
+    if (id) {
+      const idx = CHARACTER_ORDER.indexOf(id) + 1;
+      btn.innerHTML = `${s.charNames[id]} <span class="keycap">${idx}</span>`;
+      btn.classList.toggle("active", id === activeId);
+    }
   }
 }
 
 function updateStageButtons(activeIndex: number): void {
+  const s = t();
   for (const btn of stageButtons) {
-    btn.classList.toggle("active", Number(btn.dataset.stage) === activeIndex);
+    const idx = Number(btn.dataset.stage);
+    if (!Number.isNaN(idx)) {
+      const keyNum = idx + 5;
+      btn.innerHTML = `${s.stageShort[idx] ?? `Stage ${idx + 1}`} <span class="keycap">${keyNum}</span>`;
+      btn.classList.toggle("active", idx === activeIndex);
+    }
   }
 }
 
 function updateProfileButtons(activeId: ProfileId): void {
+  const s = t();
   for (const btn of profileButtons) {
-    btn.classList.toggle("active", btn.dataset.profile === activeId);
+    const id = btn.dataset.profile as ProfileId | undefined;
+    if (id) {
+      btn.textContent = `${PROFILE_EMOJIS[id]} ${s.profileNames[id]}`;
+      btn.classList.toggle("active", id === activeId);
+    }
   }
 }
 
+function updateFullscreenButton(): void {
+  if (!fullscreenBtn) return;
+  const s = t();
+  fullscreenBtn.innerHTML = `${document.fullscreenElement ? s.fsExit : s.fsEnter} <span class="keycap">F</span>`;
+}
+
 function syncAudioButtons(): void {
+  const s = t();
   if (muteBtn) {
-    muteBtn.innerHTML = audio.isMuted()
-      ? '🔊 הפעל צליל <span class="keycap">M</span>'
-      : '🔇 השתקה <span class="keycap">M</span>';
+    muteBtn.innerHTML = `${audio.isMuted() ? s.muteOn : s.muteOff} <span class="keycap">M</span>`;
   }
   if (hebrewVoiceBtn) {
-    hebrewVoiceBtn.innerHTML = audio.isHebrewSpeechEnabled()
-      ? '🔊 עברית <span class="keycap">V</span>'
-      : '🗣️ דיבור כבוי <span class="keycap">V</span>';
+    hebrewVoiceBtn.innerHTML = `${audio.isHebrewSpeechEnabled() ? s.voiceOn : s.voiceOff} <span class="keycap">V</span>`;
   }
 }
 
 function populateNeighborsForStage(stageIndex: number): void {
+  const g = t().neighborGreetings;
   companions.clearNeighbors();
   if (stageIndex === 0) {
-    companions.addNeighbor(new THREE.Vector3(6.2, 2.15, -0.7), 0xff9ebb, "שלום חבר!", "bunny");
-    companions.addNeighbor(new THREE.Vector3(23.5, 5.75, -0.7), 0x80ed99, "קפיצה נהדרת!", "frog");
+    companions.addNeighbor(new THREE.Vector3(6.2, 2.15, -0.7), 0xff9ebb, g.bunny, "bunny");
+    companions.addNeighbor(new THREE.Vector3(23.5, 5.75, -0.7), 0x80ed99, g.frog, "frog");
   } else {
-    companions.addNeighbor(new THREE.Vector3(18.2, 6.85, -0.7), 0xffe66d, "איזה יופי!", "owl");
-    companions.addNeighbor(new THREE.Vector3(28.5, 8.85, -0.7), 0xa8dadc, "כמעט הגעת!", "bear");
+    companions.addNeighbor(new THREE.Vector3(18.2, 6.85, -0.7), 0xffe66d, g.owl, "owl");
+    companions.addNeighbor(new THREE.Vector3(28.5, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
   }
   companions.resetCompanionAt(level.startSpawn);
+}
+
+function applyLanguage(lang: AppLanguage, announce = false): void {
+  currentLang = lang;
+  saveManager.setLanguage(lang);
+  audio.setLanguage(lang);
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+
+  const s = t();
+  document.title = s.pageTitle;
+
+  if (langBtn) langBtn.innerHTML = `${s.langBtn} <span class="keycap">G</span>`;
+  if (helpBtn) helpBtn.innerHTML = `${s.helpBtn} <span class="keycap">H</span>`;
+  setText("char-bar-label", s.charBarLabel);
+  setText("stage-bar-label", s.stageBarLabel);
+  const profileLabel = document.getElementById("profile-bar-label");
+  if (profileLabel) {
+    profileLabel.innerHTML = `${s.profileBarLabel} <span class="keycap" style="background:#ffe66d">P</span>:`;
+  }
+
+  // Help modal strings
+  setText("help-modal-title", s.helpTitle);
+  if (helpCloseBtn) helpCloseBtn.innerHTML = `${s.helpClose} <span class="keycap">Esc</span>`;
+  setText("help-move-title", s.helpMoveTitle);
+  setText("help-move-left", s.helpMoveLeft);
+  setText("help-move-right", s.helpMoveRight);
+  setText("help-jump", s.helpJump);
+  setText("help-jump-key", s.helpJumpKey);
+  setText("help-restart", s.helpRestart);
+  setText("help-chars-title", s.helpCharsTitle);
+  setText("help-char-0", s.charNames["coral-hop"]);
+  setText("help-char-1", s.charNames["sunny-cloud"]);
+  setText("help-char-2", s.charNames["mint-sprout"]);
+  setText("help-char-3", s.charNames["star-berry"]);
+  setText("help-stages-row", s.helpStagesRow);
+  setText("help-profile-row", s.helpProfileRow);
+  setText("help-controls-title", s.helpControlsTitle);
+  setText("help-fs-row", s.helpFsRow);
+  setText("help-help-row", s.helpHelpRow);
+  setText("help-mute-row", s.helpMuteRow);
+  setText("help-voice-row", s.helpVoiceRow);
+  setText("help-lang-row", s.helpLangRow);
+  setText("help-tip", s.helpTip);
+
+  updateCharacterButtons(player.characterId);
+  updateStageButtons(level.currentStageIndex);
+  updateProfileButtons(saveManager.getActiveProfile().id);
+  updateFullscreenButton();
+  syncAudioButtons();
+  populateNeighborsForStage(level.currentStageIndex);
+  setStatus(s.stageNames[level.currentStageIndex] ?? s.initialBanner);
+
+  if (announce) {
+    audio.speak(s.langSwitchedSpeak, true);
+  }
 }
 
 function spawnFeetBurst(count: number, speed: number, upwardBias: number): void {
@@ -154,7 +251,7 @@ function setHelpOpen(open: boolean): void {
   }
   if (open) {
     clearAllInputs();
-    audio.speakHebrew("מדריך המקשים פתוח", true);
+    audio.speak(currentLang === "he" ? "מדריך המקשים פתוח" : "Help guide open", true);
   }
 }
 
@@ -171,39 +268,38 @@ function toggleFullscreen(): void {
   }
 }
 
-function updateFullscreenButton(): void {
-  if (!fullscreenBtn) return;
-  fullscreenBtn.innerHTML = document.fullscreenElement
-    ? '🗗 יציאה ממסך מלא <span class="keycap">F</span>'
-    : '⛶ מסך מלא <span class="keycap">F</span>';
-}
-
 function toggleMute(): void {
   const isMuted = audio.toggleMute();
   saveManager.setAudioPreferences(isMuted, audio.isHebrewSpeechEnabled());
   syncAudioButtons();
 }
 
-function toggleHebrewVoice(): void {
+function toggleVoice(): void {
   audio.unlock();
   const next = !audio.isHebrewSpeechEnabled();
   audio.setHebrewSpeech(next);
   saveManager.setAudioPreferences(audio.isMuted(), next);
   syncAudioButtons();
   if (next) {
-    audio.speakHebrew("קול בעברית פעיל");
+    audio.speak(t().voiceActiveSpeak, true);
   }
+}
+
+function toggleLanguage(): void {
+  audio.unlock();
+  applyLanguage(currentLang === "he" ? "en" : "he", true);
 }
 
 function selectCharacter(id: CharacterId): void {
   audio.unlock();
-  const preset = player.setCharacter(id);
+  player.setCharacter(id);
   saveManager.setSelectedCharacter(id);
   updateCharacterButtons(id);
   spawnFeetBurst(12, 4.2, 2.6);
   audio.playTone(440, 660, 0.16, "sine", 0.14);
-  setStatus(`נבחרה דמות: ${preset.hebrewName}`);
-  audio.speakHebrew(`נבחרה הדמות ${preset.hebrewName}`);
+  const name = t().charNames[id];
+  setStatus(t().charSelected(name));
+  audio.speak(t().charSelectedSpeak(name));
 }
 
 for (const btn of charButtons) {
@@ -213,7 +309,7 @@ for (const btn of charButtons) {
   });
 }
 
-function switchStage(stageIndex: number, announceInHebrew = true): void {
+function switchStage(stageIndex: number, announce = true): void {
   audio.unlock();
   const stageDef = level.loadStage(stageIndex);
   saveManager.setLastPlayedStage(stageDef.index);
@@ -230,9 +326,10 @@ function switchStage(stageIndex: number, announceInHebrew = true): void {
   populateNeighborsForStage(stageDef.index);
   spawnFeetBurst(12, 4.2, 2.6);
   updateStarCounter();
-  setStatus(stageDef.hebrewTitle);
-  if (announceInHebrew) {
-    audio.speakHebrew(`עוברים אל ${stageDef.hebrewTitle}`);
+  const title = t().stageNames[stageDef.index] ?? stageDef.hebrewTitle;
+  setStatus(title);
+  if (announce) {
+    audio.speak(t().stageSwitchSpeak(title));
   }
 }
 
@@ -250,8 +347,9 @@ function switchProfile(id: ProfileId): void {
   player.setCharacter(profile.selectedCharacter);
   updateCharacterButtons(profile.selectedCharacter);
   switchStage(profile.lastPlayedStageIndex, false);
-  setStatus(`שלום ${profile.emoji} ${profile.hebrewLabel}!`);
-  audio.speakHebrew(`שלום ${profile.hebrewLabel}`);
+  const pName = t().profileNames[profile.id];
+  setStatus(t().profileGreeting(profile.emoji, pName));
+  audio.speak(t().profileGreetingSpeak(pName));
 }
 
 for (const btn of profileButtons) {
@@ -275,8 +373,8 @@ function resetStage(): void {
   companions.resetCompanionAt(level.startSpawn);
   spawnFeetBurst(10, 4.0, 2.4);
   updateStarCounter();
-  setStatus(level.getCurrentStageDefinition().hebrewTitle);
-  audio.speakHebrew("מתחילים מההתחלה! קופצים אל הכוכבים");
+  setStatus(t().stageNames[level.currentStageIndex] ?? level.getCurrentStageDefinition().hebrewTitle);
+  audio.speak(t().restartSpeak);
 }
 
 const PREVENT_SCROLL_CODES = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "F1"]);
@@ -298,6 +396,10 @@ window.addEventListener("keydown", (e) => {
     setHelpOpen(!helpOpen);
     return;
   }
+  if (e.code === "KeyG") {
+    toggleLanguage();
+    return;
+  }
   if (e.code === "KeyF" || e.code === "F11") {
     e.preventDefault();
     toggleFullscreen();
@@ -308,7 +410,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.code === "KeyV") {
-    toggleHebrewVoice();
+    toggleVoice();
     return;
   }
   if (e.code === "KeyR") {
@@ -385,8 +487,9 @@ btnJump?.addEventListener("pointerdown", (e) => {
   touchJumpPending = true;
 });
 
+langBtn?.addEventListener("click", toggleLanguage);
 muteBtn?.addEventListener("click", toggleMute);
-hebrewVoiceBtn?.addEventListener("click", toggleHebrewVoice);
+hebrewVoiceBtn?.addEventListener("click", toggleVoice);
 fullscreenBtn?.addEventListener("click", toggleFullscreen);
 helpBtn?.addEventListener("click", () => setHelpOpen(!helpOpen));
 helpCloseBtn?.addEventListener("click", () => setHelpOpen(false));
@@ -436,7 +539,7 @@ function resolvePlatformCollisions(dt: number): void {
         player.applySpringBounce();
         audio.onBounce();
         spawnFeetBurst(14, 5.5, 3.8);
-        setStatus("קפיצה גבוהה על מקפצה!");
+        setStatus(t().springBounce);
       } else {
         player.position.x += plat.deltaX;
         player.position.y = plat.topY + player.radius;
@@ -479,8 +582,8 @@ function checkPickupsAndGoal(): void {
       player.triggerSquash(1.28, 1.28);
       companions.triggerCompanionCheer();
       level.particles.spawnBurst(star.mesh.position, 16, 5.4, 3.4, 0.65);
-      audio.onStarCollect(collectedCount, level.stars.length);
-      setStatus(`כל הכבוד! כוכב ${collectedCount}`);
+      audio.onStarCollect(collectedCount, level.stars.length, t().starCollectedSpeak(collectedCount, level.stars.length));
+      setStatus(t().starCollected(collectedCount));
     }
   }
 
@@ -499,8 +602,8 @@ function checkPickupsAndGoal(): void {
       STAGE_DEFINITIONS.length
     );
     updateStarCounter();
-    audio.onGoalReached();
-    setStatus(`יש! ${"⭐".repeat(grade.gradeStars)} הגענו ליעד!`);
+    audio.onGoalReached(t().goalReachedSpeak);
+    setStatus(t().goalReachedBanner("⭐".repeat(grade.gradeStars)));
   }
 }
 
@@ -559,7 +662,7 @@ const lifecycle = new GameLifecycleController({
       const nowMs = performance.now();
       if (nowMs - lastNeighborSpeechMs >= 3500) {
         lastNeighborSpeechMs = nowMs;
-        audio.speakHebrew(greeting, true);
+        audio.speak(greeting, true);
       }
     });
 
@@ -569,11 +672,11 @@ const lifecycle = new GameLifecycleController({
       wasOnGround = false;
       spawnFeetBurst(10, 3.8, 2.4);
       if (needsHelper) {
-        setStatus("בוא ננסה יחד! חוזרים לענן הבטוח");
-        audio.speakHebrew("בוא ננסה יחד! חוזרים לענן הבטוח", true);
+        setStatus(t().helperRespawn);
+        audio.speak(t().helperRespawn, true);
       } else {
-        audio.onSafeRespawn();
-        setStatus("הופ! חוזרים לענן הבטוח");
+        audio.onSafeRespawn(t().safeRespawn);
+        setStatus(t().safeRespawn);
       }
     }
 
@@ -590,11 +693,7 @@ const detachWebGlGuard = attachWebGlContextGuard(
   () => lifecycle.setPhase("PLAYING")
 );
 
-updateProfileButtons(initialProfile.id);
-updateCharacterButtons(initialProfile.selectedCharacter);
-updateStageButtons(initialProfile.lastPlayedStageIndex);
-syncAudioButtons();
-populateNeighborsForStage(initialProfile.lastPlayedStageIndex);
+applyLanguage(currentLang, false);
 updateStarCounter();
 gameScene.renderer.compile(gameScene.scene, gameScene.camera);
 

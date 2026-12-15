@@ -122,6 +122,9 @@
       button.hud-btn.fs-btn {
         background: #caffbf;
       }
+      button.hud-btn.lang-btn {
+        background: #e0aaff;
+      }
       button.hud-btn:active, button.char-btn:active, button.stage-btn:active {
         transform: scale(0.96);
       }
@@ -286,6 +289,7 @@
         <div class="hud-card" id="status-banner">קופצים אל הכוכבים!</div>
         <div class="hud-card" id="star-counter">⭐ 0 / 5</div>
         <div class="hud-controls">
+          <button class="hud-btn lang-btn" id="lang-btn" type="button">🌐 English <span class="keycap">G</span></button>
           <button class="hud-btn help-btn" id="help-btn" type="button">❓ עזרה <span class="keycap">H</span></button>
           <button class="hud-btn fs-btn" id="fullscreen-btn" type="button">⛶ מסך מלא <span class="keycap">F</span></button>
           <button class="hud-btn" id="hebrew-voice-btn" type="button">🔊 עברית <span class="keycap">V</span></button>
@@ -294,19 +298,19 @@
       </div>
       <div class="selectors-wrap">
         <div class="selector-group" id="character-bar" aria-label="בחירת דמויות">
-          <span class="selector-label">בחירת דמויות:</span>
+          <span class="selector-label" id="char-bar-label">בחירת דמויות:</span>
           <button class="char-btn active" data-char="coral-hop" type="button">קופצני <span class="keycap">1</span></button>
           <button class="char-btn" data-char="sunny-cloud" type="button">ענן שמש <span class="keycap">2</span></button>
           <button class="char-btn" data-char="mint-sprout" type="button">נבט מנטה <span class="keycap">3</span></button>
           <button class="char-btn" data-char="star-berry" type="button">תות כוכב <span class="keycap">4</span></button>
         </div>
         <div class="selector-group" id="stage-bar" aria-label="בחירת שלבים">
-          <span class="selector-label">בחירת שלבים:</span>
+          <span class="selector-label" id="stage-bar-label">בחירת שלבים:</span>
           <button class="stage-btn active" data-stage="0" type="button">שלב 1 <span class="keycap">5</span></button>
           <button class="stage-btn" data-stage="1" type="button">שלב 2 <span class="keycap">6</span></button>
         </div>
         <div class="selector-group" id="profile-bar" aria-label="בחירת פרופיל">
-          <span class="selector-label">פרופיל <span class="keycap" style="background:#ffe66d">P</span>:</span>
+          <span class="selector-label" id="profile-bar-label">פרופיל <span class="keycap" style="background:#ffe66d">P</span>:</span>
           <button class="profile-btn active" data-profile="lion" type="button">🦁 אריה</button>
           <button class="profile-btn" data-profile="butterfly" type="button">🦋 פרפר</button>
           <button class="profile-btn" data-profile="dolphin" type="button">🐬 דולפין</button>
@@ -332,30 +336,31 @@
           </div>
           <div class="help-grid">
             <div class="help-box">
-              <h3>🏃 תנועה וקפיצה (מקלדת בלבד!)</h3>
-              <div class="key-row"><span>זזים שמאלה</span><span class="kbd-pill">◀ / A</span></div>
-              <div class="key-row"><span>זזים ימינה</span><span class="kbd-pill">▶ / D</span></div>
-              <div class="key-row"><span>קופצים גבוה</span><span class="kbd-pill">רווח / ⬆ / W</span></div>
-              <div class="key-row"><span>התחלה מחדש</span><span class="kbd-pill">R</span></div>
+              <h3 id="help-move-title">🏃 תנועה וקפיצה (מקלדת בלבד!)</h3>
+              <div class="key-row"><span id="help-move-left">זזים שמאלה</span><span class="kbd-pill">◀ / A</span></div>
+              <div class="key-row"><span id="help-move-right">זזים ימינה</span><span class="kbd-pill">▶ / D</span></div>
+              <div class="key-row"><span id="help-jump">קופצים גבוה</span><span class="kbd-pill" id="help-jump-key">רווח / ⬆ / W</span></div>
+              <div class="key-row"><span id="help-restart">התחלה מחדש</span><span class="kbd-pill">R</span></div>
             </div>
             <div class="help-box">
-              <h3>🧸 בחירת דמות ושלב</h3>
-              <div class="key-row"><span><span class="char-dot" style="background:#ff6b6b"></span>קופצני</span><span class="kbd-pill">1</span></div>
-              <div class="key-row"><span><span class="char-dot" style="background:#fff3b0"></span>ענן שמש</span><span class="kbd-pill">2</span></div>
-              <div class="key-row"><span><span class="char-dot" style="background:#06d6a0"></span>נבט מנטה</span><span class="kbd-pill">3</span></div>
-              <div class="key-row"><span><span class="char-dot" style="background:#c77dff"></span>תות כוכב</span><span class="kbd-pill">4</span></div>
-              <div class="key-row"><span>שלב 1 / שלב 2</span><span class="kbd-pill">5 / 6</span></div>
-              <div class="key-row"><span>החלפת פרופיל שחקן</span><span class="kbd-pill">P</span></div>
+              <h3 id="help-chars-title">🧸 בחירת דמות ושלב</h3>
+              <div class="key-row"><span><span class="char-dot" style="background:#ff6b6b"></span><span id="help-char-0">קופצני</span></span><span class="kbd-pill">1</span></div>
+              <div class="key-row"><span><span class="char-dot" style="background:#fff3b0"></span><span id="help-char-1">ענן שמש</span></span><span class="kbd-pill">2</span></div>
+              <div class="key-row"><span><span class="char-dot" style="background:#06d6a0"></span><span id="help-char-2">נבט מנטה</span></span><span class="kbd-pill">3</span></div>
+              <div class="key-row"><span><span class="char-dot" style="background:#c77dff"></span><span id="help-char-3">תות כוכב</span></span><span class="kbd-pill">4</span></div>
+              <div class="key-row"><span id="help-stages-row">שלב 1 / שלב 2</span><span class="kbd-pill">5 / 6</span></div>
+              <div class="key-row"><span id="help-profile-row">החלפת פרופיל שחקן</span><span class="kbd-pill">P</span></div>
             </div>
             <div class="help-box">
-              <h3>🎛️ מסך, קול ועזרה</h3>
-              <div class="key-row"><span>מסך מלא</span><span class="kbd-pill">F</span></div>
-              <div class="key-row"><span>פתיחה/סגירה של עזרה</span><span class="kbd-pill">H / ?</span></div>
-              <div class="key-row"><span>השתקת כל הצלילים</span><span class="kbd-pill">M</span></div>
-              <div class="key-row"><span>הפעלה/כיבוי קול עברית</span><span class="kbd-pill">V</span></div>
+              <h3 id="help-controls-title">🎛️ מסך, קול, שפה ועזרה</h3>
+              <div class="key-row"><span id="help-fs-row">מסך מלא</span><span class="kbd-pill">F</span></div>
+              <div class="key-row"><span id="help-help-row">פתיחה/סגירה של עזרה</span><span class="kbd-pill">H / ?</span></div>
+              <div class="key-row"><span id="help-mute-row">השתקת כל הצלילים</span><span class="kbd-pill">M</span></div>
+              <div class="key-row"><span id="help-voice-row">הפעלה/כיבוי קול</span><span class="kbd-pill">V</span></div>
+              <div class="key-row"><span id="help-lang-row">החלפת שפה (עברית / אנגלית)</span><span class="kbd-pill">G</span></div>
             </div>
           </div>
-          <div class="help-tip">💡 אין צורך בעכבר! אפשר לשחק ולשלוט בהכל רק עם המקלדת (כפתורי המגע הם בונוס למסך מגע).</div>
+          <div class="help-tip" id="help-tip">💡 אין צורך בעכבר! אפשר לשחק ולשלוט בהכל רק עם המקלדת (כפתורי המגע הם בונוס למסך מגע).</div>
         </div>
       </div>
     </div>

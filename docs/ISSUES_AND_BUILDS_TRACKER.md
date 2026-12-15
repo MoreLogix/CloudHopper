@@ -7,9 +7,34 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#3` (`2026-12-15T12:56:16.253Z`) |
+| **Build** | `#4` (`2026-12-15T12:57:40.383Z`) |
 | **Branch** | `main` |
-| **Git** | `6e17979` |
+| **Git** | `97eed6a` |
+
+---
+
+## CH-0007: Add Hebrew / English Language Selector (UI & Voice) [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0007` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `hud` |
+| **Opened At** | `2026-12-15 14:56 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#4`) |
+| **Opened Git SHA** | `97eed6a` (`main`) |
+| **Closed At** | `2026-12-15 14:59 (local)` |
+| **Closed In Build** | `0.1.0` Build `#5` |
+| **Last Updated** | `2026-12-15 14:59 (local)` |
+
+- **Reported Issue:** User requested a language selection option between Hebrew and English (*"make selection Hebrew or English"*).
+- **Root Cause / Triage:** All UI labels, character/stage/profile names, help modal, and speech synthesis were hardcoded to Hebrew (`he-IL`).
+- **Implementation & Fix:**
+  - Created `src/i18n.ts` with full Hebrew (`he`, RTL) and English (`en`, LTR) strings for HUD, characters, stages, profiles, neighbor greetings, and help modal.
+  - Persisted `language` (`"he" | "en"`) in `src/storage.ts` and updated `src/audio.ts` to speak in `he-IL` or `en-US`.
+  - Added `🌐` language toggle button (`G` key) to `index.html`, `help.html`, and `src/main.ts` (`applyLanguage`).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

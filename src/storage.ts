@@ -1,4 +1,5 @@
 import { CharacterId } from "./player";
+import type { AppLanguage } from "./i18n";
 
 export type ProfileId = "lion" | "butterfly" | "dolphin" | "star";
 
@@ -24,6 +25,7 @@ export interface PlayerProfileData {
 export interface GameSaveSchemaV1 {
   version: 1;
   activeProfileId: ProfileId;
+  language: AppLanguage;
   muted: boolean;
   hebrewSpeechEnabled: boolean;
   profiles: Record<ProfileId, PlayerProfileData>;
@@ -59,6 +61,7 @@ function createDefaultSaveState(): GameSaveSchemaV1 {
   return {
     version: 1,
     activeProfileId: "lion",
+    language: "he",
     muted: false,
     hebrewSpeechEnabled: true,
     profiles,
@@ -108,6 +111,7 @@ export class SaveProfileManager {
       return {
         version: 1,
         activeProfileId: activeId,
+        language: parsed.language === "en" ? "en" : "he",
         muted: Boolean(parsed.muted),
         hebrewSpeechEnabled: parsed.hebrewSpeechEnabled !== false,
         profiles: mergedProfiles,
@@ -162,6 +166,15 @@ export class SaveProfileManager {
       muted: this.state.muted,
       hebrewSpeechEnabled: this.state.hebrewSpeechEnabled,
     };
+  }
+
+  public getLanguage(): AppLanguage {
+    return this.state.language;
+  }
+
+  public setLanguage(language: AppLanguage): void {
+    this.state.language = language;
+    this.persist();
   }
 
   public setAudioPreferences(muted: boolean, hebrewSpeechEnabled: boolean): void {

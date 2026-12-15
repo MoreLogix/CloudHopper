@@ -1,9 +1,12 @@
+import type { AppLanguage } from "./i18n";
+
 const PENTATONIC_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0];
 
 export class MultiSensoryAudio {
   private ctx: AudioContext | null = null;
   private muted = false;
-  private hebrewSpeechEnabled = true;
+  private speechEnabled = true;
+  private language: AppLanguage = "he";
   private lastSpeechTime = 0;
 
   public isMuted(): boolean {
@@ -23,14 +26,22 @@ export class MultiSensoryAudio {
   }
 
   public setHebrewSpeech(enabled: boolean): void {
-    this.hebrewSpeechEnabled = enabled;
+    this.speechEnabled = enabled;
     if (!enabled && typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
   }
 
   public isHebrewSpeechEnabled(): boolean {
-    return this.hebrewSpeechEnabled;
+    return this.speechEnabled;
+  }
+
+  public setLanguage(language: AppLanguage): void {
+    this.language = language;
+  }
+
+  public getLanguage(): AppLanguage {
+    return this.language;
   }
 
   public unlock(): void {
@@ -48,8 +59,8 @@ export class MultiSensoryAudio {
     }
   }
 
-  public speakHebrew(phrase: string, urgent = false): void {
-    if (this.muted || !this.hebrewSpeechEnabled) return;
+  public speak(phrase: string, urgent = false): void {
+    if (this.muted || !this.speechEnabled) return;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
 
     const now = performance.now();
@@ -61,19 +72,24 @@ export class MultiSensoryAudio {
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(phrase);
-      utterance.lang = "he-IL";
+      const targetLangPrefix = this.language === "en" ? "en" : "he";
+      utterance.lang = this.language === "en" ? "en-US" : "he-IL";
       utterance.rate = 0.95;
       utterance.pitch = 1.15;
 
       const voices = window.speechSynthesis.getVoices();
-      const hebrewVoice = voices.find((v) => v.lang.toLowerCase().startsWith("he"));
-      if (hebrewVoice) {
-        utterance.voice = hebrewVoice;
+      const matchingVoice = voices.find((v) => v.lang.toLowerCase().startsWith(targetLangPrefix));
+      if (matchingVoice) {
+        utterance.voice = matchingVoice;
       }
       window.speechSynthesis.speak(utterance);
     } catch {
       // Fallback gracefully if speech synthesis is unavailable
     }
+  }
+
+  public speakHebrew(phrase: string, urgent = false): void {
+    this.speak(phrase, urgent);
   }
 
   public playTone(
@@ -115,21 +131,27 @@ export class MultiSensoryAudio {
     this.playTone(220, 780, 0.24, "triangle", 0.17);
   }
 
-  public onStarCollect(count: number, total: number): void {
+  public onStarCollect(count: number, _total: number, spokenPhrase?: string): void {
     const idx = Math.max(0, Math.min(PENTATONIC_FREQS.length - 1, count - 1));
     const baseFreq = PENTATONIC_FREQS[idx];
     this.playTone(baseFreq, baseFreq * 1.5, 0.22, "sine", 0.15);
-    this.speakHebrew(`כל הכבוד! אספת ${count} מתוך ${total} כוכבים`);
+    if (spokenPhrase) {
+      this.speak(spokenPhrase);
+    }
   }
 
-  public onSafeRespawn(): void {
+  public onSafeRespawn(spokenPhrase?: string): void {
     this.playTone(360, 240, 0.2, "sine", 0.12);
-    this.speakHebrew("הופ! חוזרים לענן הבטוח", true);
+    if (spokenPhrase) {
+      this.speak(spokenPhrase, true);
+    }
   }
 
-  public onGoalReached(): void {
+  public onGoalReached(spokenPhrase?: string): void {
     this.playTone(523.25, 659.25, 0.16, "triangle", 0.16);
     setTimeout(() => this.playTone(659.25, 1046.5, 0.3, "triangle", 0.18), 140);
-    this.speakHebrew("יש! הגענו ליעד! כל הכבוד!", true);
+    if (spokenPhrase) {
+      this.speak(spokenPhrase, true);
+    }
   }
 }

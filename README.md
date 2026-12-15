@@ -7,9 +7,9 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#4` (`2026-12-15T12:57:40.383Z`) |
+| **Build** | `#5` (`2026-12-15T12:59:40.106Z`) |
 | **Branch** | `main` |
-| **Git** | `6e17979` |
+| **Git** | `97eed6a` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
@@ -37,7 +37,8 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 | Toggle Fullscreen | `F` (or `F11`) |
 | Toggle Graphical Help | `H` or `?` (`Esc` to close) |
 | Toggle Mute | `M` |
-| Toggle Hebrew Voice | `V` |
+| Toggle Voice | `V` |
+| Switch Language (Hebrew / English) | `G` |
 
 ## Commands
 
