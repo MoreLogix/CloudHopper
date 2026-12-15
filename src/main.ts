@@ -195,20 +195,20 @@ function populateNeighborsForStage(stageIndex: number): void {
     companions.addNeighbor(new THREE.Vector3(6.0, 2.05, -0.7), 0xff9ebb, g.bunny, "bunny");
     companions.addNeighbor(new THREE.Vector3(23.6, 5.35, -0.7), 0x80ed99, g.frog, "frog");
   } else if (stageIndex === 1) {
-    companions.addNeighbor(new THREE.Vector3(11.8, 4.05, -0.7), 0xffe66d, g.owl, "owl");
-    companions.addNeighbor(new THREE.Vector3(28.4, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
+    companions.addNeighbor(new THREE.Vector3(11.8, 4.65, -0.7), 0xffe66d, g.owl, "owl");
+    companions.addNeighbor(new THREE.Vector3(28.4, 4.25, -0.7), 0xa8dadc, g.bear, "bear");
   } else if (stageIndex === 2) {
-    companions.addNeighbor(new THREE.Vector3(24.0, 7.45, -0.7), 0xff9ebb, g.bunny, "bunny");
-    companions.addNeighbor(new THREE.Vector3(42.0, 11.25, -0.7), 0xffe66d, g.owl, "owl");
+    companions.addNeighbor(new THREE.Vector3(24.0, 3.05, -0.7), 0xff9ebb, g.bunny, "bunny");
+    companions.addNeighbor(new THREE.Vector3(42.0, 7.45, -0.7), 0xffe66d, g.owl, "owl");
   } else if (stageIndex === 3) {
-    companions.addNeighbor(new THREE.Vector3(29.4, 8.05, -0.7), 0x80ed99, g.frog, "frog");
-    companions.addNeighbor(new THREE.Vector3(41.2, 10.25, -0.7), 0xa8dadc, g.bear, "bear");
+    companions.addNeighbor(new THREE.Vector3(29.4, 3.85, -0.7), 0x80ed99, g.frog, "frog");
+    companions.addNeighbor(new THREE.Vector3(41.2, 3.45, -0.7), 0xa8dadc, g.bear, "bear");
   } else if (stageIndex === 4) {
-    companions.addNeighbor(new THREE.Vector3(18.0, 5.05, -0.7), 0xff9ebb, g.bunny, "bunny");
-    companions.addNeighbor(new THREE.Vector3(52.8, 13.85, -0.7), 0xffe66d, g.owl, "owl");
+    companions.addNeighbor(new THREE.Vector3(18.0, 7.55, -0.7), 0xff9ebb, g.bunny, "bunny");
+    companions.addNeighbor(new THREE.Vector3(52.8, 8.25, -0.7), 0xffe66d, g.owl, "owl");
   } else {
-    companions.addNeighbor(new THREE.Vector3(34.6, 10.45, -0.7), 0x80ed99, g.frog, "frog");
-    companions.addNeighbor(new THREE.Vector3(58.6, 15.45, -0.7), 0xa8dadc, g.bear, "bear");
+    companions.addNeighbor(new THREE.Vector3(34.6, -0.45, -0.7), 0x80ed99, g.frog, "frog");
+    companions.addNeighbor(new THREE.Vector3(58.6, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
   }
   companions.resetCompanionAt(level.startSpawn);
 }

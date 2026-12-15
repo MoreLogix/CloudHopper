@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#8` (`2026-12-15T13:05:52.431Z`) |
+| **Build** | `#9` (`2026-12-15T13:07:24.887Z`) |
 | **Branch** | `main` |
-| **Git** | `fcd5f7d` |
+| **Git** | `2e4ac8b` |
+
+---
+
+## CH-0012: Varied Up-and-Down Elevation Profiles Across Stages [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0012` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 15:03 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#9`) |
+| **Opened Git SHA** | `2e4ac8b` (`main`) |
+| **Closed At** | `2026-12-15 15:15 (local)` |
+| **Closed In Build** | `0.1.0` Build `#10` |
+| **Last Updated** | `2026-12-15 15:15 (local)` |
+
+- **Reported Issue:** User reported: *"the maps only going up — what about different levels going up and down and so on?"*
+- **Root Cause / Triage:** Stages 1–6 monotonically climbed upward (`y = 0 -> 18`) with a fixed `fallThresholdY = -8`.
+- **Implementation & Fix:**
+  - Redesigned Stages 2–6 in `src/levels.ts` with varied up-and-down elevation profiles: Peak & Valley (Stage 2), Rollercoaster Waves (Stage 3), High-Start Deep Canyon Descent `y = -2.0` (Stage 4), Twin Peaks & Low Sunset Bridge `y = 0.0` (Stage 5), and Grand Plunge-and-Climb `y = -1.5` (Stage 6).
+  - Updated `StarterLevel.loadStage` to compute `fallThresholdY = minPlatformY - 7.5` dynamically, lowered camera Y floor in `src/scene.ts` (`Math.max(-2.0, playerPos.y + 4.0)`), and updated neighbor heights in `src/main.ts`.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

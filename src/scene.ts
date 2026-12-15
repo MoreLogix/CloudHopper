@@ -85,7 +85,7 @@ export class GameScene {
   public updateCamera(playerPos: THREE.Vector3, dt: number): void {
     this.desiredCamPos.set(
       playerPos.x + 1.4,
-      Math.max(4.0, playerPos.y + 4.0),
+      Math.max(-2.0, playerPos.y + 4.0),
       playerPos.z + 10.2
     );
     const lerpFactor = 1 - Math.exp(-6.5 * dt);

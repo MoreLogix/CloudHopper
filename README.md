@@ -7,9 +7,9 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#9` (`2026-12-15T13:12:00Z`) |
+| **Build** | `#10` (`2026-12-15T13:15:00Z`) |
 | **Branch** | `main` |
-| **Git** | `fcd5f7d` |
+| **Git** | `2e4ac8b` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
