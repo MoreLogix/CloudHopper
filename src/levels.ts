@@ -1610,8 +1610,6 @@ export class StarterLevel {
       const isLast = i === platCount - 1;
       const isLongPlat: boolean = !isLast && Math.random() < 0.32;
       const width = isLast ? 6.2 : isLongPlat ? 6.4 + Math.random() * 2.6 : 3.2 + Math.random() * 1.6;
-      const gap = Math.min(3.85, 2.2 + Math.random() * 1.45 + base.index * 0.14);
-      const x = prevX + prevWidth * 0.5 + gap + width * 0.5;
 
       let stepY = (Math.random() - 0.44) * 3.9; // goes up AND down with elevated bias
       if (prevWasSpring) {
@@ -1619,6 +1617,9 @@ export class StarterLevel {
       } else {
         stepY = Math.max(-2.4, Math.min(2.05, stepY));
       }
+      const rawGap = Math.min(3.85, 2.2 + Math.random() * 1.45 + base.index * 0.14);
+      const gap = stepY > 1.0 && !prevWasSpring ? Math.min(rawGap, 2.85) : rawGap;
+      const x = prevX + prevWidth * 0.5 + gap + width * 0.5;
       const y = Math.max(-2.2, Math.min(14.5, prevY + stepY));
 
       const roll = Math.random();
@@ -1675,8 +1676,8 @@ export class StarterLevel {
       platforms.push(mainPlat);
       mainPlatforms.push(mainPlat);
 
-      // Mid-gap floating Spring Pad object so players can bounce across wide gaps
-      if (!isLast && gap > 2.75 && Math.random() < 0.72) {
+      // Mid-gap floating Spring Pad object (always present on very wide gaps so every jump is 100% reachable)
+      if (!isLast && (gap > 2.85 || (gap > 2.55 && Math.random() < 0.65))) {
         const springGapX = prevX + prevWidth * 0.5 + gap * 0.5;
         const springGapY = Math.min(prevY, y) - 0.35;
         platforms.push({
@@ -1718,9 +1719,9 @@ export class StarterLevel {
         addedLowerHere = true;
       }
 
-      // At most ONE hazard per platform (never stack Monster + Bumper + Sweeper + Wind together)
+      // At most ONE hazard per platform (only on solid non-spring, non-moving, non-sinking platforms)
       let hasHazardHere: boolean = false;
-      if (!isSpring && !isMoving && width >= 3.8 && !prevHadHazard) {
+      if (!isSpring && !isMoving && !isSinking && width >= 3.8 && !prevHadHazard) {
         const hazardChance = Math.min(0.72, 0.42 + base.index * 0.06);
         if (Math.random() < hazardChance) {
           hasHazardHere = true;
@@ -1813,9 +1814,9 @@ export class StarterLevel {
     if (base.gate && mainPlatforms.length >= 5) {
       const targetIdx = Math.max(1, Math.floor(mainPlatforms.length * 0.65));
       let switchPlat = mainPlatforms[targetIdx];
-      // Prefer a solid non-moving main platform for the Gold Switch
-      if (switchPlat.motion || switchPlat.isSpring) {
-        const solid = mainPlatforms.slice(1, -1).find((p) => !p.motion && !p.isSpring);
+      // Prefer a solid non-moving, non-sinking main platform for the Gold Switch
+      if (switchPlat.motion || switchPlat.isSpring || switchPlat.isSinking) {
+        const solid = mainPlatforms.slice(1, -1).find((p) => !p.motion && !p.isSpring && !p.isSinking);
         if (solid) switchPlat = solid;
       }
       gate = {

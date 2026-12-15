@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#30` (`2026-12-15T14:49:26.966Z`) |
+| **Build** | `#31` (`2026-12-15T14:50:43.192Z`) |
 | **Branch** | `main` |
-| **Git** | `f4347fd` |
+| **Git** | `87745e7` |
+
+---
+
+## CH-0033: Elevator Sticky Grounding, Wide-Gap Reachability, Sinking Hazard Guard & Rainbow Gate Bounds [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0033` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `physics` / `levels` |
+| **Opened At** | `2026-12-15 16:50 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#30`) |
+| **Opened Git SHA** | `87745e7` (`main`) |
+| **Closed At** | `2026-12-15 16:51 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#31`) |
+| **Last Updated** | `2026-12-15 16:51 (local)` |
+
+- **Request:** Fix bugs in physics, reachability, and stage obstacles.
+- **Resolution:**
+  1. Added `stickyMargin = 0.14` in `resolvePlatformCollisions` (`src/main.ts`) so standing on downward-moving `"elevator"` platforms no longer drops `onGround` every other frame or spams dust/squash.
+  2. Clamped upward jump gaps (`stepY > 1.0 && !prevWasSpring` -> `gap <= 2.85`) and made mid-gap Spring Pads deterministic (`100%`) whenever `gap > 2.85`, guaranteeing every platform is reachable by all 4 characters.
+  3. Prevented monsters/obstacles from spawning on `isSinking` platforms (so they never float when a cloud sinks) and excluded `isSinking` platforms from Gold Switch placement.
+  4. Widened locked Rainbow Gate collision bounds (`gateMaxX = gatePosition.x + 1.2`).
 
 ---
 

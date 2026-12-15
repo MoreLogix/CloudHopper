@@ -607,16 +607,22 @@ function readInput(): PlayerInputState {
 }
 
 function resolvePlatformCollisions(dt: number): void {
-  const prevBottom = player.position.y - player.velocity.y * dt - player.radius;
   player.onGround = false;
 
   for (const plat of level.platforms) {
+    const prevBottom = player.position.y - player.velocity.y * dt - player.radius;
+    const stickyMargin = wasOnGround && player.velocity.y <= 0.1 ? 0.14 : 0;
     const withinX =
       player.position.x + player.radius * 0.65 >= plat.minX &&
       player.position.x - player.radius * 0.65 <= plat.maxX;
     const currentBottom = player.position.y - player.radius;
 
-    if (withinX && player.velocity.y <= 0 && currentBottom <= plat.topY && prevBottom >= plat.topY - 0.65) {
+    if (
+      withinX &&
+      player.velocity.y <= 0.1 &&
+      currentBottom <= plat.topY + stickyMargin &&
+      prevBottom >= plat.topY - 0.8
+    ) {
       currentSafeSpawn.copy(plat.safeSpawn);
 
       if (plat.isSpring) {
@@ -646,7 +652,8 @@ function resolvePlatformCollisions(dt: number): void {
   // Rainbow gate barrier collision (Stage 3, 5, 6)
   if (level.gateActive && !level.gateOpen) {
     const gateMinX = level.gatePosition.x - 0.35 - player.radius * 0.8;
-    if (player.position.x > gateMinX && player.position.x < level.gatePosition.x + 0.6) {
+    const gateMaxX = level.gatePosition.x + 1.2;
+    if (player.position.x > gateMinX && player.position.x < gateMaxX) {
       player.position.x = gateMinX;
       player.velocity.x = Math.min(0, player.velocity.x);
       setStatus(t().gateLocked);
