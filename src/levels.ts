@@ -1596,16 +1596,16 @@ export class StarterLevel {
       const isLast = i === platCount - 1;
       const isLongPlat: boolean = !isLast && Math.random() < 0.36;
       const width = isLast ? 6.2 : isLongPlat ? 6.4 + Math.random() * 2.8 : 3.6 + Math.random() * 2.0;
-      const gap = 1.25 + Math.random() * 1.1;
+      const gap = Math.min(3.45, 1.9 + Math.random() * 1.35 + base.index * 0.12);
       const x = prevX + prevWidth * 0.5 + gap + width * 0.5;
 
-      let stepY = (Math.random() - 0.48) * 3.8; // goes up AND down!
+      let stepY = (Math.random() - 0.44) * 3.9; // goes up AND down with elevated bias
       if (prevWasSpring) {
-        stepY = 1.6 + Math.random() * 2.1;
+        stepY = 1.8 + Math.random() * 2.2;
       } else {
-        stepY = Math.max(-2.4, Math.min(1.85, stepY));
+        stepY = Math.max(-2.4, Math.min(2.05, stepY));
       }
-      const y = Math.max(-3.0, Math.min(12.5, prevY + stepY));
+      const y = Math.max(-2.2, Math.min(14.5, prevY + stepY));
 
       const roll = Math.random();
       const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.22;
@@ -1643,12 +1643,12 @@ export class StarterLevel {
         stars.push(new THREE.Vector3(x, y + (isSpring ? 3.0 : 1.85), 0));
       }
 
-      // Multi-platform lower routes in higher grades of levels, plus safety catch platforms below
+      // Multi-platform lower routes in higher grades of levels, with generous vertical clearance
       let addedLowerHere = false;
-      if (!isLast && base.index >= 1 && y > 0.2 && Math.random() < 0.35 + base.index * 0.05) {
-        const lowerY = Math.max(-3.4, y - (2.7 + Math.random() * 1.1));
-        const lowerW = 4.4 + Math.random() * 2.0;
-        const lowerSpring: boolean = Math.random() < 0.55;
+      if (!isLast && base.index >= 1 && y > 1.2 && Math.random() < 0.32 + base.index * 0.04) {
+        const lowerY = Math.max(-4.5, y - (3.9 + Math.random() * 1.2));
+        const lowerW = 4.2 + Math.random() * 1.8;
+        const lowerSpring: boolean = Math.random() < 0.65;
         platforms.push({
           x,
           y: lowerY,
@@ -1704,13 +1704,13 @@ export class StarterLevel {
       }
 
       // Safety catch platform below hazards, big gaps, or high platforms to save the figure from falling
-      if (!isLast && !addedLowerHere && (hasHazardHere || gap > 1.85 || y > 2.4) && Math.random() < 0.65) {
-        const catchY = Math.max(-4.2, y - (3.2 + Math.random() * 0.9));
-        const catchSpring: boolean = y - catchY > 3.1;
+      if (!isLast && !addedLowerHere && (hasHazardHere || gap > 2.4 || y > 2.8) && Math.random() < 0.45) {
+        const catchY = Math.max(-5.2, y - (4.0 + Math.random() * 1.1));
+        const catchSpring: boolean = y - catchY > 3.6;
         platforms.push({
           x: x - gap * 0.35,
           y: catchY,
-          width: 5.0 + Math.random() * 1.6,
+          width: 4.6 + Math.random() * 1.5,
           height: 0.75,
           depth: 3.1,
           color: catchSpring ? 0xff9f1c : 0x9bf6ff,

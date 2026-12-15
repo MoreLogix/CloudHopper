@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#23` (`2026-12-15T14:38:11.512Z`) |
+| **Build** | `#24` (`2026-12-15T14:39:41.409Z`) |
 | **Branch** | `main` |
-| **Git** | `3af84a0` |
+| **Git** | `41722ac` |
+
+---
+
+## CH-0026: Wider Platform Gaps & Higher Vertical Clearance Between Tiers [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0026` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:39 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#23`) |
+| **Opened Git SHA** | `41722ac` (`main`) |
+| **Closed At** | `2026-12-15 16:40 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#24`) |
+| **Last Updated** | `2026-12-15 16:40 (local)` |
+
+- **Request:** Increase horizontal gaps between platforms and raise vertical clearance between upper and lower platform tiers.
+- **Resolution:** Increased randomized `gap` to `1.9–3.45`, raised upper path bias (`y` up to `14.5`), increased lower-tier vertical separation to `3.9–5.1` units (`catchY` to `4.0–5.1` units), and kept safety catch clouds on `45%` of wide/hazard segments so real jump gaps remain.
 
 ---
 
