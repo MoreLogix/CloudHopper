@@ -1604,6 +1604,7 @@ export class StarterLevel {
     let prevY = first.y;
     let prevWidth = first.width;
     let prevWasSpring: boolean = false;
+    let prevHadHazard: boolean = false;
 
     for (let i = 1; i < platCount; i++) {
       const isLast = i === platCount - 1;
@@ -1717,41 +1718,40 @@ export class StarterLevel {
         addedLowerHere = true;
       }
 
-      // Obstacles on non-spring, non-first platforms
-      let hasHazardHere = false;
-      if (!isSpring && !isMoving && width >= 3.8) {
-        const obsRoll = Math.random();
-        if (obsRoll < 0.32 + base.index * 0.08) {
+      // At most ONE hazard per platform (never stack Monster + Bumper + Sweeper + Wind together)
+      let hasHazardHere: boolean = false;
+      if (!isSpring && !isMoving && width >= 3.8 && !prevHadHazard) {
+        const hazardChance = Math.min(0.72, 0.42 + base.index * 0.06);
+        if (Math.random() < hazardChance) {
           hasHazardHere = true;
-          monsters.push({
-            x,
-            y: y + 0.95,
-            patrolX: Math.min(1.8, width * 0.32),
-            speed: 1.3 + base.index * 0.16 + Math.random() * 0.65,
-            phase: Math.random() * Math.PI * 2,
-            species: Math.floor(Math.random() * 4),
-            colorIndex: Math.floor(Math.random() * this.monsterBodyMats.length),
-          });
-        }
-        if (Math.random() < 0.32 + base.index * 0.07) {
-          hasHazardHere = true;
-          bumpers.push({
-            x,
-            y: y + 0.95,
-            patrolX: Math.min(1.8, width * 0.32),
-            speed: 1.4 + base.index * 0.12 + Math.random() * 0.65,
-            phase: Math.random() * Math.PI * 2,
-          });
-        }
-        if (!isLast && Math.random() < 0.24 + base.index * 0.06) {
-          hasHazardHere = true;
-          sweeps.push({
-            x,
-            y: y + 1.25,
-            patrolX: Math.min(1.6, width * 0.28),
-            speed: 1.8 + base.index * 0.15 + Math.random() * 0.6,
-            phase: Math.random() * Math.PI * 2,
-          });
+          const typeRoll = Math.random();
+          if (typeRoll < 0.46) {
+            monsters.push({
+              x,
+              y: y + 0.95,
+              patrolX: Math.min(1.8, width * 0.32),
+              speed: 1.3 + base.index * 0.16 + Math.random() * 0.65,
+              phase: Math.random() * Math.PI * 2,
+              species: Math.floor(Math.random() * 4),
+              colorIndex: Math.floor(Math.random() * this.monsterBodyMats.length),
+            });
+          } else if (typeRoll < 0.78 || isLast) {
+            bumpers.push({
+              x,
+              y: y + 0.95,
+              patrolX: Math.min(1.8, width * 0.32),
+              speed: 1.4 + base.index * 0.12 + Math.random() * 0.65,
+              phase: Math.random() * Math.PI * 2,
+            });
+          } else {
+            sweeps.push({
+              x,
+              y: y + 1.25,
+              patrolX: Math.min(1.6, width * 0.28),
+              speed: 1.8 + base.index * 0.15 + Math.random() * 0.6,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
         }
       }
 
@@ -1771,7 +1771,7 @@ export class StarterLevel {
         });
       }
 
-      if (!isLast && base.index >= 2 && Math.random() < 0.22) {
+      if (!hasHazardHere && !isLast && base.index >= 2 && Math.random() < 0.22) {
         windZones.push({
           x: x - width * 0.4,
           y: y + 2.0,
@@ -1786,6 +1786,7 @@ export class StarterLevel {
       prevY = y;
       prevWidth = width;
       prevWasSpring = isSpring;
+      prevHadHazard = hasHazardHere;
     }
 
     const lastPlat = mainPlatforms[mainPlatforms.length - 1];

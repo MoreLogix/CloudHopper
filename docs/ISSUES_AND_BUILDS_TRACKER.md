@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#28` (`2026-12-15T14:44:12.476Z`) |
+| **Build** | `#29` (`2026-12-15T14:45:24.238Z`) |
 | **Branch** | `main` |
-| **Git** | `2bbcfd8` |
+| **Git** | `d8f24cb` |
+
+---
+
+## CH-0031: Mutual-Exclusion Hazard Pacing (At Most One Hazard Per Platform) [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0031` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:44 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#28`) |
+| **Opened Git SHA** | `d8f24cb` (`main`) |
+| **Closed At** | `2026-12-15 16:46 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#29`) |
+| **Last Updated** | `2026-12-15 16:46 (local)` |
+
+- **Request:** Make sure there are not too many objects at the same time on a platform.
+- **Resolution:** Replaced independent hazard rolls in `generateRandomizedStage` with a single mutually exclusive hazard selection (either a Monster, a Bumper, a Sweeper, or a Wind Zone — never stacked together) plus a `prevHadHazard` cooldown so hazards do not crowd consecutive platforms.
 
 ---
 
