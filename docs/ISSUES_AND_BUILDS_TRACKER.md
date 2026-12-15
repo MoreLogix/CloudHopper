@@ -7,9 +7,34 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#10` (`2026-12-15T13:09:24.601Z`) |
+| **Build** | `#11` (`2026-12-15T14:19:30.116Z`) |
 | **Branch** | `main` |
-| **Git** | `ebf88ae` |
+| **Git** | `671471d` |
+
+---
+
+## CH-0014: Many More Monsters, Push-Out Balls & Sweeping Pusher Obstacles [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0014` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:19 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#11`) |
+| **Opened Git SHA** | `671471d` (`main`) |
+| **Closed At** | `2026-12-15 16:25 (local)` |
+| **Closed In Build** | `0.1.0` Build `#12` |
+| **Last Updated** | `2026-12-15 16:25 (local)` |
+
+- **Reported Issue:** User requested: *"and many more obstacles and monsters and balls that want to push you out."*
+- **Root Cause / Triage:** Stages had only 2–4 monsters and 2–5 bumpers with mild knockback, and no sweeping pusher obstacles.
+- **Implementation & Fix:**
+  - Doubled stomp-to-explode monsters (4–6 per stage) and push-out bumper balls (4–7 per stage) across all 6 stages in `src/levels.ts`.
+  - Added rotating `SweepPusher` obstacles (`sweeps`) across all 6 stages (1–4 per stage).
+  - Increased push-out knockback (`8.2` horizontal impulse on bumpers, `8.8` on sweepers) in `src/main.ts` (`resolveBumperObstacles`).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

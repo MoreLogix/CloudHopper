@@ -70,6 +70,16 @@ export interface CloudMonster {
   defeated: boolean;
 }
 
+export interface SweepPusher {
+  mesh: THREE.Mesh;
+  baseX: number;
+  baseY: number;
+  patrolX: number;
+  speed: number;
+  phase: number;
+  radius: number;
+}
+
 export interface StageDefinition {
   index: number;
   hebrewTitle: string;
@@ -104,6 +114,13 @@ export interface StageDefinition {
     forceY: number;
   }[];
   monsters?: {
+    x: number;
+    y: number;
+    patrolX: number;
+    speed: number;
+    phase: number;
+  }[];
+  sweeps?: {
     x: number;
     y: number;
     patrolX: number;
@@ -163,12 +180,19 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       new THREE.Vector3(41.8, 8.8, 0),
     ],
     bumpers: [
-      { x: 23.6, y: 5.25, patrolX: 1.4, speed: 1.5, phase: 0 },
-      { x: 42.2, y: 7.95, patrolX: 0.8, speed: 1.7, phase: 1.2 },
+      { x: 6.0, y: 1.95, patrolX: 1.5, speed: 1.8, phase: 0.4 },
+      { x: 17.5, y: 4.35, patrolX: 1.4, speed: 1.6, phase: 1.1 },
+      { x: 23.6, y: 5.25, patrolX: 1.8, speed: 1.9, phase: 0 },
+      { x: 42.2, y: 7.95, patrolX: 1.4, speed: 1.8, phase: 1.2 },
     ],
     monsters: [
-      { x: 6.0, y: 1.95, patrolX: 1.3, speed: 1.4, phase: 0 },
-      { x: 44.2, y: 7.95, patrolX: 1.1, speed: 1.6, phase: 1.0 },
+      { x: 6.0, y: 1.95, patrolX: 1.5, speed: 1.6, phase: 2.1 },
+      { x: 23.6, y: 5.25, patrolX: 1.7, speed: 1.7, phase: 1.4 },
+      { x: 29.4, y: 6.15, patrolX: 1.1, speed: 1.6, phase: 0.5 },
+      { x: 44.2, y: 7.95, patrolX: 1.3, speed: 1.8, phase: 1.0 },
+    ],
+    sweeps: [
+      { x: 23.6, y: 5.55, patrolX: 1.6, speed: 2.1, phase: 0.7 },
     ],
   },
   {
@@ -221,13 +245,21 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       new THREE.Vector3(49.2, 9.0, 0),
     ],
     bumpers: [
-      { x: 11.8, y: 4.55, patrolX: 1.3, speed: 1.6, phase: 0.2 },
-      { x: 28.4, y: 4.15, patrolX: 1.4, speed: 1.8, phase: 1.5 },
-      { x: 49.5, y: 8.15, patrolX: 0.9, speed: 1.7, phase: 2.2 },
+      { x: 6.0, y: 3.15, patrolX: 1.4, speed: 1.8, phase: 0.9 },
+      { x: 11.8, y: 4.55, patrolX: 1.6, speed: 1.9, phase: 0.2 },
+      { x: 22.8, y: 7.75, patrolX: 1.3, speed: 1.7, phase: 1.1 },
+      { x: 28.4, y: 4.15, patrolX: 1.7, speed: 2.0, phase: 1.5 },
+      { x: 49.5, y: 8.15, patrolX: 1.3, speed: 1.9, phase: 2.2 },
     ],
     monsters: [
-      { x: 11.8, y: 4.55, patrolX: 1.4, speed: 1.6, phase: 1.8 },
-      { x: 51.2, y: 8.15, patrolX: 1.3, speed: 1.7, phase: 0.4 },
+      { x: 11.8, y: 4.55, patrolX: 1.6, speed: 1.7, phase: 1.8 },
+      { x: 28.4, y: 4.15, patrolX: 1.6, speed: 1.8, phase: 0.3 },
+      { x: 45.4, y: 7.75, patrolX: 1.2, speed: 1.7, phase: 1.2 },
+      { x: 51.2, y: 8.15, patrolX: 1.5, speed: 1.9, phase: 0.4 },
+    ],
+    sweeps: [
+      { x: 11.8, y: 4.85, patrolX: 1.5, speed: 2.2, phase: 0 },
+      { x: 51.2, y: 8.45, patrolX: 1.5, speed: 2.1, phase: 1.4 },
     ],
   },
   {
@@ -286,14 +318,22 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       new THREE.Vector3(57.2, 7.3, 0),
     ],
     bumpers: [
-      { x: 24.0, y: 2.95, patrolX: 1.5, speed: 1.7, phase: 0.5 },
-      { x: 42.0, y: 7.35, patrolX: 1.2, speed: 1.9, phase: 1.7 },
-      { x: 57.0, y: 6.45, patrolX: 0.7, speed: 1.6, phase: 2.4 },
+      { x: 6.2, y: 2.95, patrolX: 1.3, speed: 1.8, phase: 0.1 },
+      { x: 24.0, y: 2.95, patrolX: 1.8, speed: 2.0, phase: 0.5 },
+      { x: 30.0, y: 4.75, patrolX: 1.2, speed: 1.8, phase: 1.3 },
+      { x: 42.0, y: 7.35, patrolX: 1.6, speed: 2.0, phase: 1.7 },
+      { x: 57.0, y: 6.45, patrolX: 1.2, speed: 1.9, phase: 2.4 },
     ],
     monsters: [
-      { x: 24.0, y: 2.95, patrolX: 1.5, speed: 1.8, phase: 2.0 },
-      { x: 42.0, y: 7.35, patrolX: 1.3, speed: 1.9, phase: 0.3 },
-      { x: 59.0, y: 6.45, patrolX: 1.0, speed: 1.8, phase: 1.1 },
+      { x: 24.0, y: 2.95, patrolX: 1.7, speed: 1.9, phase: 2.0 },
+      { x: 40.4, y: 10.55, patrolX: 1.2, speed: 1.7, phase: 0.9 },
+      { x: 42.0, y: 7.35, patrolX: 1.5, speed: 2.0, phase: 0.3 },
+      { x: 54.0, y: 6.15, patrolX: 1.2, speed: 1.8, phase: 1.6 },
+      { x: 59.0, y: 6.45, patrolX: 1.3, speed: 1.9, phase: 1.1 },
+    ],
+    sweeps: [
+      { x: 24.0, y: 3.25, patrolX: 1.6, speed: 2.3, phase: 0.4 },
+      { x: 42.0, y: 7.65, patrolX: 1.5, speed: 2.2, phase: 1.8 },
     ],
     gate: {
       switchPos: new THREE.Vector3(40.4, 10.15, 0),
@@ -354,19 +394,26 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       new THREE.Vector3(62.0, 8.3, 0),
     ],
     bumpers: [
-      { x: 6.2, y: 4.45, patrolX: 1.2, speed: 1.6, phase: 0 },
-      { x: 29.4, y: 3.75, patrolX: 1.5, speed: 1.8, phase: 0.8 },
-      { x: 41.2, y: 3.35, patrolX: 1.4, speed: 1.9, phase: 1.5 },
-      { x: 62.0, y: 7.45, patrolX: 0.8, speed: 1.8, phase: 2.2 },
+      { x: 6.2, y: 4.45, patrolX: 1.5, speed: 1.9, phase: 0 },
+      { x: 12.0, y: 1.45, patrolX: 1.2, speed: 1.8, phase: 0.6 },
+      { x: 29.4, y: 3.75, patrolX: 1.8, speed: 2.0, phase: 0.8 },
+      { x: 41.2, y: 3.35, patrolX: 1.7, speed: 2.1, phase: 1.5 },
+      { x: 62.0, y: 7.45, patrolX: 1.3, speed: 2.0, phase: 2.2 },
     ],
     windZones: [
       { x: 14.5, y: 0.2, width: 2.8, height: 3.6, forceX: -2.4, forceY: 3.0 },
       { x: 38.4, y: 2.8, width: 2.8, height: 3.8, forceX: -2.8, forceY: 3.2 },
     ],
     monsters: [
-      { x: 6.2, y: 4.45, patrolX: 1.3, speed: 1.6, phase: 1.5 },
-      { x: 29.4, y: 3.75, patrolX: 1.5, speed: 1.9, phase: 0.2 },
-      { x: 63.8, y: 7.45, patrolX: 1.2, speed: 1.8, phase: 1.1 },
+      { x: 6.2, y: 4.45, patrolX: 1.5, speed: 1.7, phase: 1.5 },
+      { x: 29.4, y: 3.75, patrolX: 1.7, speed: 2.0, phase: 0.2 },
+      { x: 35.6, y: 1.55, patrolX: 1.2, speed: 1.8, phase: 0.9 },
+      { x: 41.2, y: 3.35, patrolX: 1.6, speed: 1.9, phase: 2.1 },
+      { x: 63.8, y: 7.45, patrolX: 1.4, speed: 2.0, phase: 1.1 },
+    ],
+    sweeps: [
+      { x: 29.4, y: 4.05, patrolX: 1.6, speed: 2.3, phase: 0.2 },
+      { x: 41.2, y: 3.65, patrolX: 1.5, speed: 2.4, phase: 1.6 },
     ],
   },
   {
@@ -438,18 +485,27 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       new THREE.Vector3(68.0, 6.3, 0),
     ],
     bumpers: [
-      { x: 18.0, y: 7.45, patrolX: 1.4, speed: 1.7, phase: 0.1 },
-      { x: 34.8, y: 4.55, patrolX: 1.5, speed: 1.85, phase: 1.2 },
-      { x: 52.8, y: 8.15, patrolX: 1.3, speed: 1.9, phase: 0.6 },
-      { x: 67.8, y: 5.45, patrolX: 0.8, speed: 1.8, phase: 2.0 },
+      { x: 6.2, y: 3.15, patrolX: 1.2, speed: 1.9, phase: 0.4 },
+      { x: 18.0, y: 7.45, patrolX: 1.7, speed: 2.0, phase: 0.1 },
+      { x: 29.0, y: 0.95, patrolX: 1.4, speed: 1.8, phase: 0.9 },
+      { x: 34.8, y: 4.55, patrolX: 1.8, speed: 2.1, phase: 1.2 },
+      { x: 52.8, y: 8.15, patrolX: 1.6, speed: 2.0, phase: 0.6 },
+      { x: 67.8, y: 5.45, patrolX: 1.2, speed: 2.0, phase: 2.0 },
     ],
     windZones: [
       { x: 26.2, y: 2.4, width: 2.6, height: 3.6, forceX: -2.6, forceY: 3.4 },
     ],
     monsters: [
-      { x: 18.0, y: 7.45, patrolX: 1.4, speed: 1.7, phase: 2.2 },
-      { x: 34.8, y: 4.55, patrolX: 1.5, speed: 1.9, phase: 0.4 },
-      { x: 69.8, y: 5.45, patrolX: 1.2, speed: 1.9, phase: 1.5 },
+      { x: 18.0, y: 7.45, patrolX: 1.6, speed: 1.9, phase: 2.2 },
+      { x: 34.8, y: 4.55, patrolX: 1.7, speed: 2.0, phase: 0.4 },
+      { x: 51.6, y: 10.75, patrolX: 1.1, speed: 1.8, phase: 1.0 },
+      { x: 52.8, y: 8.15, patrolX: 1.5, speed: 2.0, phase: 1.7 },
+      { x: 69.8, y: 5.45, patrolX: 1.4, speed: 2.0, phase: 1.5 },
+    ],
+    sweeps: [
+      { x: 18.0, y: 7.75, patrolX: 1.6, speed: 2.3, phase: 0.3 },
+      { x: 34.8, y: 4.85, patrolX: 1.6, speed: 2.4, phase: 1.5 },
+      { x: 52.8, y: 8.45, patrolX: 1.5, speed: 2.3, phase: 0.8 },
     ],
     gate: {
       switchPos: new THREE.Vector3(51.6, 10.35, 0),
@@ -528,21 +584,31 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       new THREE.Vector3(75.0, 9.3, 0),
     ],
     bumpers: [
-      { x: 17.6, y: 9.95, patrolX: 1.4, speed: 1.8, phase: 0 },
-      { x: 34.6, y: -0.55, patrolX: 1.5, speed: 1.9, phase: 1.0 },
-      { x: 46.8, y: 6.15, patrolX: 1.4, speed: 2.0, phase: 1.8 },
-      { x: 58.6, y: 8.75, patrolX: 1.3, speed: 1.9, phase: 0.5 },
-      { x: 75.2, y: 8.45, patrolX: 0.9, speed: 1.9, phase: 2.3 },
+      { x: 6.0, y: 6.75, patrolX: 1.2, speed: 2.0, phase: 0.3 },
+      { x: 17.6, y: 9.95, patrolX: 1.7, speed: 2.1, phase: 0 },
+      { x: 28.8, y: 2.15, patrolX: 1.3, speed: 1.9, phase: 0.7 },
+      { x: 34.6, y: -0.55, patrolX: 1.8, speed: 2.1, phase: 1.0 },
+      { x: 46.8, y: 6.15, patrolX: 1.7, speed: 2.2, phase: 1.8 },
+      { x: 58.6, y: 8.75, patrolX: 1.6, speed: 2.1, phase: 0.5 },
+      { x: 75.2, y: 8.45, patrolX: 1.3, speed: 2.1, phase: 2.3 },
     ],
     windZones: [
       { x: 26.0, y: 3.6, width: 2.6, height: 3.8, forceX: -2.8, forceY: 3.4 },
       { x: 55.2, y: 8.8, width: 2.6, height: 3.8, forceX: -2.8, forceY: 3.4 },
     ],
     monsters: [
-      { x: 17.6, y: 9.95, patrolX: 1.4, speed: 1.8, phase: 1.7 },
-      { x: 34.6, y: -0.55, patrolX: 1.5, speed: 1.9, phase: 0.3 },
-      { x: 46.8, y: 6.15, patrolX: 1.4, speed: 2.0, phase: 1.1 },
-      { x: 76.8, y: 8.45, patrolX: 1.2, speed: 1.9, phase: 0.8 },
+      { x: 17.6, y: 9.95, patrolX: 1.6, speed: 2.0, phase: 1.7 },
+      { x: 34.6, y: -0.55, patrolX: 1.7, speed: 2.1, phase: 0.3 },
+      { x: 46.8, y: 6.15, patrolX: 1.6, speed: 2.1, phase: 1.1 },
+      { x: 57.6, y: 11.55, patrolX: 1.1, speed: 1.9, phase: 0.2 },
+      { x: 58.6, y: 8.75, patrolX: 1.5, speed: 2.1, phase: 1.4 },
+      { x: 76.8, y: 8.45, patrolX: 1.4, speed: 2.1, phase: 0.8 },
+    ],
+    sweeps: [
+      { x: 17.6, y: 10.25, patrolX: 1.6, speed: 2.4, phase: 0.1 },
+      { x: 34.6, y: -0.25, patrolX: 1.7, speed: 2.4, phase: 1.2 },
+      { x: 46.8, y: 6.45, patrolX: 1.6, speed: 2.5, phase: 0.7 },
+      { x: 76.8, y: 8.75, patrolX: 1.4, speed: 2.4, phase: 1.9 },
     ],
     gate: {
       switchPos: new THREE.Vector3(57.6, 11.15, 0),
@@ -650,6 +716,7 @@ export class StarterLevel {
   public readonly bumpers: BumperObstacle[] = [];
   public readonly windZones: WindZone[] = [];
   public readonly monsters: CloudMonster[] = [];
+  public readonly sweeps: SweepPusher[] = [];
   public readonly goalMesh: THREE.Mesh;
   public readonly particles = new ParticleBurstPool(72);
 
@@ -689,6 +756,8 @@ export class StarterLevel {
   private readonly monsterBodyMat: THREE.MeshStandardMaterial;
   private readonly monsterHornMat: THREE.MeshStandardMaterial;
   private readonly monsterEyeMat: THREE.MeshStandardMaterial;
+  private readonly sweepGeo: THREE.CylinderGeometry;
+  private readonly sweepMat: THREE.MeshStandardMaterial;
   private readonly deckTexture: THREE.CanvasTexture;
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly shadowGeo: THREE.CircleGeometry;
@@ -915,6 +984,13 @@ export class StarterLevel {
       emissive: 0xffbe0b,
       emissiveIntensity: 0.3,
     });
+    this.sweepGeo = new THREE.CylinderGeometry(0.24, 0.24, 1.5, 14);
+    this.sweepMat = new THREE.MeshStandardMaterial({
+      color: 0xff6b6b,
+      emissive: 0xd90429,
+      emissiveIntensity: 0.25,
+      roughness: 0.3,
+    });
 
     this.gateSwitchMesh = new THREE.Mesh(this.switchGeo, this.switchMat);
     this.gateSwitchMesh.visible = false;
@@ -1003,6 +1079,11 @@ export class StarterLevel {
       this.stageContentGroup.remove(m.group);
     }
     this.monsters.length = 0;
+
+    for (const sw of this.sweeps) {
+      this.stageContentGroup.remove(sw.mesh);
+    }
+    this.sweeps.length = 0;
   }
 
   private createMonsterGroup(): THREE.Group {
@@ -1105,6 +1186,25 @@ export class StarterLevel {
           phase: m.phase,
           radius: 0.6,
           defeated: false,
+        });
+      }
+    }
+
+    if (def.sweeps) {
+      for (const sw of def.sweeps) {
+        const mesh = new THREE.Mesh(this.sweepGeo, this.sweepMat);
+        mesh.rotation.x = Math.PI / 2;
+        mesh.position.set(sw.x, sw.y, 0);
+        mesh.castShadow = true;
+        this.stageContentGroup.add(mesh);
+        this.sweeps.push({
+          mesh,
+          baseX: sw.x,
+          baseY: sw.y,
+          patrolX: sw.patrolX,
+          speed: sw.speed,
+          phase: sw.phase,
+          radius: 0.45,
         });
       }
     }
@@ -1301,6 +1401,12 @@ export class StarterLevel {
       m.group.rotation.z = Math.sin(elapsedSec * 8 + m.phase) * 0.1;
     }
 
+    for (const sw of this.sweeps) {
+      const nextX = sw.baseX + Math.sin(elapsedSec * sw.speed + sw.phase) * sw.patrolX;
+      sw.mesh.position.set(nextX, sw.baseY + Math.sin(elapsedSec * 4 + sw.phase) * 0.18, 0);
+      sw.mesh.rotation.z = elapsedSec * 4.5;
+    }
+
     if (this.gateActive && this.gateOpen && this.gateBarrierMesh.visible) {
       this.gateBarrierMesh.position.y -= 5.5 * dt;
       if (this.gateBarrierMesh.position.y < this.gateBaseY - 4.5) {
@@ -1413,6 +1519,8 @@ export class StarterLevel {
     this.monsterBodyMat.dispose();
     this.monsterHornMat.dispose();
     this.monsterEyeMat.dispose();
+    this.sweepGeo.dispose();
+    this.sweepMat.dispose();
     this.deckTexture.dispose();
     this.shadowTexture.dispose();
     this.shadowGeo.dispose();
