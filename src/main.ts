@@ -133,11 +133,11 @@ function syncAudioButtons(): void {
 function populateNeighborsForStage(stageIndex: number): void {
   companions.clearNeighbors();
   if (stageIndex === 0) {
-    companions.addNeighbor(new THREE.Vector3(6.2, 1.9, -0.7), 0xff9ebb, "שלום חבר!");
-    companions.addNeighbor(new THREE.Vector3(23.5, 5.5, -0.7), 0x80ed99, "קפיצה נהדרת!");
+    companions.addNeighbor(new THREE.Vector3(6.2, 1.9, -0.7), 0xff9ebb, "שלום חבר!", "bunny");
+    companions.addNeighbor(new THREE.Vector3(23.5, 5.5, -0.7), 0x80ed99, "קפיצה נהדרת!", "frog");
   } else {
-    companions.addNeighbor(new THREE.Vector3(18.2, 6.6, -0.7), 0xffe66d, "איזה יופי!");
-    companions.addNeighbor(new THREE.Vector3(28.5, 8.6, -0.7), 0xa8dadc, "כמעט הגעת!");
+    companions.addNeighbor(new THREE.Vector3(18.2, 6.6, -0.7), 0xffe66d, "איזה יופי!", "owl");
+    companions.addNeighbor(new THREE.Vector3(28.5, 8.6, -0.7), 0xa8dadc, "כמעט הגעת!", "bear");
   }
   companions.resetCompanionAt(level.startSpawn);
 }

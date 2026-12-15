@@ -1,15 +1,13 @@
 import * as THREE from "three";
 
 export type CharacterId = "coral-hop" | "sunny-cloud" | "mint-sprout" | "star-berry";
-export type CrestStyle = "cone" | "crown" | "leaf" | "star";
 
 export interface CharacterPreset {
   id: CharacterId;
   hebrewName: string;
   bodyHex: number;
-  crestHex: number;
+  accentHex: number;
   cheekHex: number;
-  crestStyle: CrestStyle;
   maxSpeed: number;
   jumpVelocity: number;
 }
@@ -19,19 +17,17 @@ export const CHARACTER_PRESETS: Record<CharacterId, CharacterPreset> = {
     id: "coral-hop",
     hebrewName: "קופצני",
     bodyHex: 0xff6b6b,
-    crestHex: 0xffd166,
+    accentHex: 0xffd166,
     cheekHex: 0xff9e9e,
-    crestStyle: "cone",
     maxSpeed: 6.2,
     jumpVelocity: 10.4,
   },
   "sunny-cloud": {
     id: "sunny-cloud",
     hebrewName: "ענן שמש",
-    bodyHex: 0xfff3b0,
-    crestHex: 0xff9f1c,
+    bodyHex: 0xfff8dc,
+    accentHex: 0xff9f1c,
     cheekHex: 0xffb5a7,
-    crestStyle: "crown",
     maxSpeed: 6.4,
     jumpVelocity: 10.7,
   },
@@ -39,9 +35,8 @@ export const CHARACTER_PRESETS: Record<CharacterId, CharacterPreset> = {
     id: "mint-sprout",
     hebrewName: "נבט מנטה",
     bodyHex: 0x06d6a0,
-    crestHex: 0x118ab2,
-    cheekHex: 0x80ed99,
-    crestStyle: "leaf",
+    accentHex: 0x80ed99,
+    cheekHex: 0xa7f3d0,
     maxSpeed: 6.5,
     jumpVelocity: 10.3,
   },
@@ -49,9 +44,8 @@ export const CHARACTER_PRESETS: Record<CharacterId, CharacterPreset> = {
     id: "star-berry",
     hebrewName: "תות כוכב",
     bodyHex: 0xc77dff,
-    crestHex: 0xffbe0b,
+    accentHex: 0xffbe0b,
     cheekHex: 0xff85a1,
-    crestStyle: "star",
     maxSpeed: 6.1,
     jumpVelocity: 10.6,
   },
@@ -62,18 +56,22 @@ export interface PlayerInputState {
   jumpPressed: boolean;
 }
 
+interface ArticulatedRig {
+  root: THREE.Group;
+  leftArm: THREE.Object3D;
+  rightArm: THREE.Object3D;
+  leftLeg: THREE.Object3D;
+  rightLeg: THREE.Object3D;
+  earOrWingA: THREE.Object3D;
+  earOrWingB: THREE.Object3D;
+  tailOrHalo?: THREE.Object3D;
+}
+
 export class PlayerCharacter {
   public readonly group: THREE.Group;
-  private readonly bodyMesh: THREE.Mesh;
-  private readonly bodyMaterial: THREE.MeshStandardMaterial;
-  private readonly cheekMaterial: THREE.MeshStandardMaterial;
-  private readonly crestMaterial: THREE.MeshStandardMaterial;
-
-  private readonly crestMeshes: Record<CrestStyle, THREE.Object3D>;
-  private activeCrest: THREE.Object3D;
-
-  private readonly leftEar: THREE.Mesh;
-  private readonly rightEar: THREE.Mesh;
+  private readonly rigContainer: THREE.Group;
+  private readonly rigs: Record<CharacterId, ArticulatedRig>;
+  private activeRig: ArticulatedRig;
 
   public readonly position: THREE.Vector3;
   public readonly velocity = new THREE.Vector3();
@@ -85,6 +83,8 @@ export class PlayerCharacter {
   private coyoteTimer = 0;
   private jumpBufferTimer = 0;
   private squashTimer = 0;
+  private facingYaw = 0;
+  private walkCycle = 0;
 
   private readonly squashScale = new THREE.Vector3(1, 1, 1);
   private readonly idleScale = new THREE.Vector3(1, 1, 1);
@@ -100,171 +100,521 @@ export class PlayerCharacter {
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
 
+  private readonly eyeMat: THREE.MeshStandardMaterial;
+  private readonly glintMat: THREE.MeshBasicMaterial;
+  private readonly whiteMat: THREE.MeshStandardMaterial;
+  private readonly eyeGeo: THREE.SphereGeometry;
+  private readonly glintGeo: THREE.SphereGeometry;
+  private readonly cheekGeo: THREE.SphereGeometry;
+
   constructor(spawnPoint: THREE.Vector3, initialCharacter: CharacterId = "coral-hop") {
     this.group = new THREE.Group();
     this.position = this.group.position;
 
-    const bodyGeo = new THREE.SphereGeometry(this.radius, 40, 32);
-    this.bodyMaterial = new THREE.MeshStandardMaterial({
-      color: 0xff6b6b,
-      roughness: 0.32,
-      metalness: 0.04,
-    });
-    this.geometries.push(bodyGeo);
-    this.materials.push(this.bodyMaterial);
+    this.rigContainer = new THREE.Group();
+    this.group.add(this.rigContainer);
 
-    this.bodyMesh = new THREE.Mesh(bodyGeo, this.bodyMaterial);
-    this.bodyMesh.castShadow = true;
-    this.bodyMesh.receiveShadow = true;
-    this.group.add(this.bodyMesh);
+    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x1b2a4a, roughness: 0.18 });
+    this.glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    this.whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+    this.eyeGeo = new THREE.SphereGeometry(0.068, 14, 14);
+    this.glintGeo = new THREE.SphereGeometry(0.024, 10, 10);
+    this.cheekGeo = new THREE.SphereGeometry(0.06, 12, 12);
 
-    this.crestMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffd166,
-      roughness: 0.32,
-      emissive: 0x332200,
-      emissiveIntensity: 0.15,
-    });
-    this.materials.push(this.crestMaterial);
+    this.materials.push(this.eyeMat, this.glintMat, this.whiteMat);
+    this.geometries.push(this.eyeGeo, this.glintGeo, this.cheekGeo);
 
-    this.crestMeshes = {
-      cone: this.buildConeCrest(),
-      crown: this.buildCrownCrest(),
-      leaf: this.buildLeafCrest(),
-      star: this.buildStarCrest(),
+    this.rigs = {
+      "coral-hop": this.buildBunnyRig(),
+      "sunny-cloud": this.buildCloudSpiritRig(),
+      "mint-sprout": this.buildMintDinoRig(),
+      "star-berry": this.buildStarFairyBearRig(),
     };
 
-    for (const crest of Object.values(this.crestMeshes)) {
-      crest.visible = false;
-      this.bodyMesh.add(crest);
+    for (const rig of Object.values(this.rigs)) {
+      rig.root.visible = false;
+      this.rigContainer.add(rig.root);
     }
-    this.activeCrest = this.crestMeshes.cone;
-    this.activeCrest.visible = true;
-
-    const earGeo = new THREE.CapsuleGeometry(0.09, 0.24, 6, 12);
-    this.geometries.push(earGeo);
-
-    this.leftEar = new THREE.Mesh(earGeo, this.bodyMaterial);
-    this.leftEar.position.set(0.04, this.radius * 0.68, this.radius * 0.86);
-    this.leftEar.rotation.x = 0.55;
-    this.leftEar.castShadow = true;
-
-    this.rightEar = new THREE.Mesh(earGeo, this.bodyMaterial);
-    this.rightEar.position.set(0.04, this.radius * 0.68, -this.radius * 0.86);
-    this.rightEar.rotation.x = -0.55;
-    this.rightEar.castShadow = true;
-
-    this.bodyMesh.add(this.leftEar, this.rightEar);
-
-    const eyeGeo = new THREE.SphereGeometry(0.11, 18, 18);
-    const eyeMat = new THREE.MeshStandardMaterial({
-      color: 0x1b2a4a,
-      roughness: 0.18,
-    });
-    const highlightGeo = new THREE.SphereGeometry(0.04, 12, 12);
-    const highlightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    this.geometries.push(eyeGeo, highlightGeo);
-    this.materials.push(eyeMat, highlightMat);
-
-    const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-    leftEye.position.set(0.25, 0.14, 0.42);
-    const leftGlint = new THREE.Mesh(highlightGeo, highlightMat);
-    leftGlint.position.set(0.045, 0.045, 0.08);
-    leftEye.add(leftGlint);
-
-    const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-    rightEye.position.set(0.25, 0.14, -0.42);
-    const rightGlint = new THREE.Mesh(highlightGeo, highlightMat);
-    rightGlint.position.set(0.045, 0.045, -0.08);
-    rightEye.add(rightGlint);
-
-    const cheekGeo = new THREE.SphereGeometry(0.085, 14, 14);
-    this.cheekMaterial = new THREE.MeshStandardMaterial({
-      color: 0xff9e9e,
-      roughness: 0.5,
-    });
-    this.geometries.push(cheekGeo);
-    this.materials.push(this.cheekMaterial);
-
-    const leftCheek = new THREE.Mesh(cheekGeo, this.cheekMaterial);
-    leftCheek.scale.set(0.55, 0.75, 1.15);
-    leftCheek.position.set(0.28, -0.04, 0.46);
-
-    const rightCheek = new THREE.Mesh(cheekGeo, this.cheekMaterial);
-    rightCheek.scale.set(0.55, 0.75, 1.15);
-    rightCheek.position.set(0.28, -0.04, -0.46);
-
-    this.bodyMesh.add(leftEye, rightEye, leftCheek, rightCheek);
+    this.activeRig = this.rigs["coral-hop"];
+    this.activeRig.root.visible = true;
 
     this.setCharacter(initialCharacter);
     this.respawnAt(spawnPoint);
   }
 
-  private buildConeCrest(): THREE.Object3D {
-    const geo = new THREE.ConeGeometry(0.21, 0.38, 24);
-    this.geometries.push(geo);
-    const mesh = new THREE.Mesh(geo, this.crestMaterial);
-    mesh.position.set(0, this.radius + 0.12, 0);
-    mesh.castShadow = true;
-    return mesh;
+  private addFaceToHead(head: THREE.Object3D, headRadius: number, cheekHex: number, noseHex = 0xff758f): void {
+    const cheekMat = new THREE.MeshStandardMaterial({ color: cheekHex, roughness: 0.55 });
+    const noseMat = new THREE.MeshStandardMaterial({ color: noseHex, roughness: 0.35 });
+    const noseGeo = new THREE.SphereGeometry(0.042, 12, 12);
+    this.materials.push(cheekMat, noseMat);
+    this.geometries.push(noseGeo);
+
+    const leftEye = new THREE.Mesh(this.eyeGeo, this.eyeMat);
+    leftEye.position.set(headRadius * 0.82, headRadius * 0.16, headRadius * 0.44);
+    const leftGlint = new THREE.Mesh(this.glintGeo, this.glintMat);
+    leftGlint.position.set(0.042, 0.028, 0.02);
+    leftEye.add(leftGlint);
+
+    const rightEye = new THREE.Mesh(this.eyeGeo, this.eyeMat);
+    rightEye.position.set(headRadius * 0.82, headRadius * 0.16, -headRadius * 0.44);
+    const rightGlint = new THREE.Mesh(this.glintGeo, this.glintMat);
+    rightGlint.position.set(0.042, 0.028, -0.02);
+    rightEye.add(rightGlint);
+
+    const leftCheek = new THREE.Mesh(this.cheekGeo, cheekMat);
+    leftCheek.scale.set(0.55, 0.75, 1.15);
+    leftCheek.position.set(headRadius * 0.78, -headRadius * 0.12, headRadius * 0.62);
+
+    const rightCheek = new THREE.Mesh(this.cheekGeo, cheekMat);
+    rightCheek.scale.set(0.55, 0.75, 1.15);
+    rightCheek.position.set(headRadius * 0.78, -headRadius * 0.12, -headRadius * 0.62);
+
+    const nose = new THREE.Mesh(noseGeo, noseMat);
+    nose.scale.set(0.9, 0.7, 1.15);
+    nose.position.set(headRadius * 0.96, -headRadius * 0.04, 0);
+
+    head.add(leftEye, rightEye, leftCheek, rightCheek, nose);
   }
 
-  private buildCrownCrest(): THREE.Object3D {
-    const group = new THREE.Group();
-    group.position.set(0, this.radius + 0.08, 0);
+  private buildBunnyRig(): ArticulatedRig {
+    const root = new THREE.Group();
+    const furMat = new THREE.MeshStandardMaterial({ color: 0xff6b6b, roughness: 0.42 });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: 0xffe5ec, roughness: 0.5 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.35 });
+    this.materials.push(furMat, bellyMat, bootMat);
 
-    const baseGeo = new THREE.CylinderGeometry(0.22, 0.25, 0.14, 24);
-    const spikeGeo = new THREE.ConeGeometry(0.07, 0.22, 12);
-    this.geometries.push(baseGeo, spikeGeo);
+    const torsoGeo = new THREE.CapsuleGeometry(0.26, 0.24, 10, 18);
+    const headGeo = new THREE.SphereGeometry(0.31, 28, 22);
+    const bellyGeo = new THREE.SphereGeometry(0.21, 18, 16);
+    const armGeo = new THREE.CapsuleGeometry(0.075, 0.18, 6, 12);
+    const legGeo = new THREE.CapsuleGeometry(0.09, 0.16, 6, 12);
+    const earGeo = new THREE.CapsuleGeometry(0.085, 0.34, 8, 14);
+    const innerEarGeo = new THREE.CapsuleGeometry(0.045, 0.24, 6, 10);
+    const tailGeo = new THREE.SphereGeometry(0.13, 14, 14);
+    this.geometries.push(torsoGeo, headGeo, bellyGeo, armGeo, legGeo, earGeo, innerEarGeo, tailGeo);
 
-    const baseMesh = new THREE.Mesh(baseGeo, this.crestMaterial);
-    baseMesh.castShadow = true;
-    group.add(baseMesh);
+    const torso = new THREE.Mesh(torsoGeo, furMat);
+    torso.position.set(0, -0.1, 0);
+    torso.castShadow = true;
+    root.add(torso);
 
-    const offsets: [number, number][] = [
-      [0.14, 0.14],
-      [0.14, -0.14],
-      [-0.14, 0.14],
-      [-0.14, -0.14],
+    const belly = new THREE.Mesh(bellyGeo, bellyMat);
+    belly.scale.set(0.7, 1.05, 0.9);
+    belly.position.set(0.14, -0.02, 0);
+    torso.add(belly);
+
+    const head = new THREE.Mesh(headGeo, furMat);
+    head.position.set(0.03, 0.31, 0);
+    head.castShadow = true;
+    root.add(head);
+    this.addFaceToHead(head, 0.31, 0xff9e9e, 0xff4d6d);
+
+    const leftEarPivot = new THREE.Group();
+    leftEarPivot.position.set(-0.02, 0.25, 0.14);
+    const leftEar = new THREE.Mesh(earGeo, furMat);
+    leftEar.position.set(0, 0.22, 0);
+    leftEar.castShadow = true;
+    const leftInner = new THREE.Mesh(innerEarGeo, bellyMat);
+    leftInner.position.set(0.055, 0.2, 0);
+    leftEarPivot.add(leftEar, leftInner);
+    leftEarPivot.rotation.set(0.18, 0, -0.12);
+    head.add(leftEarPivot);
+
+    const rightEarPivot = new THREE.Group();
+    rightEarPivot.position.set(-0.02, 0.25, -0.14);
+    const rightEar = new THREE.Mesh(earGeo, furMat);
+    rightEar.position.set(0, 0.22, 0);
+    rightEar.castShadow = true;
+    const rightInner = new THREE.Mesh(innerEarGeo, bellyMat);
+    rightInner.position.set(0.055, 0.2, 0);
+    rightEarPivot.add(rightEar, rightInner);
+    rightEarPivot.rotation.set(-0.18, 0, -0.12);
+    head.add(rightEarPivot);
+
+    const tail = new THREE.Mesh(tailGeo, this.whiteMat);
+    tail.position.set(-0.27, -0.16, 0);
+    tail.castShadow = true;
+    root.add(tail);
+
+    const leftArm = new THREE.Group();
+    leftArm.position.set(0.02, 0.04, 0.28);
+    const leftArmMesh = new THREE.Mesh(armGeo, furMat);
+    leftArmMesh.position.set(0, -0.12, 0);
+    leftArmMesh.castShadow = true;
+    leftArm.add(leftArmMesh);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.02, 0.04, -0.28);
+    const rightArmMesh = new THREE.Mesh(armGeo, furMat);
+    rightArmMesh.position.set(0, -0.12, 0);
+    rightArmMesh.castShadow = true;
+    rightArm.add(rightArmMesh);
+
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(0.02, -0.32, 0.14);
+    const leftLegMesh = new THREE.Mesh(legGeo, bootMat);
+    leftLegMesh.position.set(0.04, -0.11, 0);
+    leftLegMesh.scale.set(1.25, 0.85, 1.0);
+    leftLegMesh.castShadow = true;
+    leftLeg.add(leftLegMesh);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.02, -0.32, -0.14);
+    const rightLegMesh = new THREE.Mesh(legGeo, bootMat);
+    rightLegMesh.position.set(0.04, -0.11, 0);
+    rightLegMesh.scale.set(1.25, 0.85, 1.0);
+    rightLegMesh.castShadow = true;
+    rightLeg.add(rightLegMesh);
+
+    root.add(leftArm, rightArm, leftLeg, rightLeg);
+
+    return {
+      root,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      earOrWingA: leftEarPivot,
+      earOrWingB: rightEarPivot,
+      tailOrHalo: tail,
+    };
+  }
+
+  private buildCloudSpiritRig(): ArticulatedRig {
+    const root = new THREE.Group();
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xdff2ff,
+      emissiveIntensity: 0.2,
+      roughness: 0.4,
+    });
+    const sunMat = new THREE.MeshStandardMaterial({
+      color: 0xffb703,
+      emissive: 0xff9f1c,
+      emissiveIntensity: 0.35,
+      roughness: 0.28,
+    });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0xff9f1c, roughness: 0.35 });
+    this.materials.push(cloudMat, sunMat, bootMat);
+
+    const puffGeo = new THREE.SphereGeometry(0.24, 20, 16);
+    const headGeo = new THREE.SphereGeometry(0.3, 28, 22);
+    const armGeo = new THREE.SphereGeometry(0.11, 14, 14);
+    const bootGeo = new THREE.CapsuleGeometry(0.085, 0.14, 6, 12);
+    const rayGeo = new THREE.ConeGeometry(0.07, 0.22, 12);
+    this.geometries.push(puffGeo, headGeo, armGeo, bootGeo, rayGeo);
+
+    const bodyGroup = new THREE.Group();
+    bodyGroup.position.set(0, -0.08, 0);
+    const puffOffsets: [number, number, number, number][] = [
+      [0, 0, 0, 1.15],
+      [-0.18, -0.05, 0.12, 0.88],
+      [-0.18, -0.05, -0.12, 0.88],
+      [0.16, -0.06, 0.12, 0.84],
+      [0.16, -0.06, -0.12, 0.84],
     ];
-    for (const [ox, oz] of offsets) {
-      const spike = new THREE.Mesh(spikeGeo, this.crestMaterial);
-      spike.position.set(ox, 0.14, oz);
-      spike.castShadow = true;
-      group.add(spike);
+    for (const [x, y, z, s] of puffOffsets) {
+      const puff = new THREE.Mesh(puffGeo, cloudMat);
+      puff.position.set(x, y, z);
+      puff.scale.setScalar(s);
+      puff.castShadow = true;
+      bodyGroup.add(puff);
     }
-    return group;
+    root.add(bodyGroup);
+
+    const head = new THREE.Mesh(headGeo, cloudMat);
+    head.position.set(0.04, 0.3, 0);
+    head.castShadow = true;
+    root.add(head);
+    this.addFaceToHead(head, 0.3, 0xffb5a7, 0xff9f1c);
+
+    // Radiant Sun Halo behind head
+    const haloGroup = new THREE.Group();
+    haloGroup.position.set(-0.08, 0.38, 0);
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8;
+      const ray = new THREE.Mesh(rayGeo, sunMat);
+      ray.position.set(0, Math.cos(angle) * 0.36, Math.sin(angle) * 0.36);
+      ray.rotation.x = angle;
+      ray.castShadow = true;
+      haloGroup.add(ray);
+    }
+    root.add(haloGroup);
+
+    const leftArm = new THREE.Group();
+    leftArm.position.set(0.04, 0.0, 0.33);
+    const lArmMesh = new THREE.Mesh(armGeo, cloudMat);
+    lArmMesh.scale.set(1.2, 0.9, 1.1);
+    lArmMesh.castShadow = true;
+    leftArm.add(lArmMesh);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.04, 0.0, -0.33);
+    const rArmMesh = new THREE.Mesh(armGeo, cloudMat);
+    rArmMesh.scale.set(1.2, 0.9, 1.1);
+    rArmMesh.castShadow = true;
+    rightArm.add(rArmMesh);
+
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(0.02, -0.32, 0.14);
+    const lBoot = new THREE.Mesh(bootGeo, bootMat);
+    lBoot.position.set(0.04, -0.1, 0);
+    lBoot.scale.set(1.3, 0.8, 1);
+    lBoot.castShadow = true;
+    leftLeg.add(lBoot);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.02, -0.32, -0.14);
+    const rBoot = new THREE.Mesh(bootGeo, bootMat);
+    rBoot.position.set(0.04, -0.1, 0);
+    rBoot.scale.set(1.3, 0.8, 1);
+    rBoot.castShadow = true;
+    rightLeg.add(rBoot);
+
+    root.add(leftArm, rightArm, leftLeg, rightLeg);
+
+    return {
+      root,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      earOrWingA: haloGroup,
+      earOrWingB: bodyGroup,
+      tailOrHalo: haloGroup,
+    };
   }
 
-  private buildLeafCrest(): THREE.Object3D {
-    const group = new THREE.Group();
-    group.position.set(0, this.radius + 0.06, 0);
+  private buildMintDinoRig(): ArticulatedRig {
+    const root = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x06d6a0, roughness: 0.38 });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: 0xd8f3dc, roughness: 0.48 });
+    const spikeMat = new THREE.MeshStandardMaterial({ color: 0x118ab2, roughness: 0.32 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x80ed99, roughness: 0.35 });
+    this.materials.push(skinMat, bellyMat, spikeMat, leafMat);
 
-    const stemGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.2, 12);
-    const leafGeo = new THREE.SphereGeometry(0.18, 18, 14);
-    this.geometries.push(stemGeo, leafGeo);
+    const torsoGeo = new THREE.SphereGeometry(0.3, 26, 20);
+    const headGeo = new THREE.SphereGeometry(0.28, 26, 20);
+    const snoutGeo = new THREE.SphereGeometry(0.18, 18, 16);
+    const tailGeo = new THREE.ConeGeometry(0.14, 0.42, 16);
+    const spikeGeo = new THREE.ConeGeometry(0.065, 0.16, 10);
+    const armGeo = new THREE.CapsuleGeometry(0.065, 0.14, 6, 10);
+    const legGeo = new THREE.CapsuleGeometry(0.095, 0.14, 6, 12);
+    const leafGeo = new THREE.SphereGeometry(0.13, 14, 12);
+    this.geometries.push(torsoGeo, headGeo, snoutGeo, tailGeo, spikeGeo, armGeo, legGeo, leafGeo);
 
-    const stem = new THREE.Mesh(stemGeo, this.crestMaterial);
-    stem.position.y = 0.08;
-    group.add(stem);
+    const torso = new THREE.Mesh(torsoGeo, skinMat);
+    torso.scale.set(1.05, 1.0, 0.92);
+    torso.position.set(0, -0.1, 0);
+    torso.castShadow = true;
+    root.add(torso);
 
-    const leaf = new THREE.Mesh(leafGeo, this.crestMaterial);
-    leaf.scale.set(1.4, 0.35, 0.85);
-    leaf.position.set(0.14, 0.18, 0);
-    leaf.rotation.z = -0.25;
-    leaf.castShadow = true;
-    group.add(leaf);
+    const belly = new THREE.Mesh(torsoGeo, bellyMat);
+    belly.scale.set(0.6, 0.78, 0.72);
+    belly.position.set(0.16, -0.02, 0);
+    torso.add(belly);
 
-    return group;
+    const head = new THREE.Mesh(headGeo, skinMat);
+    head.position.set(0.08, 0.28, 0);
+    head.castShadow = true;
+    root.add(head);
+
+    const snout = new THREE.Mesh(snoutGeo, skinMat);
+    snout.scale.set(1.1, 0.8, 1.1);
+    snout.position.set(0.22, -0.04, 0);
+    head.add(snout);
+
+    this.addFaceToHead(head, 0.28, 0xa7f3d0, 0x118ab2);
+
+    // Sprout leaves on top
+    const leafPivot = new THREE.Group();
+    leafPivot.position.set(0, 0.26, 0);
+    const leaf1 = new THREE.Mesh(leafGeo, leafMat);
+    leaf1.scale.set(1.3, 0.35, 0.8);
+    leaf1.position.set(0.1, 0.08, 0.06);
+    leaf1.rotation.set(0.2, 0, 0.3);
+    const leaf2 = new THREE.Mesh(leafGeo, leafMat);
+    leaf2.scale.set(1.3, 0.35, 0.8);
+    leaf2.position.set(-0.08, 0.08, -0.06);
+    leaf2.rotation.set(-0.2, 0, -0.35);
+    leafPivot.add(leaf1, leaf2);
+    head.add(leafPivot);
+
+    // Cute dino back spikes
+    for (let i = 0; i < 3; i++) {
+      const spike = new THREE.Mesh(spikeGeo, spikeMat);
+      spike.position.set(-0.22 - i * 0.04, 0.14 - i * 0.14, 0);
+      spike.rotation.z = 1.1;
+      spike.castShadow = true;
+      root.add(spike);
+    }
+
+    // Wagging tail
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(-0.24, -0.2, 0);
+    const tailMesh = new THREE.Mesh(tailGeo, skinMat);
+    tailMesh.rotation.z = 1.25;
+    tailMesh.position.set(-0.18, 0.02, 0);
+    tailMesh.castShadow = true;
+    tailPivot.add(tailMesh);
+    root.add(tailPivot);
+
+    const leftArm = new THREE.Group();
+    leftArm.position.set(0.12, 0.02, 0.24);
+    const lArmMesh = new THREE.Mesh(armGeo, skinMat);
+    lArmMesh.position.set(0.06, -0.08, 0);
+    lArmMesh.rotation.z = 0.5;
+    lArmMesh.castShadow = true;
+    leftArm.add(lArmMesh);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.12, 0.02, -0.24);
+    const rArmMesh = new THREE.Mesh(armGeo, skinMat);
+    rArmMesh.position.set(0.06, -0.08, 0);
+    rArmMesh.rotation.z = 0.5;
+    rArmMesh.castShadow = true;
+    rightArm.add(rArmMesh);
+
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(0.02, -0.33, 0.15);
+    const lLegMesh = new THREE.Mesh(legGeo, spikeMat);
+    lLegMesh.position.set(0.04, -0.1, 0);
+    lLegMesh.scale.set(1.25, 0.82, 1.0);
+    lLegMesh.castShadow = true;
+    leftLeg.add(lLegMesh);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.02, -0.33, -0.15);
+    const rLegMesh = new THREE.Mesh(legGeo, spikeMat);
+    rLegMesh.position.set(0.04, -0.1, 0);
+    rLegMesh.scale.set(1.25, 0.82, 1.0);
+    rLegMesh.castShadow = true;
+    rightLeg.add(rLegMesh);
+
+    root.add(leftArm, rightArm, leftLeg, rightLeg);
+
+    return {
+      root,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      earOrWingA: leafPivot,
+      earOrWingB: tailPivot,
+      tailOrHalo: tailPivot,
+    };
   }
 
-  private buildStarCrest(): THREE.Object3D {
-    const geo = new THREE.OctahedronGeometry(0.24, 0);
-    this.geometries.push(geo);
-    const mesh = new THREE.Mesh(geo, this.crestMaterial);
-    mesh.scale.set(0.75, 1.2, 1.2);
-    mesh.position.set(0, this.radius + 0.16, 0);
-    mesh.castShadow = true;
-    return mesh;
+  private buildStarFairyBearRig(): ArticulatedRig {
+    const root = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc77dff, roughness: 0.36 });
+    const starMat = new THREE.MeshStandardMaterial({
+      color: 0xffbe0b,
+      emissive: 0xff9f1c,
+      emissiveIntensity: 0.32,
+      roughness: 0.25,
+    });
+    const wingMat = new THREE.MeshStandardMaterial({
+      color: 0xffe5ff,
+      emissive: 0xe0aaff,
+      emissiveIntensity: 0.3,
+      roughness: 0.25,
+    });
+    this.materials.push(bodyMat, starMat, wingMat);
+
+    const torsoGeo = new THREE.ConeGeometry(0.29, 0.5, 22);
+    const headGeo = new THREE.SphereGeometry(0.28, 26, 20);
+    const earGeo = new THREE.SphereGeometry(0.11, 14, 14);
+    const wingGeo = new THREE.SphereGeometry(0.22, 16, 12);
+    const starGeo = new THREE.OctahedronGeometry(0.14, 0);
+    const armGeo = new THREE.CapsuleGeometry(0.065, 0.16, 6, 10);
+    const legGeo = new THREE.CapsuleGeometry(0.08, 0.15, 6, 10);
+    this.geometries.push(torsoGeo, headGeo, earGeo, wingGeo, starGeo, armGeo, legGeo);
+
+    const torso = new THREE.Mesh(torsoGeo, bodyMat);
+    torso.position.set(0, -0.1, 0);
+    torso.castShadow = true;
+    root.add(torso);
+
+    const head = new THREE.Mesh(headGeo, bodyMat);
+    head.position.set(0.02, 0.29, 0);
+    head.castShadow = true;
+    root.add(head);
+    this.addFaceToHead(head, 0.28, 0xff85a1, 0xffbe0b);
+
+    // Round bear ears
+    const lEar = new THREE.Mesh(earGeo, bodyMat);
+    lEar.position.set(-0.02, 0.24, 0.2);
+    const rEar = new THREE.Mesh(earGeo, bodyMat);
+    rEar.position.set(-0.02, 0.24, -0.2);
+    head.add(lEar, rEar);
+
+    // Star gem on forehead
+    const starGem = new THREE.Mesh(starGeo, starMat);
+    starGem.scale.set(0.7, 1.1, 1.1);
+    starGem.position.set(0.12, 0.28, 0);
+    head.add(starGem);
+
+    // Fluttering fairy wings
+    const leftWingPivot = new THREE.Group();
+    leftWingPivot.position.set(-0.2, 0.04, 0.14);
+    const lWing = new THREE.Mesh(wingGeo, wingMat);
+    lWing.scale.set(0.3, 0.9, 1.4);
+    lWing.position.set(-0.1, 0.06, 0.16);
+    lWing.castShadow = true;
+    leftWingPivot.add(lWing);
+
+    const rightWingPivot = new THREE.Group();
+    rightWingPivot.position.set(-0.2, 0.04, -0.14);
+    const rWing = new THREE.Mesh(wingGeo, wingMat);
+    rWing.scale.set(0.3, 0.9, 1.4);
+    rWing.position.set(-0.1, 0.06, -0.16);
+    rWing.castShadow = true;
+    rightWingPivot.add(rWing);
+    root.add(leftWingPivot, rightWingPivot);
+
+    const leftArm = new THREE.Group();
+    leftArm.position.set(0.02, 0.06, 0.24);
+    const lArmMesh = new THREE.Mesh(armGeo, bodyMat);
+    lArmMesh.position.set(0, -0.11, 0);
+    lArmMesh.castShadow = true;
+    leftArm.add(lArmMesh);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.02, 0.06, -0.24);
+    const rArmMesh = new THREE.Mesh(armGeo, bodyMat);
+    rArmMesh.position.set(0, -0.11, 0);
+    rArmMesh.castShadow = true;
+    rightArm.add(rArmMesh);
+
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(0.02, -0.33, 0.13);
+    const lLegMesh = new THREE.Mesh(legGeo, starMat);
+    lLegMesh.position.set(0.04, -0.1, 0);
+    lLegMesh.scale.set(1.2, 0.82, 1.0);
+    lLegMesh.castShadow = true;
+    leftLeg.add(lLegMesh);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.02, -0.33, -0.13);
+    const rLegMesh = new THREE.Mesh(legGeo, starMat);
+    rLegMesh.position.set(0.04, -0.1, 0);
+    rLegMesh.scale.set(1.2, 0.82, 1.0);
+    rLegMesh.castShadow = true;
+    rightLeg.add(rLegMesh);
+
+    root.add(leftArm, rightArm, leftLeg, rightLeg);
+
+    return {
+      root,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      earOrWingA: leftWingPivot,
+      earOrWingB: rightWingPivot,
+      tailOrHalo: starGem,
+    };
   }
 
   public setCharacter(id: CharacterId): CharacterPreset {
@@ -273,13 +623,9 @@ export class PlayerCharacter {
     this.maxSpeed = preset.maxSpeed;
     this.jumpVelocity = preset.jumpVelocity;
 
-    this.bodyMaterial.color.setHex(preset.bodyHex);
-    this.crestMaterial.color.setHex(preset.crestHex);
-    this.cheekMaterial.color.setHex(preset.cheekHex);
-
-    this.activeCrest.visible = false;
-    this.activeCrest = this.crestMeshes[preset.crestStyle];
-    this.activeCrest.visible = true;
+    this.activeRig.root.visible = false;
+    this.activeRig = this.rigs[preset.id];
+    this.activeRig.root.visible = true;
 
     this.triggerSquash(1.26, 0.78);
     return preset;
@@ -336,27 +682,71 @@ export class PlayerCharacter {
     this.position.x += this.velocity.x * dt;
     this.position.y += this.velocity.y * dt;
 
-    if (Math.abs(this.velocity.x) > 0.25) {
-      this.bodyMesh.rotation.z -= (this.velocity.x * dt) / this.radius;
+    // Smooth facing yaw toward movement direction
+    if (this.velocity.x > 0.35) {
+      this.facingYaw = 0;
+    } else if (this.velocity.x < -0.35) {
+      this.facingYaw = Math.PI;
+    }
+    const yawDiff = this.facingYaw - this.rigContainer.rotation.y;
+    this.rigContainer.rotation.y += yawDiff * (1 - Math.exp(-14 * dt));
+
+    // Articulated walk / jump limb animation
+    const speedRatio = Math.min(1, Math.abs(this.velocity.x) / this.maxSpeed);
+    if (this.onGround && speedRatio > 0.08) {
+      this.walkCycle += dt * (9 + speedRatio * 7);
+      const swing = Math.sin(this.walkCycle) * 0.72 * speedRatio;
+      this.activeRig.leftLeg.rotation.z = swing;
+      this.activeRig.rightLeg.rotation.z = -swing;
+      this.activeRig.leftArm.rotation.z = -swing * 0.85;
+      this.activeRig.rightArm.rotation.z = swing * 0.85;
+      this.activeRig.root.rotation.z = -0.08 * speedRatio;
+    } else if (!this.onGround) {
+      const airPose = THREE.MathUtils.clamp(this.velocity.y * 0.06, -0.5, 0.6);
+      this.activeRig.leftArm.rotation.z = 0.65 + airPose;
+      this.activeRig.rightArm.rotation.z = 0.65 + airPose;
+      this.activeRig.leftLeg.rotation.z = -0.35;
+      this.activeRig.rightLeg.rotation.z = 0.25;
+      this.activeRig.root.rotation.z = 0;
     } else {
-      this.bodyMesh.rotation.z *= Math.exp(-10 * dt);
+      const damp = Math.exp(-12 * dt);
+      this.activeRig.leftLeg.rotation.z *= damp;
+      this.activeRig.rightLeg.rotation.z *= damp;
+      this.activeRig.leftArm.rotation.z *= damp;
+      this.activeRig.rightArm.rotation.z *= damp;
+      this.activeRig.root.rotation.z *= damp;
     }
 
-    const flap = Math.sin(elapsedSec * 12) * 0.22 + THREE.MathUtils.clamp(-this.velocity.y * 0.045, -0.45, 0.45);
-    this.leftEar.rotation.x = 0.55 + flap;
-    this.rightEar.rotation.x = -0.55 - flap;
+    // Species-specific secondary motion (ears / sun halo / dino tail / fairy wings)
+    if (this.characterId === "coral-hop") {
+      const flap = Math.sin(elapsedSec * 10) * 0.14 + THREE.MathUtils.clamp(-this.velocity.y * 0.04, -0.35, 0.35);
+      this.activeRig.earOrWingA.rotation.z = -0.12 + flap;
+      this.activeRig.earOrWingB.rotation.z = -0.12 - flap * 0.7;
+    } else if (this.characterId === "sunny-cloud") {
+      if (this.activeRig.tailOrHalo) {
+        this.activeRig.tailOrHalo.rotation.x = elapsedSec * 1.4;
+      }
+    } else if (this.characterId === "mint-sprout") {
+      if (this.activeRig.tailOrHalo) {
+        this.activeRig.tailOrHalo.rotation.y = Math.sin(elapsedSec * 8) * 0.32;
+      }
+      this.activeRig.earOrWingA.rotation.z = Math.sin(elapsedSec * 5) * 0.15;
+    } else if (this.characterId === "star-berry") {
+      const flutter = Math.sin(elapsedSec * 20) * 0.45;
+      this.activeRig.earOrWingA.rotation.y = 0.2 + flutter;
+      this.activeRig.earOrWingB.rotation.y = -0.2 - flutter;
+    }
 
-    this.activeCrest.rotation.z = Math.sin(elapsedSec * 6.5) * 0.16;
-
+    // Expressive squash & stretch + idle breathing
     if (this.squashTimer > 0) {
       this.squashTimer = Math.max(0, this.squashTimer - dt);
-      this.bodyMesh.scale.lerp(this.squashScale, 1 - Math.exp(-14 * dt));
+      this.rigContainer.scale.lerp(this.squashScale, 1 - Math.exp(-14 * dt));
     } else if (this.onGround && Math.abs(this.velocity.x) < 0.2) {
       const breath = Math.sin(elapsedSec * 4.2) * 0.045;
       this.idleScale.set(1 - breath * 0.6, 1 + breath, 1 - breath * 0.6);
-      this.bodyMesh.scale.lerp(this.idleScale, 1 - Math.exp(-10 * dt));
+      this.rigContainer.scale.lerp(this.idleScale, 1 - Math.exp(-10 * dt));
     } else {
-      this.bodyMesh.scale.lerp(this.neutralScale, 1 - Math.exp(-12 * dt));
+      this.rigContainer.scale.lerp(this.neutralScale, 1 - Math.exp(-12 * dt));
     }
   }
 

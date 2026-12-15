@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#1` (`2026-12-15T13:15:00+02:00`) |
+| **Build** | `#2` (`2026-12-15T11:31:50.736Z`) |
 | **Branch** | `main` |
-| **Git** | `5c004d3` |
+| **Git** | `b3cc5d7` |
+
+---
+
+## CH-0005: Replace Identical Ball Figures with Real Distinct Articulated 3D Characters & Animals [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0005` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `player` |
+| **Opened At** | `2026-12-15 14:54 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#2`) |
+| **Opened Git SHA** | `b3cc5d7` (`main`) |
+| **Closed At** | `2026-12-15 14:57 (local)` |
+| **Closed In Build** | `0.1.0` Build `#3` |
+| **Last Updated** | `2026-12-15 14:57 (local)` |
+
+- **Reported Issue:** User reported: *"the animated figures look awfull, all the same — I want real figures!"* All 4 playable characters and platform neighbors were sharing the same plain sphere body with minor crest/color swaps.
+- **Root Cause / Triage:** `PlayerCharacter` in `src/player.ts` used a single `SphereGeometry` body and capsule ears for all 4 presets, and `LivingWorldCompanions` in `src/companions.ts` used a single sphere+ear template for all neighbors.
+- **Implementation & Fix:**
+  - Replaced the single sphere body in `src/player.ts` with 4 distinct articulated 3D character rigs (`buildBunnyRig`, `buildCloudSpiritRig`, `buildMintDinoRig`, `buildStarFairyBearRig`), each with torso, head, face, arms, legs, boots, and species-specific animated features (bunny ears & cotton tail, cloud puffs & rotating sun-ray halo, dino snout/spikes/wagging tail/leaves, fairy-bear ears/star gem/fluttering wings), plus directional facing yaw and walk/jump limb animation.
+  - Upgraded `src/companions.ts` with a sculpted bird-sprite following companion (head, beak, tail, flapping wings) and 4 distinct neighbor species (`bunny`, `owl`, `frog`, `bear`) with waving arms, wired in `src/main.ts`.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 
