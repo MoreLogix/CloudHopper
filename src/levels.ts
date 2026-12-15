@@ -13,6 +13,10 @@ export interface PlatformBox {
   mesh: THREE.Object3D;
   width: number;
   height: number;
+  baseY: number;
+  sinkOffset: number;
+  stoodOnThisFrame: boolean;
+  isSinking: boolean;
   minX: number;
   maxX: number;
   topY: number;
@@ -30,6 +34,21 @@ export interface CollectibleStar {
   baseY: number;
 }
 
+export interface BumperObstacle {
+  mesh: THREE.Mesh;
+  baseX: number;
+  baseY: number;
+  patrolX: number;
+  speed: number;
+  phase: number;
+  radius: number;
+}
+
+export interface GateDefinition {
+  switchPos: THREE.Vector3;
+  gatePos: THREE.Vector3;
+}
+
 export interface StageDefinition {
   index: number;
   hebrewTitle: string;
@@ -43,100 +62,188 @@ export interface StageDefinition {
     depth: number;
     color: number;
     isSpring: boolean;
+    isSinking?: boolean;
     motion?: MovingPlatformMotion;
   }[];
   stars: THREE.Vector3[];
+  bumpers: {
+    x: number;
+    y: number;
+    patrolX: number;
+    speed: number;
+    phase: number;
+  }[];
+  gate?: GateDefinition;
 }
 
 export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 0,
     hebrewTitle: "שלב 1: עננים קופצניים",
-    startSpawn: new THREE.Vector3(0, 2.2, 0),
-    goalPosition: new THREE.Vector3(26.8, 6.3, 0),
+    startSpawn: new THREE.Vector3(0, 2.4, 0),
+    goalPosition: new THREE.Vector3(44.5, 8.6, 0),
     platforms: [
-      { x: 0, y: 0, width: 5.6, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
-      { x: 6.2, y: 1.1, width: 4.2, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
-      { x: 12.2, y: 2.2, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      { x: 0, y: 0, width: 5.8, height: 0.75, depth: 3.4, color: 0x4ecdc4, isSpring: false },
+      { x: 6.0, y: 1.0, width: 4.4, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 11.4, y: 2.0, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      // High bonus cloud above spring
+      { x: 14.5, y: 5.2, width: 3.6, height: 0.65, depth: 2.8, color: 0xffb5a7, isSpring: false, isSinking: true },
+      // Lower moving ferry cloud
       {
-        x: 18.2,
-        y: 4.1,
+        x: 17.5,
+        y: 3.4,
         width: 4.4,
         height: 0.75,
         depth: 3.2,
         color: 0xffffff,
         isSpring: false,
-        motion: {
-          baseX: 18.2,
-          baseY: 4.1,
-          amplitudeX: 1.75,
-          amplitudeY: 0.22,
-          speed: 1.25,
-          phase: 0,
-        },
+        motion: { baseX: 17.5, baseY: 3.4, amplitudeX: 1.8, amplitudeY: 0.25, speed: 1.25, phase: 0 },
       },
-      { x: 25.2, y: 4.7, width: 5.6, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
+      { x: 23.6, y: 4.3, width: 5.4, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
+      { x: 29.4, y: 5.2, width: 3.8, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      {
+        x: 34.6,
+        y: 6.2,
+        width: 4.0,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 34.6, baseY: 6.2, amplitudeX: 0.4, amplitudeY: 1.15, speed: 1.35, phase: 0.8 },
+      },
+      { x: 39.6, y: 6.8, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      { x: 43.8, y: 7.0, width: 5.6, height: 0.75, depth: 3.4, color: 0x06d6a0, isSpring: false },
     ],
     stars: [
-      new THREE.Vector3(3.2, 1.9, 0),
-      new THREE.Vector3(6.2, 2.7, 0),
-      new THREE.Vector3(12.2, 5.3, 0),
-      new THREE.Vector3(18.2, 5.8, 0),
-      new THREE.Vector3(24.2, 6.3, 0),
+      new THREE.Vector3(3.0, 1.9, 0),
+      new THREE.Vector3(6.0, 2.7, 0),
+      new THREE.Vector3(14.5, 6.8, 0),
+      new THREE.Vector3(17.5, 5.2, 0),
+      new THREE.Vector3(23.6, 6.1, 0),
+      new THREE.Vector3(29.4, 6.9, 0),
+      new THREE.Vector3(34.6, 8.6, 0),
+      new THREE.Vector3(41.8, 8.8, 0),
+    ],
+    bumpers: [
+      { x: 23.6, y: 5.25, patrolX: 1.4, speed: 1.5, phase: 0 },
+      { x: 42.2, y: 7.95, patrolX: 0.8, speed: 1.7, phase: 1.2 },
     ],
   },
   {
     index: 1,
     hebrewTitle: "שלב 2: פסגת הכוכבים",
     startSpawn: new THREE.Vector3(0, 2.4, 0),
-    goalPosition: new THREE.Vector3(31.5, 9.4, 0),
+    goalPosition: new THREE.Vector3(52.2, 13.8, 0),
     platforms: [
       { x: 0, y: 0.2, width: 5.2, height: 0.75, depth: 3.2, color: 0x06d6a0, isSpring: false },
       {
-        x: 6.2,
-        y: 2.2,
+        x: 6.0,
+        y: 1.8,
         width: 4.0,
         height: 0.75,
         depth: 3.2,
         color: 0xffffff,
         isSpring: false,
-        motion: {
-          baseX: 6.2,
-          baseY: 2.2,
-          amplitudeX: 1.4,
-          amplitudeY: 0.35,
-          speed: 1.45,
-          phase: 0.6,
-        },
+        motion: { baseX: 6.0, baseY: 1.8, amplitudeX: 1.5, amplitudeY: 0.3, speed: 1.35, phase: 0.4 },
       },
-      { x: 12.2, y: 3.6, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
-      { x: 18.2, y: 5.8, width: 4.2, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 11.8, y: 3.0, width: 4.8, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 17.4, y: 4.0, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      { x: 22.8, y: 6.8, width: 4.2, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      { x: 28.4, y: 7.8, width: 4.8, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
       {
-        x: 24.4,
-        y: 7.2,
+        x: 34.4,
+        y: 9.2,
+        width: 3.8,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 34.4, baseY: 9.2, amplitudeX: 1.6, amplitudeY: 0.7, speed: 1.5, phase: 1.4 },
+      },
+      { x: 40.2, y: 10.4, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      { x: 45.4, y: 11.8, width: 3.8, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      { x: 51.2, y: 12.2, width: 5.6, height: 0.75, depth: 3.4, color: 0x4ecdc4, isSpring: false },
+    ],
+    stars: [
+      new THREE.Vector3(3.0, 2.0, 0),
+      new THREE.Vector3(6.0, 3.6, 0),
+      new THREE.Vector3(11.8, 4.9, 0),
+      new THREE.Vector3(17.4, 7.2, 0),
+      new THREE.Vector3(22.8, 8.6, 0),
+      new THREE.Vector3(28.4, 9.6, 0),
+      new THREE.Vector3(34.4, 11.2, 0),
+      new THREE.Vector3(40.2, 13.6, 0),
+      new THREE.Vector3(45.4, 13.5, 0),
+      new THREE.Vector3(49.2, 14.0, 0),
+    ],
+    bumpers: [
+      { x: 11.8, y: 3.95, patrolX: 1.3, speed: 1.6, phase: 0.2 },
+      { x: 28.4, y: 8.75, patrolX: 1.4, speed: 1.8, phase: 1.5 },
+      { x: 49.5, y: 13.15, patrolX: 0.9, speed: 1.7, phase: 2.2 },
+    ],
+  },
+  {
+    index: 2,
+    hebrewTitle: "שלב 3: ממלכת הקשת",
+    startSpawn: new THREE.Vector3(0, 2.4, 0),
+    goalPosition: new THREE.Vector3(59.6, 14.8, 0),
+    platforms: [
+      { x: 0, y: 0.2, width: 5.4, height: 0.75, depth: 3.4, color: 0xc77dff, isSpring: false },
+      { x: 6.2, y: 1.4, width: 3.8, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      { x: 11.8, y: 2.6, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      {
+        x: 17.6,
+        y: 5.4,
         width: 4.2,
         height: 0.75,
         depth: 3.2,
         color: 0xffffff,
         isSpring: false,
-        motion: {
-          baseX: 24.4,
-          baseY: 7.2,
-          amplitudeX: 1.6,
-          amplitudeY: 0.3,
-          speed: 1.55,
-          phase: 1.9,
-        },
+        motion: { baseX: 17.6, baseY: 5.4, amplitudeX: 1.8, amplitudeY: 0.4, speed: 1.55, phase: 0 },
       },
-      { x: 30.2, y: 7.8, width: 5.4, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
+      { x: 24.0, y: 6.4, width: 5.2, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 30.0, y: 7.4, width: 3.6, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      { x: 35.6, y: 8.4, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      // Switch island (high)
+      { x: 40.4, y: 12.2, width: 4.0, height: 0.75, depth: 3.0, color: 0x80ed99, isSpring: false },
+      // Main path island
+      { x: 42.0, y: 10.2, width: 4.6, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
+      {
+        x: 48.2,
+        y: 11.8,
+        width: 4.0,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 48.2, baseY: 11.8, amplitudeX: 1.5, amplitudeY: 0.9, speed: 1.6, phase: 1.1 },
+      },
+      { x: 54.0, y: 13.0, width: 3.8, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      { x: 58.8, y: 13.2, width: 5.8, height: 0.75, depth: 3.4, color: 0x06d6a0, isSpring: false },
     ],
     stars: [
-      new THREE.Vector3(3.1, 2.1, 0),
-      new THREE.Vector3(6.2, 4.1, 0),
-      new THREE.Vector3(12.2, 6.9, 0),
-      new THREE.Vector3(18.2, 7.6, 0),
-      new THREE.Vector3(24.4, 9.1, 0),
+      new THREE.Vector3(3.1, 2.0, 0),
+      new THREE.Vector3(6.2, 3.2, 0),
+      new THREE.Vector3(11.8, 5.8, 0),
+      new THREE.Vector3(17.6, 7.4, 0),
+      new THREE.Vector3(24.0, 8.3, 0),
+      new THREE.Vector3(30.0, 9.2, 0),
+      new THREE.Vector3(35.6, 11.6, 0),
+      new THREE.Vector3(40.4, 14.0, 0),
+      new THREE.Vector3(42.0, 12.0, 0),
+      new THREE.Vector3(48.2, 14.0, 0),
+      new THREE.Vector3(54.0, 14.8, 0),
+      new THREE.Vector3(57.2, 15.0, 0),
     ],
+    bumpers: [
+      { x: 24.0, y: 7.35, patrolX: 1.5, speed: 1.7, phase: 0.5 },
+      { x: 42.0, y: 11.15, patrolX: 1.2, speed: 1.9, phase: 1.7 },
+      { x: 57.0, y: 14.15, patrolX: 0.7, speed: 1.6, phase: 2.4 },
+    ],
+    gate: {
+      switchPos: new THREE.Vector3(40.4, 12.75, 0),
+      gatePos: new THREE.Vector3(56.5, 14.8, 0),
+    },
   },
 ];
 
@@ -236,8 +343,17 @@ export class StarterLevel {
   private readonly stageContentGroup = new THREE.Group();
   public readonly platforms: PlatformBox[] = [];
   public readonly stars: CollectibleStar[] = [];
+  public readonly bumpers: BumperObstacle[] = [];
   public readonly goalMesh: THREE.Mesh;
   public readonly particles = new ParticleBurstPool(72);
+
+  public gateActive = false;
+  public gateOpen = false;
+  public readonly gatePosition = new THREE.Vector3();
+  private gateSwitchMesh: THREE.Mesh;
+  private gateBarrierMesh: THREE.Mesh;
+  private gateSwitchPos = new THREE.Vector3();
+  private gateBaseY = 0;
 
   public currentStageIndex = 0;
   public readonly startSpawn = new THREE.Vector3(0, 2.2, 0);
@@ -253,6 +369,12 @@ export class StarterLevel {
   private readonly goalGeo: THREE.TorusGeometry;
   private readonly goalMat: THREE.MeshStandardMaterial;
   private readonly cloudMat: THREE.MeshStandardMaterial;
+  private readonly bumperGeo: THREE.SphereGeometry;
+  private readonly bumperMat: THREE.MeshStandardMaterial;
+  private readonly switchGeo: THREE.CylinderGeometry;
+  private readonly switchMat: THREE.MeshStandardMaterial;
+  private readonly gateGeo: THREE.BoxGeometry;
+  private readonly gateMat: THREE.MeshStandardMaterial;
   private readonly deckTexture: THREE.CanvasTexture;
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly shadowGeo: THREE.CircleGeometry;
@@ -273,7 +395,7 @@ export class StarterLevel {
     this.deckTexture = this.createDeckTexture();
     this.shadowTexture = this.createShadowTexture();
 
-    this.shadowGeo = new THREE.CircleGeometry(0.62, 24);
+    this.shadowGeo = new THREE.CircleGeometry(0.68, 24);
     this.shadowMat = new THREE.MeshBasicMaterial({
       map: this.shadowTexture,
       transparent: true,
@@ -295,8 +417,8 @@ export class StarterLevel {
     this.bgClouds = new THREE.InstancedMesh(this.bgCloudGeo, this.bgCloudMat, this.bgCloudCount);
     for (let i = 0; i < this.bgCloudCount; i++) {
       this.bgCloudSeeds.push({
-        x: -8 + i * 3.2,
-        y: 1.5 + ((i * 7) % 9),
+        x: -8 + i * 4.2,
+        y: 2.0 + ((i * 7) % 12),
         z: -9 - (i % 4) * 3.5,
         scaleX: 1.8 + (i % 3) * 0.7,
         scaleY: 0.75 + (i % 2) * 0.25,
@@ -329,6 +451,39 @@ export class StarterLevel {
       emissiveIntensity: 0.22,
       roughness: 0.28,
     });
+
+    this.bumperGeo = new THREE.SphereGeometry(0.55, 20, 16);
+    this.bumperMat = new THREE.MeshStandardMaterial({
+      color: 0xff4d6d,
+      emissive: 0xc9184a,
+      emissiveIntensity: 0.22,
+      roughness: 0.3,
+    });
+
+    this.switchGeo = new THREE.CylinderGeometry(0.65, 0.75, 0.28, 20);
+    this.switchMat = new THREE.MeshStandardMaterial({
+      color: 0xffbe0b,
+      emissive: 0xfb8500,
+      emissiveIntensity: 0.35,
+      roughness: 0.25,
+    });
+    this.gateGeo = new THREE.BoxGeometry(0.65, 3.6, 3.2);
+    this.gateMat = new THREE.MeshStandardMaterial({
+      color: 0xff006e,
+      emissive: 0x8338ec,
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0.85,
+      roughness: 0.25,
+    });
+
+    this.gateSwitchMesh = new THREE.Mesh(this.switchGeo, this.switchMat);
+    this.gateSwitchMesh.visible = false;
+    this.stageContentGroup.add(this.gateSwitchMesh);
+
+    this.gateBarrierMesh = new THREE.Mesh(this.gateGeo, this.gateMat);
+    this.gateBarrierMesh.visible = false;
+    this.stageContentGroup.add(this.gateBarrierMesh);
 
     this.goalMesh = new THREE.Mesh(this.goalGeo, this.goalMat);
     this.goalMesh.castShadow = true;
@@ -394,6 +549,11 @@ export class StarterLevel {
       this.stageContentGroup.remove(star.mesh);
     }
     this.stars.length = 0;
+
+    for (const b of this.bumpers) {
+      this.stageContentGroup.remove(b.mesh);
+    }
+    this.bumpers.length = 0;
   }
 
   public loadStage(stageIndex: number): StageDefinition {
@@ -412,7 +572,7 @@ export class StarterLevel {
       if (p.motion) {
         this.createMovingCloudPlatform(p.x, p.y, p.width, p.height, p.depth, p.motion);
       } else {
-        this.createPlatform(p.x, p.y, p.width, p.height, p.depth, p.color, p.isSpring);
+        this.createPlatform(p.x, p.y, p.width, p.height, p.depth, p.color, p.isSpring, Boolean(p.isSinking));
       }
     }
 
@@ -422,6 +582,40 @@ export class StarterLevel {
       mesh.castShadow = true;
       this.stageContentGroup.add(mesh);
       this.stars.push({ mesh, collected: false, baseY: pos.y });
+    }
+
+    for (const b of def.bumpers) {
+      const mesh = new THREE.Mesh(this.bumperGeo, this.bumperMat);
+      mesh.position.set(b.x, b.y, 0);
+      mesh.castShadow = true;
+      this.stageContentGroup.add(mesh);
+      this.bumpers.push({
+        mesh,
+        baseX: b.x,
+        baseY: b.y,
+        patrolX: b.patrolX,
+        speed: b.speed,
+        phase: b.phase,
+        radius: 0.55,
+      });
+    }
+
+    if (def.gate) {
+      this.gateActive = true;
+      this.gateOpen = false;
+      this.gateSwitchPos.copy(def.gate.switchPos);
+      this.gatePosition.copy(def.gate.gatePos);
+      this.gateBaseY = def.gate.gatePos.y;
+      this.gateSwitchMesh.position.copy(def.gate.switchPos);
+      this.gateSwitchMesh.scale.set(1, 1, 1);
+      this.gateSwitchMesh.visible = true;
+      this.gateBarrierMesh.position.copy(def.gate.gatePos);
+      this.gateBarrierMesh.visible = true;
+    } else {
+      this.gateActive = false;
+      this.gateOpen = true;
+      this.gateSwitchMesh.visible = false;
+      this.gateBarrierMesh.visible = false;
     }
 
     return def;
@@ -438,7 +632,8 @@ export class StarterLevel {
     height: number,
     depth: number,
     color: number,
-    isSpring: boolean
+    isSpring: boolean,
+    isSinking: boolean
   ): void {
     const mesh = new THREE.Mesh(this.deckGeo, this.getPlatformMaterial(color));
     mesh.scale.set(width, height, depth);
@@ -452,6 +647,10 @@ export class StarterLevel {
       mesh,
       width,
       height,
+      baseY: y,
+      sinkOffset: 0,
+      stoodOnThisFrame: false,
+      isSinking,
       minX: x - width * 0.5,
       maxX: x + width * 0.5,
       topY,
@@ -459,7 +658,7 @@ export class StarterLevel {
       deltaX: 0,
       deltaY: 0,
       isSpring,
-      safeSpawn: new THREE.Vector3(x, topY + 0.9, 0),
+      safeSpawn: new THREE.Vector3(x, topY + 1.1, 0),
     });
   }
 
@@ -504,6 +703,10 @@ export class StarterLevel {
       mesh: cloudGroup,
       width,
       height,
+      baseY: y,
+      sinkOffset: 0,
+      stoodOnThisFrame: false,
+      isSinking: false,
       minX: x - width * 0.5,
       maxX: x + width * 0.5,
       topY,
@@ -511,9 +714,20 @@ export class StarterLevel {
       deltaX: 0,
       deltaY: 0,
       isSpring: false,
-      safeSpawn: new THREE.Vector3(x, topY + 0.9, 0),
+      safeSpawn: new THREE.Vector3(x, topY + 1.1, 0),
       motion,
     });
+  }
+
+  public checkSwitchTrigger(playerPos: THREE.Vector3, playerRadius: number): boolean {
+    if (!this.gateActive || this.gateOpen) return false;
+    if (playerPos.distanceTo(this.gateSwitchPos) < playerRadius + 0.85) {
+      this.gateOpen = true;
+      this.gateSwitchMesh.scale.set(1, 0.35, 1);
+      this.particles.spawnBurst(this.gateSwitchPos, 18, 5.2, 3.6, 0.7);
+      return true;
+    }
+    return false;
   }
 
   public setGoalCelebrating(celebrating: boolean): void {
@@ -526,25 +740,50 @@ export class StarterLevel {
 
   public update(elapsedSec: number, dt: number): void {
     for (const plat of this.platforms) {
-      if (!plat.motion) continue;
+      if (plat.motion) {
+        const prevX = plat.mesh.position.x;
+        const prevY = plat.mesh.position.y;
 
-      const prevX = plat.mesh.position.x;
-      const prevY = plat.mesh.position.y;
+        const nextX =
+          plat.motion.baseX + Math.sin(elapsedSec * plat.motion.speed + plat.motion.phase) * plat.motion.amplitudeX;
+        const nextY =
+          plat.motion.baseY +
+          Math.cos(elapsedSec * plat.motion.speed * 1.4 + plat.motion.phase) * plat.motion.amplitudeY;
 
-      const nextX =
-        plat.motion.baseX + Math.sin(elapsedSec * plat.motion.speed + plat.motion.phase) * plat.motion.amplitudeX;
-      const nextY =
-        plat.motion.baseY +
-        Math.cos(elapsedSec * plat.motion.speed * 1.4 + plat.motion.phase) * plat.motion.amplitudeY;
+        plat.mesh.position.set(nextX, nextY, 0);
+        plat.deltaX = nextX - prevX;
+        plat.deltaY = nextY - prevY;
+        plat.minX = nextX - plat.width * 0.5;
+        plat.maxX = nextX + plat.width * 0.5;
+        plat.topY = nextY + plat.height * 0.5;
+        plat.bottomY = nextY - plat.height * 0.5;
+        plat.safeSpawn.set(nextX, plat.topY + 1.1, 0);
+      } else if (plat.isSinking) {
+        const prevY = plat.mesh.position.y;
+        const targetSink = plat.stoodOnThisFrame ? -0.65 : 0;
+        const rate = plat.stoodOnThisFrame ? 1.8 : 3.2;
+        plat.sinkOffset += (targetSink - plat.sinkOffset) * (1 - Math.exp(-rate * dt));
+        plat.stoodOnThisFrame = false;
 
-      plat.mesh.position.set(nextX, nextY, 0);
-      plat.deltaX = nextX - prevX;
-      plat.deltaY = nextY - prevY;
-      plat.minX = nextX - plat.width * 0.5;
-      plat.maxX = nextX + plat.width * 0.5;
-      plat.topY = nextY + plat.height * 0.5;
-      plat.bottomY = nextY - plat.height * 0.5;
-      plat.safeSpawn.set(nextX, plat.topY + 0.9, 0);
+        const nextY = plat.baseY + plat.sinkOffset;
+        plat.mesh.position.y = nextY;
+        plat.deltaY = nextY - prevY;
+        plat.topY = nextY + plat.height * 0.5;
+        plat.bottomY = nextY - plat.height * 0.5;
+      }
+    }
+
+    for (const b of this.bumpers) {
+      const nextX = b.baseX + Math.sin(elapsedSec * b.speed + b.phase) * b.patrolX;
+      b.mesh.position.set(nextX, b.baseY + Math.abs(Math.sin(elapsedSec * 4 + b.phase)) * 0.14, 0);
+      b.mesh.rotation.z = -Math.cos(elapsedSec * b.speed + b.phase) * 0.5;
+    }
+
+    if (this.gateActive && this.gateOpen && this.gateBarrierMesh.visible) {
+      this.gateBarrierMesh.position.y -= 5.5 * dt;
+      if (this.gateBarrierMesh.position.y < this.gateBaseY - 4.5) {
+        this.gateBarrierMesh.visible = false;
+      }
     }
 
     for (const star of this.stars) {
@@ -566,7 +805,7 @@ export class StarterLevel {
 
     for (let i = 0; i < this.bgCloudCount; i++) {
       const seed = this.bgCloudSeeds[i];
-      const wrappedX = ((seed.x + elapsedSec * seed.speed + 12) % 58) - 12;
+      const wrappedX = ((seed.x + elapsedSec * seed.speed + 12) % 72) - 12;
       this.bgCloudDummy.position.set(wrappedX, seed.y + Math.sin(elapsedSec * 0.7 + i) * 0.22, seed.z);
       this.bgCloudDummy.scale.set(seed.scaleX, seed.scaleY, seed.scaleY * 1.15);
       this.bgCloudDummy.updateMatrix();
@@ -580,7 +819,7 @@ export class StarterLevel {
   public updatePlayerShadow(playerX: number, playerY: number, playerRadius: number): void {
     let bestTopY = -Infinity;
     for (const plat of this.platforms) {
-      if (playerX >= plat.minX - 0.35 && playerX <= plat.maxX + 0.35 && plat.topY <= playerY - playerRadius + 0.2) {
+      if (playerX >= plat.minX - 0.35 && playerX <= plat.maxX + 0.35 && plat.topY <= playerY - playerRadius + 0.25) {
         if (plat.topY > bestTopY) {
           bestTopY = plat.topY;
         }
@@ -588,7 +827,7 @@ export class StarterLevel {
     }
     if (bestTopY > -Infinity) {
       const heightAbove = Math.max(0, playerY - playerRadius - bestTopY);
-      const scale = Math.max(0.35, 1.05 - heightAbove * 0.12);
+      const scale = Math.max(0.35, 1.15 - heightAbove * 0.12);
       this.shadowMesh.visible = true;
       this.shadowMesh.position.set(playerX, bestTopY + 0.02, 0);
       this.shadowMesh.scale.setScalar(scale);
@@ -603,6 +842,12 @@ export class StarterLevel {
       star.collected = false;
       star.mesh.visible = true;
     }
+    if (this.gateActive) {
+      this.gateOpen = false;
+      this.gateSwitchMesh.scale.set(1, 1, 1);
+      this.gateBarrierMesh.position.copy(this.gatePosition);
+      this.gateBarrierMesh.visible = true;
+    }
     this.setGoalCelebrating(false);
   }
 
@@ -615,6 +860,12 @@ export class StarterLevel {
     this.goalGeo.dispose();
     this.goalMat.dispose();
     this.cloudMat.dispose();
+    this.bumperGeo.dispose();
+    this.bumperMat.dispose();
+    this.switchGeo.dispose();
+    this.switchMat.dispose();
+    this.gateGeo.dispose();
+    this.gateMat.dispose();
     this.deckTexture.dispose();
     this.shadowTexture.dispose();
     this.shadowGeo.dispose();

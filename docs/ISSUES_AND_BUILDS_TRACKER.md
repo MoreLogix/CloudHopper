@@ -7,9 +7,34 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#4` (`2026-12-15T12:57:40.383Z`) |
+| **Build** | `#5` (`2026-12-15T12:59:40.106Z`) |
 | **Branch** | `main` |
-| **Git** | `97eed6a` |
+| **Git** | `c1079f0` |
+
+---
+
+## CH-0008: Expand into 3 Complex Stages with Bumpers, Sinking Clouds & Rainbow Gate [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0008` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 14:58 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#5`) |
+| **Opened Git SHA** | `c1079f0` (`main`) |
+| **Closed At** | `2026-12-15 15:02 (local)` |
+| **Closed In Build** | `0.1.0` Build `#6` |
+| **Last Updated** | `2026-12-15 15:02 (local)` |
+
+- **Reported Issue:** User reported: *"it's a too simple game — make the platforms much more complex stages, ok?"*
+- **Root Cause / Triage:** Stages 1 and 2 had only 5–6 platforms and 5 stars with no interactive obstacles or switch gates.
+- **Implementation & Fix:**
+  - Expanded `STAGE_DEFINITIONS` in `src/levels.ts` to 3 longer, multi-mechanic stages (10–12 platforms and 8–12 stars each).
+  - Added patrolling bouncy bumper obstacles (`BumperObstacle`), sinking/tipping clouds (`isSinking`), high/low branching paths, and a Rainbow Gate + Floor Switch (`gateActive`, `checkSwitchTrigger`) in Stage 3 (`שלב 3: ממלכת הקשת` / `Stage 3: Rainbow Kingdom`).
+  - Wired Stage 3 (`7` key), bumper bounce physics (`resolveBumperObstacles`), sinking cloud mechanics, and gate collision/opening into `src/main.ts`, `src/i18n.ts`, `index.html`, and `help.html`.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

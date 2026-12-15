@@ -22,14 +22,17 @@ export interface LocalizedStrings {
   charNames: Record<CharacterId, string>;
   charSelected: (name: string) => string;
   charSelectedSpeak: (name: string) => string;
-  stageNames: [string, string];
-  stageShort: [string, string];
+  stageNames: [string, string, string];
+  stageShort: [string, string, string];
   stageSwitchSpeak: (title: string) => string;
   profileNames: Record<ProfileId, string>;
   profileGreeting: (emoji: string, name: string) => string;
   profileGreetingSpeak: (name: string) => string;
   restartSpeak: string;
   springBounce: string;
+  bumperBounce: string;
+  gateOpened: string;
+  gateLocked: string;
   starCollected: (count: number) => string;
   starCollectedSpeak: (count: number, total: number) => string;
   goalReachedBanner: (stars: string) => string;
@@ -87,8 +90,8 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     },
     charSelected: (name) => `נבחרה דמות: ${name}`,
     charSelectedSpeak: (name) => `נבחרה הדמות ${name}`,
-    stageNames: ["שלב 1: עננים קופצניים", "שלב 2: פסגת הכוכבים"],
-    stageShort: ["שלב 1", "שלב 2"],
+    stageNames: ["שלב 1: עננים קופצניים", "שלב 2: פסגת הכוכבים", "שלב 3: ממלכת הקשת"],
+    stageShort: ["שלב 1", "שלב 2", "שלב 3"],
     stageSwitchSpeak: (title) => `עוברים אל ${title}`,
     profileNames: {
       lion: "אריה",
@@ -100,6 +103,9 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     profileGreetingSpeak: (name) => `שלום ${name}`,
     restartSpeak: "מתחילים מההתחלה! קופצים אל הכוכבים",
     springBounce: "קפיצה גבוהה על מקפצה!",
+    bumperBounce: "בוינג! קופצים מעל הכדור!",
+    gateOpened: "יש! שער הקשת נפתח!",
+    gateLocked: "קפצו על הכפתור הצהוב לפתיחת השער!",
     starCollected: (count) => `כל הכבוד! כוכב ${count}`,
     starCollectedSpeak: (count, total) => `כל הכבוד! אספת ${count} מתוך ${total} כוכבים`,
     goalReachedBanner: (stars) => `יש! ${stars} הגענו ליעד!`,
@@ -121,7 +127,7 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     helpJumpKey: "רווח / ⬆ / W",
     helpRestart: "התחלה מחדש",
     helpCharsTitle: "🧸 בחירת דמות ושלב",
-    helpStagesRow: "שלב 1 / שלב 2",
+    helpStagesRow: "שלב 1 / שלב 2 / שלב 3",
     helpProfileRow: "החלפת פרופיל שחקן",
     helpControlsTitle: "🎛️ מסך, קול, שפה ועזרה",
     helpFsRow: "מסך מלא",
@@ -155,8 +161,8 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     },
     charSelected: (name) => `Character: ${name}`,
     charSelectedSpeak: (name) => `Selected ${name}`,
-    stageNames: ["Stage 1: Bouncy Clouds", "Stage 2: Star Summit"],
-    stageShort: ["Stage 1", "Stage 2"],
+    stageNames: ["Stage 1: Bouncy Clouds", "Stage 2: Star Summit", "Stage 3: Rainbow Kingdom"],
+    stageShort: ["Stage 1", "Stage 2", "Stage 3"],
     stageSwitchSpeak: (title) => `Moving to ${title}`,
     profileNames: {
       lion: "Lion",
@@ -168,6 +174,9 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     profileGreetingSpeak: (name) => `Hello ${name}`,
     restartSpeak: "Starting fresh! Hop to the stars",
     springBounce: "Super spring bounce!",
+    bumperBounce: "Boing! Jump over the ball!",
+    gateOpened: "Yay! Rainbow gate opened!",
+    gateLocked: "Hop on the gold switch to open the gate!",
     starCollected: (count) => `Great job! Star ${count}`,
     starCollectedSpeak: (count, total) => `Great job! You collected ${count} of ${total} stars`,
     goalReachedBanner: (stars) => `Yay! ${stars} Goal reached!`,
@@ -189,7 +198,7 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     helpJumpKey: "Space / ⬆ / W",
     helpRestart: "Restart Stage",
     helpCharsTitle: "🧸 Characters, Stages & Profiles",
-    helpStagesRow: "Stage 1 / Stage 2",
+    helpStagesRow: "Stage 1 / Stage 2 / Stage 3",
     helpProfileRow: "Switch Player Profile",
     helpControlsTitle: "🎛️ Screen, Sound, Language & Help",
     helpFsRow: "Fullscreen",

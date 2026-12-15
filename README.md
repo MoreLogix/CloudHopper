@@ -7,9 +7,9 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#5` (`2026-12-15T12:59:40.106Z`) |
+| **Build** | `#6` (`2026-12-15T13:02:00Z`) |
 | **Branch** | `main` |
-| **Git** | `97eed6a` |
+| **Git** | `c1079f0` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
@@ -19,7 +19,7 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 - **Expressive 3D Animation & Hi-Res Graphics:** Squash-and-stretch physics, velocity-responsive ear/fin flap, idle breathing, spring bounce reactions, pooled particle bursts, `ACESFilmicToneMapping`, `SRGBColorSpace`, and `2048x2048` soft shadows.
 - **Zero Per-Frame Allocations:** Pre-allocated geometries, materials, vectors, and pooled particles outside `requestAnimationFrame`.
 - **Hebrew (`he-IL`) RTL & Multi-Sensory Audio:** Synthesized Web Audio API effects + Hebrew `speechSynthesis` feedback with independent mute and Hebrew voice toggles.
-- **4 Characters & 2 Stages:** `קופצני`, `ענן שמש`, `נבט מנטה`, `תות כוכב` across 2 stages with moving cloud platforms and forgiving instant respawn.
+- **4 Articulated 3D Characters & 3 Complex Stages:** `קופצני` (Bunny), `ענן שמש` (Cloud Spirit), `נבט מנטה` (Mint Dino), `תות כוכב` (Star Bear) across 3 multi-mechanic stages (8–12 stars each) with moving clouds, sinking clouds, bouncy bumper obstacles, a Rainbow Gate + Floor Switch, and forgiving instant respawn.
 - **Living World Companions:** A golden flying companion that trails the player and hints toward uncollected stars when idle, plus friendly platform neighbors that wave, hop, and greet in Hebrew (`src/companions.ts`).
 - **4 Local Family Profiles & Fixed-Timestep Lifecycle:** `🦁 אריה`, `🦋 פרפר`, `🐬 דולפין`, `🌟 כוכב` persisted in `localStorage` (`src/storage.ts`), paired with `1/120`s fixed-step physics and WebGL context recovery (`src/lifecycle.ts`).
 - **Version & Build Metadata:** Tracked in `package.json`, `build.json`, `src/version.ts`, and displayed in `#build-badge` and `window.__CLOUD_HOPPER_BUILD__`.
@@ -31,7 +31,7 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 | Move Left / Right | `ArrowLeft` / `ArrowRight` or `A` / `D` |
 | Jump | `Space` / `ArrowUp` / `W` |
 | Select Character (`1`–`4`) | `1`, `2`, `3`, `4` (or `C` to cycle) |
-| Select Stage (`1`–`2`) | `5`, `6` (or `L` to cycle) |
+| Select Stage (`1`–`3`) | `5`, `6`, `7` (or `L` to cycle) |
 | Cycle Family Profile | `P` |
 | Restart Stage | `R` |
 | Toggle Fullscreen | `F` (or `F11`) |

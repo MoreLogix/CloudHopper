@@ -80,6 +80,7 @@ let wasOnGround = false;
 let helpOpen = false;
 let idleTimeSec = 0;
 let lastNeighborSpeechMs = 0;
+let bumperCooldown = 0;
 
 const burstOrigin = new THREE.Vector3();
 const keysDown = new Set<string>();
@@ -173,11 +174,14 @@ function populateNeighborsForStage(stageIndex: number): void {
   const g = t().neighborGreetings;
   companions.clearNeighbors();
   if (stageIndex === 0) {
-    companions.addNeighbor(new THREE.Vector3(6.2, 2.15, -0.7), 0xff9ebb, g.bunny, "bunny");
-    companions.addNeighbor(new THREE.Vector3(23.5, 5.75, -0.7), 0x80ed99, g.frog, "frog");
+    companions.addNeighbor(new THREE.Vector3(6.0, 2.05, -0.7), 0xff9ebb, g.bunny, "bunny");
+    companions.addNeighbor(new THREE.Vector3(23.6, 5.35, -0.7), 0x80ed99, g.frog, "frog");
+  } else if (stageIndex === 1) {
+    companions.addNeighbor(new THREE.Vector3(11.8, 4.05, -0.7), 0xffe66d, g.owl, "owl");
+    companions.addNeighbor(new THREE.Vector3(28.4, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
   } else {
-    companions.addNeighbor(new THREE.Vector3(18.2, 6.85, -0.7), 0xffe66d, g.owl, "owl");
-    companions.addNeighbor(new THREE.Vector3(28.5, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
+    companions.addNeighbor(new THREE.Vector3(24.0, 7.45, -0.7), 0xff9ebb, g.bunny, "bunny");
+    companions.addNeighbor(new THREE.Vector3(42.0, 11.25, -0.7), 0xffe66d, g.owl, "owl");
   }
   companions.resetCompanionAt(level.startSpawn);
 }
@@ -446,8 +450,12 @@ window.addEventListener("keydown", (e) => {
     switchStage(1, true);
     return;
   }
+  if (e.code === "Digit7" || e.code === "Numpad7") {
+    switchStage(2, true);
+    return;
+  }
   if (e.code === "KeyL") {
-    switchStage(level.currentStageIndex === 0 ? 1 : 0, true);
+    switchStage((level.currentStageIndex + 1) % STAGE_DEFINITIONS.length, true);
     return;
   }
   if (e.code === "KeyP") {
@@ -541,6 +549,7 @@ function resolvePlatformCollisions(dt: number): void {
         spawnFeetBurst(14, 5.5, 3.8);
         setStatus(t().springBounce);
       } else {
+        plat.stoodOnThisFrame = true;
         player.position.x += plat.deltaX;
         player.position.y = plat.topY + player.radius;
         if (!wasOnGround) {
@@ -555,6 +564,37 @@ function resolvePlatformCollisions(dt: number): void {
   }
 
   wasOnGround = player.onGround;
+
+  // Rainbow gate barrier collision (Stage 3)
+  if (level.gateActive && !level.gateOpen) {
+    const gateMinX = level.gatePosition.x - 0.35 - player.radius * 0.8;
+    if (player.position.x > gateMinX && player.position.x < level.gatePosition.x + 0.6) {
+      player.position.x = gateMinX;
+      player.velocity.x = Math.min(0, player.velocity.x);
+      setStatus(t().gateLocked);
+    }
+  }
+}
+
+function resolveBumperObstacles(dt: number): void {
+  if (bumperCooldown > 0) {
+    bumperCooldown = Math.max(0, bumperCooldown - dt);
+    return;
+  }
+  for (const b of level.bumpers) {
+    if (player.position.distanceTo(b.mesh.position) < player.radius + b.radius * 0.85) {
+      bumperCooldown = 0.35;
+      const pushDir = player.position.x >= b.mesh.position.x ? 1 : -1;
+      player.velocity.x = pushDir * 5.2;
+      player.velocity.y = 8.8;
+      player.onGround = false;
+      player.triggerSquash(1.3, 0.75);
+      audio.onBounce();
+      level.particles.spawnBurst(b.mesh.position, 14, 5.0, 3.0, 0.55);
+      setStatus(t().bumperBounce);
+      break;
+    }
+  }
 }
 
 function findNearestUncollectedStarPos(): THREE.Vector3 | null {
@@ -572,6 +612,12 @@ function findNearestUncollectedStarPos(): THREE.Vector3 | null {
 }
 
 function checkPickupsAndGoal(): void {
+  if (level.checkSwitchTrigger(player.position, player.radius)) {
+    audio.playTone(523.25, 1046.5, 0.28, "triangle", 0.16);
+    setStatus(t().gateOpened);
+    audio.speak(t().gateOpened, true);
+  }
+
   for (const star of level.stars) {
     if (star.collected) continue;
     if (player.position.distanceTo(star.mesh.position) < player.radius + 0.65) {
@@ -649,6 +695,7 @@ const lifecycle = new GameLifecycleController({
       spawnFeetBurst(7, 3.2, 1.6);
     });
     resolvePlatformCollisions(stepSec);
+    resolveBumperObstacles(stepSec);
   },
   onFrameUpdate: (frameDt, elapsedSec) => {
     elapsedSecCache = elapsedSec;
