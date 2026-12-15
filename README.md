@@ -7,9 +7,9 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#8` (`2026-12-15T13:09:00Z`) |
+| **Build** | `#9` (`2026-12-15T13:12:00Z`) |
 | **Branch** | `main` |
-| **Git** | `1308ee0` |
+| **Git** | `fcd5f7d` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
@@ -19,7 +19,7 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 - **Expressive 3D Animation & Hi-Res Graphics:** Squash-and-stretch physics, velocity-responsive ear/fin flap, idle breathing, spring bounce reactions, pooled particle bursts, `ACESFilmicToneMapping`, `SRGBColorSpace`, and `2048x2048` soft shadows.
 - **Zero Per-Frame Allocations:** Pre-allocated geometries, materials, vectors, and pooled particles outside `requestAnimationFrame`.
 - **Hebrew (`he-IL`) RTL & Multi-Sensory Audio:** Synthesized Web Audio API effects + Hebrew `speechSynthesis` feedback with independent mute and Hebrew voice toggles.
-- **4 Articulated 3D Characters & 6 Complex Stages:** `קופצני` (Bunny), `ענן שמש` (Floating Sun-Cloud), `נבט מנטה` (Mint Dino), `תות כוכב` (Winged Star-Wizard) across 6 themed stages (8–15 stars each) with moving clouds, sinking clouds, bouncy bumpers, swirling wind zones, Rainbow Gates + Switches, and forgiving instant respawn.
+- **4 Articulated 3D Characters & 6 Complex Stages:** `קופצני` (Bunny), `ענן שמש` (Floating Sun-Cloud), `נבט מנטה` (Mint Dino), `תות כוכב` (Winged Star-Wizard) across 6 themed stages (8–15 stars each) with moving clouds, sinking clouds, bouncy bumpers, stomp-to-explode Cloud Monsters, swirling wind zones, Rainbow Gates + Switches, and forgiving instant respawn.
 - **Living World Companions:** A golden flying companion that trails the player and hints toward uncollected stars when idle, plus friendly platform neighbors that wave, hop, and greet in Hebrew (`src/companions.ts`).
 - **4 Local Family Profiles & Fixed-Timestep Lifecycle:** `🦁 אריה`, `🦋 פרפר`, `🐬 דולפין`, `🌟 כוכב` persisted in `localStorage` (`src/storage.ts`), paired with `1/120`s fixed-step physics and WebGL context recovery (`src/lifecycle.ts`).
 - **Version & Build Metadata:** Tracked in `package.json`, `build.json`, `src/version.ts`, and displayed in `#build-badge` and `window.__CLOUD_HOPPER_BUILD__`.

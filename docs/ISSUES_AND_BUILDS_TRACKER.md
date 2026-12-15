@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#7` (`2026-12-15T13:03:58.258Z`) |
+| **Build** | `#8` (`2026-12-15T13:05:52.431Z`) |
 | **Branch** | `main` |
-| **Git** | `1308ee0` |
+| **Git** | `fcd5f7d` |
+
+---
+
+## CH-0011: Add Stomp-to-Explode Cloud Monsters Across Stages 1–6 [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0011` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 15:01 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#8`) |
+| **Opened Git SHA** | `fcd5f7d` (`main`) |
+| **Closed At** | `2026-12-15 15:12 (local)` |
+| **Closed In Build** | `0.1.0` Build `#9` |
+| **Last Updated** | `2026-12-15 15:12 (local)` |
+
+- **Reported Issue:** User requested: *"need also some monsters that interfere and need to jump on them and then they will explode."*
+- **Root Cause / Triage:** Stages had patrolling bumpers that bounced the player, but no stompable monsters that explode when jumped on.
+- **Implementation & Fix:**
+  - Added `CloudMonster` entities (`createMonsterGroup`, `monsters` across Stages 1–6) in `src/levels.ts`.
+  - Added `resolveMonsters` in `src/main.ts` and localized messages in `src/i18n.ts`: jumping on a monster from above explodes it in a 24-particle burst + pop-boom sound + upward bounce, while touching from the side gently knocks the player back without Game Over.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

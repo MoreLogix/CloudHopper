@@ -31,6 +31,8 @@ export interface LocalizedStrings {
   restartSpeak: string;
   springBounce: string;
   bumperBounce: string;
+  monsterPopped: string;
+  monsterSideBump: string;
   gateOpened: string;
   gateLocked: string;
   starCollected: (count: number) => string;
@@ -111,6 +113,8 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     restartSpeak: "מתחילים מההתחלה! קופצים אל הכוכבים",
     springBounce: "קפיצה גבוהה על מקפצה!",
     bumperBounce: "בוינג! קופצים מעל הכדור!",
+    monsterPopped: "בום! המפלצת התפוצצה!",
+    monsterSideBump: "אופס! קפצו על המפלצת מלמעלה!",
     gateOpened: "יש! שער הקשת נפתח!",
     gateLocked: "קפצו על הכפתור הצהוב לפתיחת השער!",
     starCollected: (count) => `כל הכבוד! כוכב ${count}`,
@@ -189,6 +193,8 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     restartSpeak: "Starting fresh! Hop to the stars",
     springBounce: "Super spring bounce!",
     bumperBounce: "Boing! Jump over the ball!",
+    monsterPopped: "Boom! Monster exploded!",
+    monsterSideBump: "Oops! Jump on top of the monster!",
     gateOpened: "Yay! Rainbow gate opened!",
     gateLocked: "Hop on the gold switch to open the gate!",
     starCollected: (count) => `Great job! Star ${count}`,

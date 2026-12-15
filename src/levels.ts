@@ -59,6 +59,17 @@ export interface WindZone {
   forceY: number;
 }
 
+export interface CloudMonster {
+  group: THREE.Group;
+  baseX: number;
+  baseY: number;
+  patrolX: number;
+  speed: number;
+  phase: number;
+  radius: number;
+  defeated: boolean;
+}
+
 export interface StageDefinition {
   index: number;
   hebrewTitle: string;
@@ -91,6 +102,13 @@ export interface StageDefinition {
     height: number;
     forceX: number;
     forceY: number;
+  }[];
+  monsters?: {
+    x: number;
+    y: number;
+    patrolX: number;
+    speed: number;
+    phase: number;
   }[];
   gate?: GateDefinition;
 }
@@ -148,6 +166,10 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       { x: 23.6, y: 5.25, patrolX: 1.4, speed: 1.5, phase: 0 },
       { x: 42.2, y: 7.95, patrolX: 0.8, speed: 1.7, phase: 1.2 },
     ],
+    monsters: [
+      { x: 6.0, y: 1.95, patrolX: 1.3, speed: 1.4, phase: 0 },
+      { x: 44.2, y: 7.95, patrolX: 1.1, speed: 1.6, phase: 1.0 },
+    ],
   },
   {
     index: 1,
@@ -201,6 +223,10 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       { x: 11.8, y: 3.95, patrolX: 1.3, speed: 1.6, phase: 0.2 },
       { x: 28.4, y: 8.75, patrolX: 1.4, speed: 1.8, phase: 1.5 },
       { x: 49.5, y: 13.15, patrolX: 0.9, speed: 1.7, phase: 2.2 },
+    ],
+    monsters: [
+      { x: 11.8, y: 3.95, patrolX: 1.4, speed: 1.6, phase: 1.8 },
+      { x: 51.2, y: 13.15, patrolX: 1.3, speed: 1.7, phase: 0.4 },
     ],
   },
   {
@@ -261,6 +287,11 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
       { x: 24.0, y: 7.35, patrolX: 1.5, speed: 1.7, phase: 0.5 },
       { x: 42.0, y: 11.15, patrolX: 1.2, speed: 1.9, phase: 1.7 },
       { x: 57.0, y: 14.15, patrolX: 0.7, speed: 1.6, phase: 2.4 },
+    ],
+    monsters: [
+      { x: 24.0, y: 7.35, patrolX: 1.5, speed: 1.8, phase: 2.0 },
+      { x: 42.0, y: 11.15, patrolX: 1.3, speed: 1.9, phase: 0.3 },
+      { x: 59.0, y: 14.15, patrolX: 1.0, speed: 1.8, phase: 1.1 },
     ],
     gate: {
       switchPos: new THREE.Vector3(40.4, 12.75, 0),
@@ -328,6 +359,11 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
     windZones: [
       { x: 14.5, y: 3.8, width: 2.8, height: 3.6, forceX: -2.4, forceY: 3.0 },
       { x: 38.4, y: 9.8, width: 2.8, height: 3.8, forceX: -2.8, forceY: 3.2 },
+    ],
+    monsters: [
+      { x: 6.2, y: 2.35, patrolX: 1.3, speed: 1.6, phase: 1.5 },
+      { x: 29.4, y: 7.95, patrolX: 1.5, speed: 1.9, phase: 0.2 },
+      { x: 63.8, y: 12.95, patrolX: 1.2, speed: 1.8, phase: 1.1 },
     ],
   },
   {
@@ -405,6 +441,11 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
     ],
     windZones: [
       { x: 26.2, y: 7.4, width: 2.6, height: 3.6, forceX: -2.6, forceY: 3.4 },
+    ],
+    monsters: [
+      { x: 18.0, y: 4.95, patrolX: 1.4, speed: 1.7, phase: 2.2 },
+      { x: 34.8, y: 10.15, patrolX: 1.5, speed: 1.9, phase: 0.4 },
+      { x: 69.8, y: 15.55, patrolX: 1.2, speed: 1.9, phase: 1.5 },
     ],
     gate: {
       switchPos: new THREE.Vector3(51.6, 15.95, 0),
@@ -490,6 +531,12 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
     windZones: [
       { x: 26.0, y: 7.4, width: 2.6, height: 3.8, forceX: -2.8, forceY: 3.4 },
       { x: 55.2, y: 15.6, width: 2.6, height: 3.8, forceX: -2.8, forceY: 3.4 },
+    ],
+    monsters: [
+      { x: 17.6, y: 4.95, patrolX: 1.4, speed: 1.8, phase: 1.7 },
+      { x: 34.6, y: 10.35, patrolX: 1.5, speed: 1.9, phase: 0.3 },
+      { x: 46.8, y: 13.15, patrolX: 1.4, speed: 2.0, phase: 1.1 },
+      { x: 76.8, y: 17.35, patrolX: 1.2, speed: 1.9, phase: 0.8 },
     ],
     gate: {
       switchPos: new THREE.Vector3(57.6, 17.55, 0),
@@ -596,6 +643,7 @@ export class StarterLevel {
   public readonly stars: CollectibleStar[] = [];
   public readonly bumpers: BumperObstacle[] = [];
   public readonly windZones: WindZone[] = [];
+  public readonly monsters: CloudMonster[] = [];
   public readonly goalMesh: THREE.Mesh;
   public readonly particles = new ParticleBurstPool(72);
 
@@ -629,6 +677,12 @@ export class StarterLevel {
   private readonly gateMat: THREE.MeshStandardMaterial;
   private readonly windGeo: THREE.TorusGeometry;
   private readonly windMat: THREE.MeshStandardMaterial;
+  private readonly monsterBodyGeo: THREE.SphereGeometry;
+  private readonly monsterHornGeo: THREE.ConeGeometry;
+  private readonly monsterEyeGeo: THREE.SphereGeometry;
+  private readonly monsterBodyMat: THREE.MeshStandardMaterial;
+  private readonly monsterHornMat: THREE.MeshStandardMaterial;
+  private readonly monsterEyeMat: THREE.MeshStandardMaterial;
   private readonly deckTexture: THREE.CanvasTexture;
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly shadowGeo: THREE.CircleGeometry;
@@ -741,6 +795,25 @@ export class StarterLevel {
       roughness: 0.2,
     });
 
+    this.monsterBodyGeo = new THREE.SphereGeometry(0.55, 20, 16);
+    this.monsterHornGeo = new THREE.ConeGeometry(0.14, 0.34, 10);
+    this.monsterEyeGeo = new THREE.SphereGeometry(0.11, 12, 10);
+    this.monsterBodyMat = new THREE.MeshStandardMaterial({
+      color: 0x7209b7,
+      emissive: 0x480ca8,
+      emissiveIntensity: 0.2,
+      roughness: 0.38,
+    });
+    this.monsterHornMat = new THREE.MeshStandardMaterial({
+      color: 0xff9f1c,
+      roughness: 0.32,
+    });
+    this.monsterEyeMat = new THREE.MeshStandardMaterial({
+      color: 0xffe66d,
+      emissive: 0xffbe0b,
+      emissiveIntensity: 0.3,
+    });
+
     this.gateSwitchMesh = new THREE.Mesh(this.switchGeo, this.switchMat);
     this.gateSwitchMesh.visible = false;
     this.stageContentGroup.add(this.gateSwitchMesh);
@@ -823,6 +896,39 @@ export class StarterLevel {
       this.stageContentGroup.remove(w.mesh);
     }
     this.windZones.length = 0;
+
+    for (const m of this.monsters) {
+      this.stageContentGroup.remove(m.group);
+    }
+    this.monsters.length = 0;
+  }
+
+  private createMonsterGroup(): THREE.Group {
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(this.monsterBodyGeo, this.monsterBodyMat);
+    body.scale.set(1.05, 0.92, 0.95);
+    body.castShadow = true;
+    group.add(body);
+
+    const hornL = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+    hornL.position.set(0, 0.52, 0.24);
+    hornL.rotation.x = 0.3;
+    const hornR = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+    hornR.position.set(0, 0.52, -0.24);
+    hornR.rotation.x = -0.3;
+    group.add(hornL, hornR);
+
+    const eyeL = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+    eyeL.position.set(-0.42, 0.12, 0.22);
+    const eyeR = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+    eyeR.position.set(-0.42, 0.12, -0.22);
+    const eyeLf = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+    eyeLf.position.set(0.42, 0.12, 0.22);
+    const eyeRf = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+    eyeRf.position.set(0.42, 0.12, -0.22);
+    group.add(eyeL, eyeR, eyeLf, eyeRf);
+
+    return group;
   }
 
   public loadStage(stageIndex: number): StageDefinition {
@@ -875,6 +981,24 @@ export class StarterLevel {
         mesh.position.set(w.x, w.y, 0);
         this.stageContentGroup.add(mesh);
         this.windZones.push({ mesh, ...w });
+      }
+    }
+
+    if (def.monsters) {
+      for (const m of def.monsters) {
+        const group = this.createMonsterGroup();
+        group.position.set(m.x, m.y, 0);
+        this.stageContentGroup.add(group);
+        this.monsters.push({
+          group,
+          baseX: m.x,
+          baseY: m.y,
+          patrolX: m.patrolX,
+          speed: m.speed,
+          phase: m.phase,
+          radius: 0.6,
+          defeated: false,
+        });
       }
     }
 
@@ -1062,6 +1186,14 @@ export class StarterLevel {
       w.mesh.rotation.y = Math.sin(elapsedSec * 2.5) * 0.45;
     }
 
+    for (const m of this.monsters) {
+      if (m.defeated) continue;
+      const nextX = m.baseX + Math.sin(elapsedSec * m.speed + m.phase) * m.patrolX;
+      const hop = Math.abs(Math.sin(elapsedSec * 6 + m.phase)) * 0.22;
+      m.group.position.set(nextX, m.baseY + hop, 0);
+      m.group.rotation.z = Math.sin(elapsedSec * 8 + m.phase) * 0.1;
+    }
+
     if (this.gateActive && this.gateOpen && this.gateBarrierMesh.visible) {
       this.gateBarrierMesh.position.y -= 5.5 * dt;
       if (this.gateBarrierMesh.position.y < this.gateBaseY - 4.5) {
@@ -1125,6 +1257,10 @@ export class StarterLevel {
       star.collected = false;
       star.mesh.visible = true;
     }
+    for (const m of this.monsters) {
+      m.defeated = false;
+      m.group.visible = true;
+    }
     if (this.gateActive) {
       this.gateOpen = false;
       this.gateSwitchMesh.scale.set(1, 1, 1);
@@ -1151,6 +1287,12 @@ export class StarterLevel {
     this.gateMat.dispose();
     this.windGeo.dispose();
     this.windMat.dispose();
+    this.monsterBodyGeo.dispose();
+    this.monsterHornGeo.dispose();
+    this.monsterEyeGeo.dispose();
+    this.monsterBodyMat.dispose();
+    this.monsterHornMat.dispose();
+    this.monsterEyeMat.dispose();
     this.deckTexture.dispose();
     this.shadowTexture.dispose();
     this.shadowGeo.dispose();

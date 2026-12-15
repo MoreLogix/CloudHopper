@@ -648,6 +648,40 @@ function resolveWindZones(dt: number): void {
   }
 }
 
+function resolveMonsters(dt: number): void {
+  if (bumperCooldown > 0) return;
+  for (const m of level.monsters) {
+    if (m.defeated) continue;
+    if (player.position.distanceTo(m.group.position) < player.radius + m.radius) {
+      const isStomp = player.velocity.y <= 0.8 && player.position.y >= m.group.position.y + 0.15;
+      if (isStomp) {
+        m.defeated = true;
+        m.group.visible = false;
+        player.velocity.y = 10.6;
+        player.onGround = false;
+        player.triggerSquash(1.35, 0.72);
+        companions.triggerCompanionCheer();
+        level.particles.spawnBurst(m.group.position, 24, 6.4, 4.2, 0.75);
+        audio.playTone(300, 75, 0.22, "sawtooth", 0.15);
+        setTimeout(() => audio.playTone(523.25, 880, 0.16, "sine", 0.14), 80);
+        setStatus(t().monsterPopped);
+        audio.speak(t().monsterPopped);
+      } else {
+        bumperCooldown = 0.4;
+        const pushDir = player.position.x >= m.group.position.x ? 1 : -1;
+        player.velocity.x = pushDir * 5.6;
+        player.velocity.y = 6.4;
+        player.onGround = false;
+        player.triggerSquash(1.28, 0.78);
+        audio.playTone(260, 150, 0.18, "triangle", 0.14);
+        setStatus(t().monsterSideBump);
+      }
+      break;
+    }
+  }
+  void dt;
+}
+
 function resolveBumperObstacles(dt: number): void {
   if (bumperCooldown > 0) {
     bumperCooldown = Math.max(0, bumperCooldown - dt);
@@ -768,6 +802,7 @@ const lifecycle = new GameLifecycleController({
     });
     resolvePlatformCollisions(stepSec);
     resolveWindZones(stepSec);
+    resolveMonsters(stepSec);
     resolveBumperObstacles(stepSec);
   },
   onFrameUpdate: (frameDt, elapsedSec) => {
