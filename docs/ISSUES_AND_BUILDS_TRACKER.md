@@ -7,9 +7,31 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#15` (`2026-12-15T14:24:45.175Z`) |
+| **Build** | `#16` (`2026-12-15T14:26:16.877Z`) |
 | **Branch** | `main` |
-| **Git** | `1497be6` |
+| **Git** | `95ce4a6` |
+
+---
+
+## CH-0019: Big Fluffy 3D Animal Monsters [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0019` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:27 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#16`) |
+| **Opened Git SHA** | `95ce4a6` (`main`) |
+| **Closed At** | `2026-12-15 16:31 (local)` |
+| **Closed In Build** | `0.1.0` Build `#17` |
+| **Last Updated** | `2026-12-15 16:31 (local)` |
+
+- **Reported Issue:** User requested: *"the monsters should be animal monsters, very fluffy and big."*
+- **Root Cause / Triage:** `createMonsterGroup()` in `src/levels.ts` rendered a small single sphere (`0.55` radius) with two cones.
+- **Implementation & Fix:** Rebuilt `createMonsterGroup(variantIndex)` in `src/levels.ts` as big, colorful, multi-puff fluffy animal monsters (`1.38x` scale, `0.95` stomp radius) with 9 surrounding fur puffs, soft belly patch, fuzzy animal ears, golden horns, big googly eyes with pupils, cute fangs, and stomping paws across 4 fur colors.
+- **Validation:** Verified with `npm run docs:html` and `npm run build`.
 
 ---
 

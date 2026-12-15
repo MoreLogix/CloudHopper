@@ -751,11 +751,15 @@ export class StarterLevel {
   private readonly windGeo: THREE.TorusGeometry;
   private readonly windMat: THREE.MeshStandardMaterial;
   private readonly monsterBodyGeo: THREE.SphereGeometry;
+  private readonly monsterFluffGeo: THREE.SphereGeometry;
   private readonly monsterHornGeo: THREE.ConeGeometry;
   private readonly monsterEyeGeo: THREE.SphereGeometry;
-  private readonly monsterBodyMat: THREE.MeshStandardMaterial;
+  private readonly monsterPupilGeo: THREE.SphereGeometry;
+  private readonly monsterBodyMats: THREE.MeshStandardMaterial[];
+  private readonly monsterBellyMat: THREE.MeshStandardMaterial;
   private readonly monsterHornMat: THREE.MeshStandardMaterial;
   private readonly monsterEyeMat: THREE.MeshStandardMaterial;
+  private readonly monsterPupilMat: THREE.MeshStandardMaterial;
   private readonly sweepGeo: THREE.CylinderGeometry;
   private readonly sweepMat: THREE.MeshStandardMaterial;
   private readonly deckTexture: THREE.CanvasTexture;
@@ -967,24 +971,21 @@ export class StarterLevel {
       roughness: 0.2,
     });
 
-    this.monsterBodyGeo = new THREE.SphereGeometry(0.55, 20, 16);
-    this.monsterHornGeo = new THREE.ConeGeometry(0.14, 0.34, 10);
-    this.monsterEyeGeo = new THREE.SphereGeometry(0.11, 12, 10);
-    this.monsterBodyMat = new THREE.MeshStandardMaterial({
-      color: 0x7209b7,
-      emissive: 0x480ca8,
-      emissiveIntensity: 0.2,
-      roughness: 0.38,
-    });
-    this.monsterHornMat = new THREE.MeshStandardMaterial({
-      color: 0xff9f1c,
-      roughness: 0.32,
-    });
-    this.monsterEyeMat = new THREE.MeshStandardMaterial({
-      color: 0xffe66d,
-      emissive: 0xffbe0b,
-      emissiveIntensity: 0.3,
-    });
+    this.monsterBodyGeo = new THREE.SphereGeometry(0.62, 20, 16);
+    this.monsterFluffGeo = new THREE.SphereGeometry(0.38, 14, 12);
+    this.monsterHornGeo = new THREE.ConeGeometry(0.16, 0.38, 10);
+    this.monsterEyeGeo = new THREE.SphereGeometry(0.15, 12, 10);
+    this.monsterPupilGeo = new THREE.SphereGeometry(0.075, 10, 10);
+    this.monsterBodyMats = [
+      new THREE.MeshStandardMaterial({ color: 0x7209b7, emissive: 0x480ca8, emissiveIntensity: 0.2, roughness: 0.65 }),
+      new THREE.MeshStandardMaterial({ color: 0xe63946, emissive: 0x9d0208, emissiveIntensity: 0.18, roughness: 0.65 }),
+      new THREE.MeshStandardMaterial({ color: 0x0096c7, emissive: 0x023e8a, emissiveIntensity: 0.18, roughness: 0.65 }),
+      new THREE.MeshStandardMaterial({ color: 0xd90429, emissive: 0x800f2f, emissiveIntensity: 0.2, roughness: 0.65 }),
+    ];
+    this.monsterBellyMat = new THREE.MeshStandardMaterial({ color: 0xffe5ec, roughness: 0.7 });
+    this.monsterHornMat = new THREE.MeshStandardMaterial({ color: 0xffbe0b, roughness: 0.32 });
+    this.monsterEyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8dc, emissiveIntensity: 0.25 });
+    this.monsterPupilMat = new THREE.MeshStandardMaterial({ color: 0x1b2a4a, roughness: 0.2 });
     this.sweepGeo = new THREE.CylinderGeometry(0.24, 0.24, 1.5, 14);
     this.sweepMat = new THREE.MeshStandardMaterial({
       color: 0xff6b6b,
@@ -1087,30 +1088,96 @@ export class StarterLevel {
     this.sweeps.length = 0;
   }
 
-  private createMonsterGroup(): THREE.Group {
+  private createMonsterGroup(variantIndex = 0): THREE.Group {
     const group = new THREE.Group();
-    const body = new THREE.Mesh(this.monsterBodyGeo, this.monsterBodyMat);
-    body.scale.set(1.05, 0.92, 0.95);
+    group.scale.setScalar(1.38);
+    const furMat = this.monsterBodyMats[variantIndex % this.monsterBodyMats.length];
+
+    // Core furry torso + surrounding fluff puffs
+    const body = new THREE.Mesh(this.monsterBodyGeo, furMat);
+    body.scale.set(1.05, 0.96, 1.0);
     body.castShadow = true;
     group.add(body);
 
+    const fluffOffsets: [number, number, number, number][] = [
+      [0, 0.36, 0, 1.0],
+      [-0.4, 0.14, 0.28, 0.92],
+      [-0.4, 0.14, -0.28, 0.92],
+      [0.4, 0.14, 0.28, 0.92],
+      [0.4, 0.14, -0.28, 0.92],
+      [0, -0.18, 0.44, 0.88],
+      [0, -0.18, -0.44, 0.88],
+      [-0.45, -0.18, 0, 0.9],
+      [0.45, -0.18, 0, 0.9],
+    ];
+    for (const [fx, fy, fz, fs] of fluffOffsets) {
+      const puff = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      puff.position.set(fx, fy, fz);
+      puff.scale.setScalar(fs);
+      puff.castShadow = true;
+      group.add(puff);
+    }
+
+    // Soft belly + animal snout
+    const belly = new THREE.Mesh(this.monsterFluffGeo, this.monsterBellyMat);
+    belly.scale.set(0.95, 1.0, 0.85);
+    belly.position.set(0, -0.14, 0.42);
+    group.add(belly);
+
+    // Big fuzzy animal ears & golden monster horns
+    const earL = new THREE.Mesh(this.monsterFluffGeo, furMat);
+    earL.scale.set(0.7, 1.05, 0.55);
+    earL.position.set(-0.42, 0.62, 0.2);
+    earL.rotation.z = 0.35;
+    const earR = new THREE.Mesh(this.monsterFluffGeo, furMat);
+    earR.scale.set(0.7, 1.05, 0.55);
+    earR.position.set(0.42, 0.62, 0.2);
+    earR.rotation.z = -0.35;
+    group.add(earL, earR);
+
     const hornL = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
-    hornL.position.set(0, 0.52, 0.24);
-    hornL.rotation.x = 0.3;
+    hornL.position.set(-0.2, 0.72, 0.12);
+    hornL.rotation.z = 0.22;
     const hornR = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
-    hornR.position.set(0, 0.52, -0.24);
-    hornR.rotation.x = -0.3;
+    hornR.position.set(0.2, 0.72, 0.12);
+    hornR.rotation.z = -0.22;
     group.add(hornL, hornR);
 
-    const eyeL = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
-    eyeL.position.set(-0.42, 0.12, 0.22);
-    const eyeR = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
-    eyeR.position.set(-0.42, 0.12, -0.22);
-    const eyeLf = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
-    eyeLf.position.set(0.42, 0.12, 0.22);
-    const eyeRf = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
-    eyeRf.position.set(0.42, 0.12, -0.22);
-    group.add(eyeL, eyeR, eyeLf, eyeRf);
+    // Big googly animal monster eyes (front & sides so always readable)
+    const eyePositions: [number, number, number][] = [
+      [-0.24, 0.26, 0.56],
+      [0.24, 0.26, 0.56],
+      [-0.56, 0.26, 0.18],
+      [0.56, 0.26, 0.18],
+    ];
+    for (const [ex, ey, ez] of eyePositions) {
+      const eye = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+      eye.position.set(ex, ey, ez);
+      const pupil = new THREE.Mesh(this.monsterPupilGeo, this.monsterPupilMat);
+      pupil.position.set(ex * 0.12, 0, 0.11);
+      eye.add(pupil);
+      group.add(eye);
+    }
+
+    // Cute little fangs
+    const fangL = new THREE.Mesh(this.monsterHornGeo, this.monsterEyeMat);
+    fangL.scale.set(0.45, 0.5, 0.45);
+    fangL.rotation.z = Math.PI;
+    fangL.position.set(-0.16, 0.02, 0.62);
+    const fangR = new THREE.Mesh(this.monsterHornGeo, this.monsterEyeMat);
+    fangR.scale.set(0.45, 0.5, 0.45);
+    fangR.rotation.z = Math.PI;
+    fangR.position.set(0.16, 0.02, 0.62);
+    group.add(fangL, fangR);
+
+    // Stomping monster paws
+    const pawL = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+    pawL.scale.set(0.65, 0.45, 0.85);
+    pawL.position.set(-0.32, -0.58, 0.18);
+    const pawR = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+    pawR.scale.set(0.65, 0.45, 0.85);
+    pawR.position.set(0.32, -0.58, 0.18);
+    group.add(pawL, pawR);
 
     return group;
   }
@@ -1175,18 +1242,19 @@ export class StarterLevel {
     }
 
     if (def.monsters) {
-      for (const m of def.monsters) {
-        const group = this.createMonsterGroup();
-        group.position.set(m.x, m.y, 0);
+      for (let mi = 0; mi < def.monsters.length; mi++) {
+        const m = def.monsters[mi];
+        const group = this.createMonsterGroup(mi);
+        group.position.set(m.x, m.y + 0.3, 0);
         this.stageContentGroup.add(group);
         this.monsters.push({
           group,
           baseX: m.x,
-          baseY: m.y,
+          baseY: m.y + 0.3,
           patrolX: m.patrolX,
           speed: m.speed,
           phase: m.phase,
-          radius: 0.6,
+          radius: 0.95,
           defeated: false,
         });
       }
@@ -1264,14 +1332,14 @@ export class StarterLevel {
       const y = Math.max(-3.0, Math.min(12.5, prevY + stepY));
 
       const roll = Math.random();
-      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.22;
-      const isMoving: boolean = !isLast && !isSpring && roll >= 0.22 && roll < 0.44;
-      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.44 && roll < 0.68;
+      const isSpring = !isLast && !prevWasSpring && roll < 0.22;
+      const isMoving = !isLast && !isSpring && roll >= 0.22 && roll < 0.44;
+      const isSinking = !isLast && !isSpring && !isMoving && roll >= 0.44 && roll < 0.68;
       const color = isSpring
         ? 0xff9f1c
         : isMoving
-        ? 0xffffff
-        : palette[Math.floor(Math.random() * palette.length)];
+          ? 0xffffff
+          : palette[Math.floor(Math.random() * palette.length)];
 
       platforms.push({
         x,
@@ -1284,13 +1352,13 @@ export class StarterLevel {
         isSinking,
         motion: isMoving
           ? {
-              baseX: x,
-              baseY: y,
-              amplitudeX: 1.1 + Math.random() * 0.8,
-              amplitudeY: 0.25 + Math.random() * 0.85,
-              speed: 1.2 + Math.random() * 0.65,
-              phase: Math.random() * Math.PI * 2,
-            }
+            baseX: x,
+            baseY: y,
+            amplitudeX: 1.1 + Math.random() * 0.8,
+            amplitudeY: 0.25 + Math.random() * 0.85,
+            speed: 1.2 + Math.random() * 0.65,
+            phase: Math.random() * Math.PI * 2,
+          }
           : undefined,
       });
 
@@ -1660,11 +1728,15 @@ export class StarterLevel {
     this.windGeo.dispose();
     this.windMat.dispose();
     this.monsterBodyGeo.dispose();
+    this.monsterFluffGeo.dispose();
     this.monsterHornGeo.dispose();
     this.monsterEyeGeo.dispose();
-    this.monsterBodyMat.dispose();
+    this.monsterPupilGeo.dispose();
+    for (const mat of this.monsterBodyMats) mat.dispose();
+    this.monsterBellyMat.dispose();
     this.monsterHornMat.dispose();
     this.monsterEyeMat.dispose();
+    this.monsterPupilMat.dispose();
     this.sweepGeo.dispose();
     this.sweepMat.dispose();
     this.deckTexture.dispose();
