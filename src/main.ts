@@ -38,19 +38,23 @@ const helpModal = document.getElementById("help-modal");
 const helpCloseBtn = document.getElementById("help-close-btn");
 const charButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.char-btn"));
 const stageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.stage-btn"));
-const profileButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.profile-btn"));
+const profileOpenBtn = document.getElementById("profile-open-btn");
+const profileModal = document.getElementById("profile-modal");
+const profileCloseBtn = document.getElementById("profile-close-btn");
+const profileCardButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.profile-card-btn"));
 const btnLeft = document.getElementById("btn-left");
 const btnRight = document.getElementById("btn-right");
 const btnJump = document.getElementById("btn-jump");
 
 const CHARACTER_ORDER: CharacterId[] = ["coral-hop", "sunny-cloud", "mint-sprout", "star-berry"];
-const PROFILE_ORDER: ProfileId[] = ["lion", "butterfly", "dolphin", "star"];
-const PROFILE_EMOJIS: Record<ProfileId, string> = {
-  lion: "🦁",
-  butterfly: "🦋",
-  dolphin: "🐬",
-  star: "🌟",
+const PROFILE_THEMES: Record<ProfileId, [number, number]> = {
+  lion: [0xffe66d, 0xffffff],
+  butterfly: [0xff85a1, 0xe0aaff],
+  dolphin: [0x4cc9f0, 0xdff2ff],
+  star: [0xffbe0b, 0xfff3b0],
 };
+
+let profileOpen = false;
 
 const saveManager = new SaveProfileManager();
 const initialProfile = saveManager.getActiveProfile();
@@ -145,12 +149,26 @@ function updateStageButtons(activeIndex: number): void {
 
 function updateProfileButtons(activeId: ProfileId): void {
   const s = t();
-  for (const btn of profileButtons) {
+  const activeProfile = saveManager.getActiveProfile();
+  if (profileOpenBtn) {
+    profileOpenBtn.innerHTML = `${activeProfile.emoji} ${s.profileNames[activeId]} · ⭐ ${activeProfile.totalCumulativeStars} <span class="keycap">P</span>`;
+  }
+  const profiles = saveManager.getAllProfiles();
+  for (const btn of profileCardButtons) {
     const id = btn.dataset.profile as ProfileId | undefined;
-    if (id) {
-      btn.textContent = `${PROFILE_EMOJIS[id]} ${s.profileNames[id]}`;
-      btn.classList.toggle("active", id === activeId);
-    }
+    const pData = profiles.find((p) => p.id === id);
+    if (!id || !pData) continue;
+    const charName = s.charNames[pData.selectedCharacter];
+    const s1 = "⭐".repeat(pData.bestGradeByStage[0] ?? 0) || "—";
+    const s2 = "⭐".repeat(pData.bestGradeByStage[1] ?? 0) || "—";
+    const s3 = "⭐".repeat(pData.bestGradeByStage[2] ?? 0) || "—";
+    btn.innerHTML = `
+      <span style="font-size:28px">${pData.emoji}</span>
+      <span style="font-size:17px">${s.profileNames[id]}</span>
+      <span style="font-size:13px;color:#0077b6">⭐ ${pData.totalCumulativeStars} · ${charName}</span>
+      <span style="font-size:11px;opacity:0.8">${s1} | ${s2} | ${s3}</span>
+    `;
+    btn.classList.toggle("active", id === activeId);
   }
 }
 
@@ -201,10 +219,8 @@ function applyLanguage(lang: AppLanguage, announce = false): void {
   if (helpBtn) helpBtn.innerHTML = `${s.helpBtn} <span class="keycap">H</span>`;
   setText("char-bar-label", s.charBarLabel);
   setText("stage-bar-label", s.stageBarLabel);
-  const profileLabel = document.getElementById("profile-bar-label");
-  if (profileLabel) {
-    profileLabel.innerHTML = `${s.profileBarLabel} <span class="keycap" style="background:#ffe66d">P</span>:`;
-  }
+  setText("profile-modal-title", currentLang === "he" ? "👨‍👩‍👧‍👦 בחירת פרופיל שחקן" : "👨‍👩‍👧‍👦 Choose Player Profile");
+  if (profileCloseBtn) profileCloseBtn.innerHTML = `${s.helpClose} <span class="keycap">Esc</span>`;
 
   // Help modal strings
   setText("help-modal-title", s.helpTitle);
@@ -250,12 +266,28 @@ function spawnFeetBurst(count: number, speed: number, upwardBias: number): void 
 
 function setHelpOpen(open: boolean): void {
   helpOpen = open;
+  if (open) setProfileOpen(false);
   if (helpModal) {
     helpModal.classList.toggle("open", open);
   }
   if (open) {
     clearAllInputs();
     audio.speak(currentLang === "he" ? "מדריך המקשים פתוח" : "Help guide open", true);
+  }
+}
+
+function setProfileOpen(open: boolean): void {
+  profileOpen = open;
+  if (open && helpOpen) {
+    helpOpen = false;
+    helpModal?.classList.remove("open");
+  }
+  if (profileModal) {
+    profileModal.classList.toggle("open", open);
+  }
+  if (open) {
+    updateProfileButtons(saveManager.getActiveProfile().id);
+    clearAllInputs();
   }
 }
 
@@ -347,16 +379,19 @@ for (const btn of stageButtons) {
 function switchProfile(id: ProfileId): void {
   audio.unlock();
   const profile = saveManager.switchProfile(id);
+  const [bodyHex, wingHex] = PROFILE_THEMES[profile.id];
+  companions.setCompanionTheme(bodyHex, wingHex);
   updateProfileButtons(profile.id);
   player.setCharacter(profile.selectedCharacter);
   updateCharacterButtons(profile.selectedCharacter);
   switchStage(profile.lastPlayedStageIndex, false);
+  setProfileOpen(false);
   const pName = t().profileNames[profile.id];
   setStatus(t().profileGreeting(profile.emoji, pName));
-  audio.speak(t().profileGreetingSpeak(pName));
+  audio.speak(t().profileGreetingSpeak(pName), true);
 }
 
-for (const btn of profileButtons) {
+for (const btn of profileCardButtons) {
   btn.addEventListener("click", () => {
     const id = btn.dataset.profile as ProfileId | undefined;
     if (id) switchProfile(id);
@@ -392,8 +427,9 @@ window.addEventListener("keydown", (e) => {
 
   if (e.repeat) return;
 
-  if (e.code === "Escape" && helpOpen) {
-    setHelpOpen(false);
+  if (e.code === "Escape") {
+    if (helpOpen) setHelpOpen(false);
+    if (profileOpen) setProfileOpen(false);
     return;
   }
   if (e.code === "KeyH" || e.code === "Slash" || e.code === "F1") {
@@ -459,9 +495,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.code === "KeyP") {
-    const curId = saveManager.getActiveProfile().id;
-    const nextIdx = (PROFILE_ORDER.indexOf(curId) + 1) % PROFILE_ORDER.length;
-    switchProfile(PROFILE_ORDER[nextIdx]);
+    setProfileOpen(!profileOpen);
   }
 });
 
@@ -504,9 +538,14 @@ helpCloseBtn?.addEventListener("click", () => setHelpOpen(false));
 helpModal?.addEventListener("click", (e) => {
   if (e.target === helpModal) setHelpOpen(false);
 });
+profileOpenBtn?.addEventListener("click", () => setProfileOpen(!profileOpen));
+profileCloseBtn?.addEventListener("click", () => setProfileOpen(false));
+profileModal?.addEventListener("click", (e) => {
+  if (e.target === profileModal) setProfileOpen(false);
+});
 
 function readInput(): PlayerInputState {
-  if (!lifecycle.isPlaying() || helpOpen) {
+  if (!lifecycle.isPlaying() || helpOpen || profileOpen) {
     prevJumpHeld = false;
     touchJumpPending = false;
     return { moveX: 0, jumpPressed: false };
@@ -740,6 +779,8 @@ const detachWebGlGuard = attachWebGlContextGuard(
   () => lifecycle.setPhase("PLAYING")
 );
 
+const [initBodyHex, initWingHex] = PROFILE_THEMES[initialProfile.id];
+companions.setCompanionTheme(initBodyHex, initWingHex);
 applyLanguage(currentLang, false);
 updateStarCounter();
 gameScene.renderer.compile(gameScene.scene, gameScene.camera);

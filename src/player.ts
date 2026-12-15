@@ -287,33 +287,32 @@ export class PlayerCharacter {
     const cloudMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       emissive: 0xdff2ff,
-      emissiveIntensity: 0.2,
-      roughness: 0.4,
+      emissiveIntensity: 0.22,
+      roughness: 0.38,
     });
     const sunMat = new THREE.MeshStandardMaterial({
       color: 0xffb703,
       emissive: 0xff9f1c,
-      emissiveIntensity: 0.35,
-      roughness: 0.28,
+      emissiveIntensity: 0.42,
+      roughness: 0.25,
     });
-    const bootMat = new THREE.MeshStandardMaterial({ color: 0xff9f1c, roughness: 0.35 });
-    this.materials.push(cloudMat, sunMat, bootMat);
+    this.materials.push(cloudMat, sunMat);
 
-    const puffGeo = new THREE.SphereGeometry(0.24, 20, 16);
-    const headGeo = new THREE.SphereGeometry(0.3, 28, 22);
+    const puffGeo = new THREE.SphereGeometry(0.28, 20, 16);
+    const sunCoreGeo = new THREE.SphereGeometry(0.26, 24, 20);
+    const rayGeo = new THREE.ConeGeometry(0.085, 0.26, 12);
     const armGeo = new THREE.SphereGeometry(0.11, 14, 14);
-    const bootGeo = new THREE.CapsuleGeometry(0.085, 0.14, 6, 12);
-    const rayGeo = new THREE.ConeGeometry(0.07, 0.22, 12);
-    this.geometries.push(puffGeo, headGeo, armGeo, bootGeo, rayGeo);
+    this.geometries.push(puffGeo, sunCoreGeo, rayGeo, armGeo);
 
+    // Wide floating cloud base (no legs — hovers!)
     const bodyGroup = new THREE.Group();
-    bodyGroup.position.set(0, -0.08, 0);
+    bodyGroup.position.set(0, -0.14, 0);
     const puffOffsets: [number, number, number, number][] = [
-      [0, 0, 0, 1.15],
-      [-0.18, -0.05, 0.12, 0.88],
-      [-0.18, -0.05, -0.12, 0.88],
-      [0.16, -0.06, 0.12, 0.84],
-      [0.16, -0.06, -0.12, 0.84],
+      [0, 0.04, 0, 1.25],
+      [-0.3, -0.02, 0.08, 0.95],
+      [0.3, -0.02, 0.08, 0.95],
+      [-0.16, -0.06, -0.14, 0.9],
+      [0.16, -0.06, -0.14, 0.9],
     ];
     for (const [x, y, z, s] of puffOffsets) {
       const puff = new THREE.Mesh(puffGeo, cloudMat);
@@ -324,15 +323,16 @@ export class PlayerCharacter {
     }
     root.add(bodyGroup);
 
-    const head = new THREE.Mesh(headGeo, cloudMat);
-    head.position.set(0.04, 0.3, 0);
-    head.castShadow = true;
-    root.add(head);
-    this.addFaceToHead(head, 0.3, 0xffb5a7, 0xff9f1c);
+    // Bright golden Sun peeking out of the cloud
+    const sunHead = new THREE.Mesh(sunCoreGeo, sunMat);
+    sunHead.position.set(0.04, 0.28, 0);
+    sunHead.castShadow = true;
+    root.add(sunHead);
+    this.addFaceToHead(sunHead, 0.26, 0xff758f, 0xfb5607);
 
-    // Radiant Sun Halo behind head
+    // Big rotating Sun Rays around sunHead
     const haloGroup = new THREE.Group();
-    haloGroup.position.set(-0.08, 0.38, 0);
+    haloGroup.position.set(0.04, 0.28, 0);
     for (let i = 0; i < 8; i++) {
       const angle = (Math.PI * 2 * i) / 8;
       const ray = new THREE.Mesh(rayGeo, sunMat);
@@ -344,35 +344,14 @@ export class PlayerCharacter {
     root.add(haloGroup);
 
     const leftArm = new THREE.Group();
-    leftArm.position.set(0.04, 0.0, 0.33);
-    const lArmMesh = new THREE.Mesh(armGeo, cloudMat);
-    lArmMesh.scale.set(1.2, 0.9, 1.1);
-    lArmMesh.castShadow = true;
-    leftArm.add(lArmMesh);
-
+    leftArm.position.set(0.05, 0.02, 0.36);
+    leftArm.add(new THREE.Mesh(armGeo, cloudMat));
     const rightArm = new THREE.Group();
-    rightArm.position.set(0.04, 0.0, -0.33);
-    const rArmMesh = new THREE.Mesh(armGeo, cloudMat);
-    rArmMesh.scale.set(1.2, 0.9, 1.1);
-    rArmMesh.castShadow = true;
-    rightArm.add(rArmMesh);
+    rightArm.position.set(0.05, 0.02, -0.36);
+    rightArm.add(new THREE.Mesh(armGeo, cloudMat));
 
     const leftLeg = new THREE.Group();
-    leftLeg.position.set(0.02, -0.32, 0.14);
-    const lBoot = new THREE.Mesh(bootGeo, bootMat);
-    lBoot.position.set(0.04, -0.1, 0);
-    lBoot.scale.set(1.3, 0.8, 1);
-    lBoot.castShadow = true;
-    leftLeg.add(lBoot);
-
     const rightLeg = new THREE.Group();
-    rightLeg.position.set(0.02, -0.32, -0.14);
-    const rBoot = new THREE.Mesh(bootGeo, bootMat);
-    rBoot.position.set(0.04, -0.1, 0);
-    rBoot.scale.set(1.3, 0.8, 1);
-    rBoot.castShadow = true;
-    rightLeg.add(rBoot);
-
     root.add(leftArm, rightArm, leftLeg, rightLeg);
 
     return {
@@ -391,105 +370,82 @@ export class PlayerCharacter {
     const root = new THREE.Group();
     const skinMat = new THREE.MeshStandardMaterial({ color: 0x06d6a0, roughness: 0.38 });
     const bellyMat = new THREE.MeshStandardMaterial({ color: 0xd8f3dc, roughness: 0.48 });
-    const spikeMat = new THREE.MeshStandardMaterial({ color: 0x118ab2, roughness: 0.32 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0x118ab2, roughness: 0.3 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x80ed99, roughness: 0.35 });
-    this.materials.push(skinMat, bellyMat, spikeMat, leafMat);
+    this.materials.push(skinMat, bellyMat, plateMat, leafMat);
 
-    const torsoGeo = new THREE.SphereGeometry(0.3, 26, 20);
-    const headGeo = new THREE.SphereGeometry(0.28, 26, 20);
-    const snoutGeo = new THREE.SphereGeometry(0.18, 18, 16);
-    const tailGeo = new THREE.ConeGeometry(0.14, 0.42, 16);
-    const spikeGeo = new THREE.ConeGeometry(0.065, 0.16, 10);
-    const armGeo = new THREE.CapsuleGeometry(0.065, 0.14, 6, 10);
-    const legGeo = new THREE.CapsuleGeometry(0.095, 0.14, 6, 12);
-    const leafGeo = new THREE.SphereGeometry(0.13, 14, 12);
-    this.geometries.push(torsoGeo, headGeo, snoutGeo, tailGeo, spikeGeo, armGeo, legGeo, leafGeo);
+    const bodyGeo = new THREE.CapsuleGeometry(0.24, 0.44, 10, 16);
+    const headGeo = new THREE.SphereGeometry(0.24, 22, 18);
+    const snoutGeo = new THREE.BoxGeometry(0.26, 0.16, 0.22);
+    const tailGeo = new THREE.ConeGeometry(0.16, 0.56, 16);
+    const plateGeo = new THREE.ConeGeometry(0.085, 0.2, 4);
+    const legGeo = new THREE.CylinderGeometry(0.085, 0.1, 0.26, 12);
+    const armGeo = new THREE.CapsuleGeometry(0.055, 0.12, 6, 10);
+    this.geometries.push(bodyGeo, headGeo, snoutGeo, tailGeo, plateGeo, legGeo, armGeo);
 
-    const torso = new THREE.Mesh(torsoGeo, skinMat);
-    torso.scale.set(1.05, 1.0, 0.92);
-    torso.position.set(0, -0.1, 0);
+    // Horizontal Dino Body
+    const torso = new THREE.Mesh(bodyGeo, skinMat);
+    torso.rotation.z = Math.PI / 2;
+    torso.position.set(-0.04, -0.1, 0);
     torso.castShadow = true;
     root.add(torso);
 
-    const belly = new THREE.Mesh(torsoGeo, bellyMat);
-    belly.scale.set(0.6, 0.78, 0.72);
-    belly.position.set(0.16, -0.02, 0);
-    torso.add(belly);
-
+    // Dino Head + Boxy Snout forward
     const head = new THREE.Mesh(headGeo, skinMat);
-    head.position.set(0.08, 0.28, 0);
+    head.position.set(0.28, 0.22, 0);
     head.castShadow = true;
     root.add(head);
 
     const snout = new THREE.Mesh(snoutGeo, skinMat);
-    snout.scale.set(1.1, 0.8, 1.1);
-    snout.position.set(0.22, -0.04, 0);
+    snout.position.set(0.18, -0.03, 0);
+    snout.castShadow = true;
     head.add(snout);
+    this.addFaceToHead(head, 0.24, 0xa7f3d0, 0x118ab2);
 
-    this.addFaceToHead(head, 0.28, 0xa7f3d0, 0x118ab2);
-
-    // Sprout leaves on top
-    const leafPivot = new THREE.Group();
-    leafPivot.position.set(0, 0.26, 0);
-    const leaf1 = new THREE.Mesh(leafGeo, leafMat);
-    leaf1.scale.set(1.3, 0.35, 0.8);
-    leaf1.position.set(0.1, 0.08, 0.06);
-    leaf1.rotation.set(0.2, 0, 0.3);
-    const leaf2 = new THREE.Mesh(leafGeo, leafMat);
-    leaf2.scale.set(1.3, 0.35, 0.8);
-    leaf2.position.set(-0.08, 0.08, -0.06);
-    leaf2.rotation.set(-0.2, 0, -0.35);
-    leafPivot.add(leaf1, leaf2);
-    head.add(leafPivot);
-
-    // Cute dino back spikes
-    for (let i = 0; i < 3; i++) {
-      const spike = new THREE.Mesh(spikeGeo, spikeMat);
-      spike.position.set(-0.22 - i * 0.04, 0.14 - i * 0.14, 0);
-      spike.rotation.z = 1.1;
-      spike.castShadow = true;
-      root.add(spike);
+    // 4 Diamond Back Plates along spine
+    const platePivot = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const plate = new THREE.Mesh(plateGeo, plateMat);
+      plate.position.set(0.06 - i * 0.16, 0.16 - i * 0.03, 0);
+      plate.rotation.z = 0.25 * i;
+      plate.castShadow = true;
+      platePivot.add(plate);
     }
+    root.add(platePivot);
 
-    // Wagging tail
+    // Long Wagging Tail behind
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(-0.24, -0.2, 0);
+    tailPivot.position.set(-0.32, -0.08, 0);
     const tailMesh = new THREE.Mesh(tailGeo, skinMat);
-    tailMesh.rotation.z = 1.25;
-    tailMesh.position.set(-0.18, 0.02, 0);
+    tailMesh.rotation.z = 1.35;
+    tailMesh.position.set(-0.24, 0.04, 0);
     tailMesh.castShadow = true;
     tailPivot.add(tailMesh);
     root.add(tailPivot);
 
     const leftArm = new THREE.Group();
-    leftArm.position.set(0.12, 0.02, 0.24);
+    leftArm.position.set(0.2, -0.06, 0.2);
     const lArmMesh = new THREE.Mesh(armGeo, skinMat);
-    lArmMesh.position.set(0.06, -0.08, 0);
-    lArmMesh.rotation.z = 0.5;
-    lArmMesh.castShadow = true;
+    lArmMesh.position.set(0.06, -0.06, 0);
     leftArm.add(lArmMesh);
 
     const rightArm = new THREE.Group();
-    rightArm.position.set(0.12, 0.02, -0.24);
+    rightArm.position.set(0.2, -0.06, -0.2);
     const rArmMesh = new THREE.Mesh(armGeo, skinMat);
-    rArmMesh.position.set(0.06, -0.08, 0);
-    rArmMesh.rotation.z = 0.5;
-    rArmMesh.castShadow = true;
+    rArmMesh.position.set(0.06, -0.06, 0);
     rightArm.add(rArmMesh);
 
     const leftLeg = new THREE.Group();
-    leftLeg.position.set(0.02, -0.33, 0.15);
-    const lLegMesh = new THREE.Mesh(legGeo, spikeMat);
-    lLegMesh.position.set(0.04, -0.1, 0);
-    lLegMesh.scale.set(1.25, 0.82, 1.0);
+    leftLeg.position.set(-0.08, -0.26, 0.15);
+    const lLegMesh = new THREE.Mesh(legGeo, plateMat);
+    lLegMesh.position.set(0, -0.14, 0);
     lLegMesh.castShadow = true;
     leftLeg.add(lLegMesh);
 
     const rightLeg = new THREE.Group();
-    rightLeg.position.set(0.02, -0.33, -0.15);
-    const rLegMesh = new THREE.Mesh(legGeo, spikeMat);
-    rLegMesh.position.set(0.04, -0.1, 0);
-    rLegMesh.scale.set(1.25, 0.82, 1.0);
+    rightLeg.position.set(-0.08, -0.26, -0.15);
+    const rLegMesh = new THREE.Mesh(legGeo, plateMat);
+    rLegMesh.position.set(0, -0.14, 0);
     rLegMesh.castShadow = true;
     rightLeg.add(rLegMesh);
 
@@ -501,7 +457,7 @@ export class PlayerCharacter {
       rightArm,
       leftLeg,
       rightLeg,
-      earOrWingA: leafPivot,
+      earOrWingA: platePivot,
       earOrWingB: tailPivot,
       tailOrHalo: tailPivot,
     };
@@ -509,100 +465,87 @@ export class PlayerCharacter {
 
   private buildStarFairyBearRig(): ArticulatedRig {
     const root = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc77dff, roughness: 0.36 });
     const starMat = new THREE.MeshStandardMaterial({
       color: 0xffbe0b,
       emissive: 0xff9f1c,
-      emissiveIntensity: 0.32,
+      emissiveIntensity: 0.35,
       roughness: 0.25,
     });
+    const robeMat = new THREE.MeshStandardMaterial({ color: 0x9d4edd, roughness: 0.38 });
     const wingMat = new THREE.MeshStandardMaterial({
       color: 0xffe5ff,
       emissive: 0xe0aaff,
-      emissiveIntensity: 0.3,
+      emissiveIntensity: 0.35,
       roughness: 0.25,
     });
-    this.materials.push(bodyMat, starMat, wingMat);
+    this.materials.push(starMat, robeMat, wingMat);
 
-    const torsoGeo = new THREE.ConeGeometry(0.29, 0.5, 22);
-    const headGeo = new THREE.SphereGeometry(0.28, 26, 20);
-    const earGeo = new THREE.SphereGeometry(0.11, 14, 14);
-    const wingGeo = new THREE.SphereGeometry(0.22, 16, 12);
-    const starGeo = new THREE.OctahedronGeometry(0.14, 0);
-    const armGeo = new THREE.CapsuleGeometry(0.065, 0.16, 6, 10);
-    const legGeo = new THREE.CapsuleGeometry(0.08, 0.15, 6, 10);
-    this.geometries.push(torsoGeo, headGeo, earGeo, wingGeo, starGeo, armGeo, legGeo);
+    const robeGeo = new THREE.ConeGeometry(0.32, 0.56, 20);
+    const headGeo = new THREE.OctahedronGeometry(0.3, 1);
+    const hatGeo = new THREE.ConeGeometry(0.22, 0.44, 18);
+    const wingGeo = new THREE.SphereGeometry(0.24, 14, 12);
+    const armGeo = new THREE.CapsuleGeometry(0.06, 0.18, 6, 10);
+    const legGeo = new THREE.CapsuleGeometry(0.075, 0.14, 6, 10);
+    this.geometries.push(robeGeo, headGeo, hatGeo, wingGeo, armGeo, legGeo);
 
-    const torso = new THREE.Mesh(torsoGeo, bodyMat);
-    torso.position.set(0, -0.1, 0);
-    torso.castShadow = true;
-    root.add(torso);
+    const robe = new THREE.Mesh(robeGeo, robeMat);
+    robe.position.set(0, -0.12, 0);
+    robe.castShadow = true;
+    root.add(robe);
 
-    const head = new THREE.Mesh(headGeo, bodyMat);
-    head.position.set(0.02, 0.29, 0);
+    const head = new THREE.Mesh(headGeo, starMat);
+    head.position.set(0.02, 0.26, 0);
     head.castShadow = true;
     root.add(head);
-    this.addFaceToHead(head, 0.28, 0xff85a1, 0xffbe0b);
+    this.addFaceToHead(head, 0.26, 0xff85a1, 0xff006e);
 
-    // Round bear ears
-    const lEar = new THREE.Mesh(earGeo, bodyMat);
-    lEar.position.set(-0.02, 0.24, 0.2);
-    const rEar = new THREE.Mesh(earGeo, bodyMat);
-    rEar.position.set(-0.02, 0.24, -0.2);
-    head.add(lEar, rEar);
+    // Tall Wizard Hat
+    const hat = new THREE.Mesh(hatGeo, robeMat);
+    hat.position.set(-0.02, 0.4, 0);
+    hat.rotation.z = 0.15;
+    hat.castShadow = true;
+    head.add(hat);
 
-    // Star gem on forehead
-    const starGem = new THREE.Mesh(starGeo, starMat);
-    starGem.scale.set(0.7, 1.1, 1.1);
-    starGem.position.set(0.12, 0.28, 0);
-    head.add(starGem);
-
-    // Fluttering fairy wings
+    // Large Fluttering Fairy Wings
     const leftWingPivot = new THREE.Group();
-    leftWingPivot.position.set(-0.2, 0.04, 0.14);
+    leftWingPivot.position.set(-0.18, 0.06, 0.14);
     const lWing = new THREE.Mesh(wingGeo, wingMat);
-    lWing.scale.set(0.3, 0.9, 1.4);
-    lWing.position.set(-0.1, 0.06, 0.16);
+    lWing.scale.set(0.25, 1.15, 1.5);
+    lWing.position.set(-0.12, 0.08, 0.18);
     lWing.castShadow = true;
     leftWingPivot.add(lWing);
 
     const rightWingPivot = new THREE.Group();
-    rightWingPivot.position.set(-0.2, 0.04, -0.14);
+    rightWingPivot.position.set(-0.18, 0.06, -0.14);
     const rWing = new THREE.Mesh(wingGeo, wingMat);
-    rWing.scale.set(0.3, 0.9, 1.4);
-    rWing.position.set(-0.1, 0.06, -0.16);
+    rWing.scale.set(0.25, 1.15, 1.5);
+    rWing.position.set(-0.12, 0.08, -0.18);
     rWing.castShadow = true;
     rightWingPivot.add(rWing);
     root.add(leftWingPivot, rightWingPivot);
 
     const leftArm = new THREE.Group();
     leftArm.position.set(0.02, 0.06, 0.24);
-    const lArmMesh = new THREE.Mesh(armGeo, bodyMat);
+    const lArmMesh = new THREE.Mesh(armGeo, robeMat);
     lArmMesh.position.set(0, -0.11, 0);
-    lArmMesh.castShadow = true;
     leftArm.add(lArmMesh);
 
     const rightArm = new THREE.Group();
     rightArm.position.set(0.02, 0.06, -0.24);
-    const rArmMesh = new THREE.Mesh(armGeo, bodyMat);
+    const rArmMesh = new THREE.Mesh(armGeo, robeMat);
     rArmMesh.position.set(0, -0.11, 0);
-    rArmMesh.castShadow = true;
     rightArm.add(rArmMesh);
 
     const leftLeg = new THREE.Group();
-    leftLeg.position.set(0.02, -0.33, 0.13);
+    leftLeg.position.set(0.02, -0.35, 0.12);
     const lLegMesh = new THREE.Mesh(legGeo, starMat);
     lLegMesh.position.set(0.04, -0.1, 0);
-    lLegMesh.scale.set(1.2, 0.82, 1.0);
-    lLegMesh.castShadow = true;
     leftLeg.add(lLegMesh);
 
     const rightLeg = new THREE.Group();
-    rightLeg.position.set(0.02, -0.33, -0.13);
+    rightLeg.position.set(0.02, -0.35, -0.12);
     const rLegMesh = new THREE.Mesh(legGeo, starMat);
     rLegMesh.position.set(0.04, -0.1, 0);
-    rLegMesh.scale.set(1.2, 0.82, 1.0);
-    rLegMesh.castShadow = true;
     rightLeg.add(rLegMesh);
 
     root.add(leftArm, rightArm, leftLeg, rightLeg);
@@ -615,7 +558,7 @@ export class PlayerCharacter {
       rightLeg,
       earOrWingA: leftWingPivot,
       earOrWingB: rightWingPivot,
-      tailOrHalo: starGem,
+      tailOrHalo: hat,
     };
   }
 

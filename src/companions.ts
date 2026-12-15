@@ -19,6 +19,8 @@ export class LivingWorldCompanions {
 
   public readonly companionGroup = new THREE.Group();
   private companionBody!: THREE.Group;
+  private companionBodyMat!: THREE.MeshStandardMaterial;
+  private companionWingMat!: THREE.MeshStandardMaterial;
   private companionLeftWing!: THREE.Mesh;
   private companionRightWing!: THREE.Mesh;
   private readonly companionTarget = new THREE.Vector3();
@@ -57,6 +59,8 @@ export class LivingWorldCompanions {
       emissiveIntensity: 0.3,
       roughness: 0.3,
     });
+    this.companionBodyMat = bodyMat;
+    this.companionWingMat = wingMat;
     const beakMat = new THREE.MeshStandardMaterial({ color: 0xff7b00, roughness: 0.35 });
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1b2a4a });
 
@@ -238,6 +242,12 @@ export class LivingWorldCompanions {
       hopTimer: 0,
       hebrewGreeting,
     });
+  }
+
+  public setCompanionTheme(bodyHex: number, wingHex: number): void {
+    this.companionBodyMat.color.setHex(bodyHex);
+    this.companionBodyMat.emissive.setHex(bodyHex);
+    this.companionWingMat.color.setHex(wingHex);
   }
 
   public clearNeighbors(): void {

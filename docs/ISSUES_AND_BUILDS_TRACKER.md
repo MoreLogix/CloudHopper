@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#5` (`2026-12-15T12:59:40.106Z`) |
+| **Build** | `#6` (`2026-12-15T13:01:56.138Z`) |
 | **Branch** | `main` |
-| **Git** | `c1079f0` |
+| **Git** | `12db122` |
+
+---
+
+## CH-0009: Redesign Distinct Character Silhouettes & Clean Profile Modal [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0009` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `player` |
+| **Opened At** | `2026-12-15 14:59 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#6`) |
+| **Opened Git SHA** | `12db122` (`main`) |
+| **Closed At** | `2026-12-15 15:05 (local)` |
+| **Closed In Build** | `0.1.0` Build `#7` |
+| **Last Updated** | `2026-12-15 15:05 (local)` |
+
+- **Reported Issue:** User reported: *"the figures change and profiles are not good, it's just replicating itself!"*
+- **Root Cause / Triage:** All 4 character rigs still shared similar sphere-head + capsule-torso proportions, and the inline 4-button profile bar cluttered the HUD and felt like a duplicate of the character selector.
+- **Implementation & Fix:**
+  - Redesigned `src/player.ts` silhouettes: Tall Bunny (`coral-hop`), Legless Floating Sun-Cloud (`sunny-cloud`), Horizontal Long-Tailed Dinosaur (`mint-sprout`), and Winged Star-Wizard (`star-berry`).
+  - Removed the cluttered inline `#profile-bar` from `index.html` and replaced it with a single HUD Profile Pill (`#profile-open-btn`, `[P]`) that opens a dedicated `#profile-modal` showing each child's total stars, per-stage star badges, favorite character, and distinct per-profile companion pet color (`setCompanionTheme` in `src/companions.ts`).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 
