@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#16` (`2026-12-15T14:26:16.877Z`) |
+| **Build** | `#17` (`2026-12-15T14:28:08.732Z`) |
 | **Branch** | `main` |
-| **Git** | `95ce4a6` |
+| **Git** | `b9f8723` |
+
+---
+
+## CH-0020: Dark Starry Night Skies, Twinkling Starfield & 3D Mountain Ranges [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0020` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `scene` |
+| **Opened At** | `2026-12-15 16:27 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#17`) |
+| **Opened Git SHA** | `b9f8723` (`main`) |
+| **Closed At** | `2026-12-15 16:33 (local)` |
+| **Closed In Build** | `0.1.0` Build `#18` |
+| **Last Updated** | `2026-12-15 16:33 (local)` |
+
+- **Reported Issue:** User requested: *"change the levels background a lot, like with stars, like black/dark, and like mountains and more."*
+- **Root Cause / Triage:** All 6 stages had bright pastel skies with no starfield or distant mountain ranges.
+- **Implementation & Fix:**
+  - Added a 320-star `THREE.Points` starfield, Moon/Sun switching, and dark/black cosmic & sunset sky gradients in `src/scene.ts` (`setSkyTheme`).
+  - Configured distinct stage atmospheres in `src/levels.ts` & `src/main.ts` (Morning Day, Dark Starry Night, Rainbow Day, Midnight Indigo + Stars, Sunset + Stars, Deep Black Space + Moon) plus 32 snow-capped 3D mountain peaks (`InstancedMesh`) across two parallax rows.
+- **Validation:** Verified with `npm run docs:html` and `npm run build`.
 
 ---
 

@@ -12,13 +12,19 @@ export class GameScene {
 
   private readonly skyCanvas: HTMLCanvasElement;
   private readonly skyTexture: THREE.CanvasTexture;
-  private readonly skyTopColor = new THREE.Color(0x5bb2ff);
-  private readonly skyBottomColor = new THREE.Color(0xeaf7ff);
+  private readonly skyTopColor = new THREE.Color(0x4ea8de);
+  private readonly skyBottomColor = new THREE.Color(0xcaf0f8);
+  private readonly skyHorizonColor = new THREE.Color(0xfff9ec);
+
   private readonly sunGroup = new THREE.Group();
   private readonly sunGeo: THREE.SphereGeometry;
   private readonly sunMat: THREE.MeshBasicMaterial;
   private readonly haloGeo: THREE.SphereGeometry;
   private readonly haloMat: THREE.MeshBasicMaterial;
+
+  private readonly starGeo: THREE.BufferGeometry;
+  private readonly starMat: THREE.PointsMaterial;
+  private readonly starPoints: THREE.Points;
 
   constructor(container: HTMLElement) {
     this.scene = new THREE.Scene();
@@ -28,9 +34,9 @@ export class GameScene {
     this.skyCanvas.height = 512;
     this.skyTexture = new THREE.CanvasTexture(this.skyCanvas);
     this.skyTexture.colorSpace = THREE.SRGBColorSpace;
-    this.paintSkyGradient(0x7ec8ff);
+    this.paintSkyGradient(0x4ea8de, 0xcaf0f8, false);
     this.scene.background = this.skyTexture;
-    this.scene.fog = new THREE.FogExp2(0xbde4ff, 0.009);
+    this.scene.fog = new THREE.FogExp2(0xbde4ff, 0.008);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
@@ -55,7 +61,7 @@ export class GameScene {
     const hemiLight = new THREE.HemisphereLight(0xeef8ff, 0x6999b8, 0.95);
     this.scene.add(hemiLight);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.45);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.48);
     this.scene.add(ambient);
 
     const dirLight = new THREE.DirectionalLight(0xfff6dc, 1.25);
@@ -72,10 +78,10 @@ export class GameScene {
     dirLight.shadow.bias = -0.0005;
     this.scene.add(dirLight);
 
-    // Glowing Sun + soft halo in distant sky
+    // Glowing Sun / Moon + soft halo in distant sky
     this.sunGeo = new THREE.SphereGeometry(3.4, 24, 20);
     this.sunMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false });
-    this.haloGeo = new THREE.SphereGeometry(5.4, 24, 20);
+    this.haloGeo = new THREE.SphereGeometry(5.6, 24, 20);
     this.haloMat = new THREE.MeshBasicMaterial({
       color: 0xffe66d,
       transparent: true,
@@ -89,18 +95,40 @@ export class GameScene {
     this.sunGroup.position.set(16, 22, -48);
     this.scene.add(this.sunGroup);
 
+    // 320 Twinkling Stars for night/space/sunset stages
+    const starCount = 320;
+    const positions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      positions[i * 3] = -40 + Math.random() * 180;
+      positions[i * 3 + 1] = -8 + Math.random() * 52;
+      positions[i * 3 + 2] = -32 - Math.random() * 32;
+    }
+    this.starGeo = new THREE.BufferGeometry();
+    this.starGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    this.starMat = new THREE.PointsMaterial({
+      color: 0xfff8d6,
+      size: 0.55,
+      transparent: true,
+      opacity: 0.95,
+      fog: false,
+    });
+    this.starPoints = new THREE.Points(this.starGeo, this.starMat);
+    this.starPoints.visible = false;
+    this.scene.add(this.starPoints);
+
     window.addEventListener("resize", this.handleResize);
   }
 
-  private paintSkyGradient(topHex: number): void {
+  private paintSkyGradient(topHex: number, bottomHex: number, isDark: boolean): void {
     this.skyTopColor.setHex(topHex);
-    this.skyBottomColor.copy(this.skyTopColor).lerp(new THREE.Color(0xffffff), 0.68);
+    this.skyBottomColor.setHex(bottomHex);
+    this.skyHorizonColor.copy(this.skyBottomColor).lerp(new THREE.Color(isDark ? 0x1e2952 : 0xffffff), isDark ? 0.2 : 0.45);
     const ctx = this.skyCanvas.getContext("2d");
     if (ctx) {
       const grad = ctx.createLinearGradient(0, 0, 0, this.skyCanvas.height);
       grad.addColorStop(0, `#${this.skyTopColor.getHexString()}`);
-      grad.addColorStop(0.65, `#${this.skyBottomColor.getHexString()}`);
-      grad.addColorStop(1, "#fff9ec");
+      grad.addColorStop(0.62, `#${this.skyBottomColor.getHexString()}`);
+      grad.addColorStop(1, `#${this.skyHorizonColor.getHexString()}`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.skyCanvas.width, this.skyCanvas.height);
     }
@@ -143,15 +171,28 @@ export class GameScene {
     this.targetLookAt.set(playerPos.x + 1.4, playerPos.y + 1.1, playerPos.z);
     this.camera.lookAt(this.targetLookAt);
 
-    // Gentle parallax for distant sun
+    // Gentle parallax for distant sun/moon & stars
     this.sunGroup.position.x = this.camera.position.x * 0.88 + 14;
     this.sunGroup.position.y = this.camera.position.y * 0.55 + 16;
+    this.starPoints.position.x = this.camera.position.x * 0.35;
   }
 
-  public setSkyTheme(skyHex: number): void {
-    this.paintSkyGradient(skyHex);
+  public setSkyTheme(topHex: number, bottomHex = 0xcaf0f8, isDark = false): void {
+    this.paintSkyGradient(topHex, bottomHex, isDark);
     if (this.scene.fog) {
       this.scene.fog.color.copy(this.skyBottomColor);
+    }
+    this.starPoints.visible = isDark || topHex === 0x5a189a;
+    if (isDark) {
+      // Glowing Moon
+      this.sunMat.color.setHex(0xf8f9fa);
+      this.haloMat.color.setHex(0xa8dadc);
+      this.haloMat.opacity = 0.24;
+    } else {
+      // Glowing Sun
+      this.sunMat.color.setHex(0xfff3b0);
+      this.haloMat.color.setHex(0xffe66d);
+      this.haloMat.opacity = 0.28;
     }
   }
 
@@ -166,6 +207,8 @@ export class GameScene {
     this.sunMat.dispose();
     this.haloGeo.dispose();
     this.haloMat.dispose();
+    this.starGeo.dispose();
+    this.starMat.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement) {
       this.renderer.domElement.parentElement.removeChild(this.renderer.domElement);

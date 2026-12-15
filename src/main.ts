@@ -356,7 +356,7 @@ for (const btn of charButtons) {
 function switchStage(stageIndex: number, announce = true): void {
   audio.unlock();
   const stageDef = level.loadStage(stageIndex);
-  gameScene.setSkyTheme(stageDef.skyColor);
+  gameScene.setSkyTheme(stageDef.skyColor, stageDef.skyBottomColor, stageDef.isDarkSky);
   saveManager.setLastPlayedStage(stageDef.index);
   updateStageButtons(stageDef.index);
   collectedCount = 0;
@@ -863,7 +863,8 @@ const detachWebGlGuard = attachWebGlContextGuard(
 
 const [initBodyHex, initWingHex] = PROFILE_THEMES[initialProfile.id];
 companions.setCompanionTheme(initBodyHex, initWingHex);
-gameScene.setSkyTheme(level.getCurrentStageDefinition().skyColor);
+const initStageDef = level.getCurrentStageDefinition();
+gameScene.setSkyTheme(initStageDef.skyColor, initStageDef.skyBottomColor, initStageDef.isDarkSky);
 applyLanguage(currentLang, false);
 updateStarCounter();
 gameScene.renderer.compile(gameScene.scene, gameScene.camera);

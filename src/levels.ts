@@ -84,6 +84,8 @@ export interface StageDefinition {
   index: number;
   hebrewTitle: string;
   skyColor: number;
+  skyBottomColor: number;
+  isDarkSky: boolean;
   startSpawn: THREE.Vector3;
   goalPosition: THREE.Vector3;
   platforms: {
@@ -134,7 +136,9 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 0,
     hebrewTitle: "שלב 1: עננים קופצניים",
-    skyColor: 0x7ec8ff,
+    skyColor: 0x4ea8de,
+    skyBottomColor: 0xcaf0f8,
+    isDarkSky: false,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(44.5, 8.6, 0),
     platforms: [
@@ -198,7 +202,9 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 1,
     hebrewTitle: "שלב 2: פסגת הכוכבים",
-    skyColor: 0x72b5ff,
+    skyColor: 0x050816,
+    skyBottomColor: 0x162044,
+    isDarkSky: true,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(52.2, 8.8, 0),
     platforms: [
@@ -265,7 +271,9 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 2,
     hebrewTitle: "שלב 3: ממלכת הקשת",
-    skyColor: 0x9bf6ff,
+    skyColor: 0x48bfe3,
+    skyBottomColor: 0xe0fbfc,
+    isDarkSky: false,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(59.6, 7.1, 0),
     platforms: [
@@ -343,7 +351,9 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 3,
     hebrewTitle: "שלב 4: עמק הרוחות",
-    skyColor: 0xa0c4ff,
+    skyColor: 0x080c24,
+    skyBottomColor: 0x221647,
+    isDarkSky: true,
     startSpawn: new THREE.Vector3(0, 8.2, 0),
     goalPosition: new THREE.Vector3(64.5, 8.1, 0),
     platforms: [
@@ -419,7 +429,9 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 4,
     hebrewTitle: "שלב 5: גשר השקיעה",
-    skyColor: 0xffcad4,
+    skyColor: 0x5a189a,
+    skyBottomColor: 0xff85a1,
+    isDarkSky: false,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(70.5, 6.1, 0),
     platforms: [
@@ -515,7 +527,9 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 5,
     hebrewTitle: "שלב 6: ארמון העננים",
-    skyColor: 0xcdb4db,
+    skyColor: 0x03050f,
+    skyBottomColor: 0x120b29,
+    isDarkSky: true,
     startSpawn: new THREE.Vector3(0, 6.2, 0),
     goalPosition: new THREE.Vector3(77.5, 9.1, 0),
     platforms: [
@@ -787,6 +801,13 @@ export class StarterLevel {
   private readonly bgButterflies: THREE.InstancedMesh;
   private readonly bgButterflyCount = 36;
   private readonly bgButterflySeeds: { x: number; y: number; z: number; speed: number; phase: number }[] = [];
+  private readonly bgMountainGeo: THREE.ConeGeometry;
+  private readonly bgMountainBackMat: THREE.MeshStandardMaterial;
+  private readonly bgMountainFrontMat: THREE.MeshStandardMaterial;
+  private readonly bgSnowCapMat: THREE.MeshStandardMaterial;
+  private readonly bgMountainsBack: THREE.InstancedMesh;
+  private readonly bgMountainsFront: THREE.InstancedMesh;
+  private readonly bgSnowCaps: THREE.InstancedMesh;
   private readonly rainbowGeos: THREE.TorusGeometry[] = [];
   private readonly rainbowMats: THREE.MeshBasicMaterial[] = [];
   private readonly platformMaterials = new Map<number, THREE.MeshStandardMaterial>();
@@ -910,6 +931,44 @@ export class StarterLevel {
       });
     }
     this.group.add(this.bgButterflies);
+
+    // Distant Snow-Capped 3D Mountain Ranges (InstancedMesh, 2 parallax rows)
+    const mtnCount = 16;
+    this.bgMountainGeo = new THREE.ConeGeometry(8.5, 22, 6);
+    this.bgMountainBackMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.9 });
+    this.bgMountainFrontMat = new THREE.MeshStandardMaterial({ color: 0x3a506b, roughness: 0.85 });
+    this.bgSnowCapMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.7 });
+    this.bgMountainsBack = new THREE.InstancedMesh(this.bgMountainGeo, this.bgMountainBackMat, mtnCount);
+    this.bgMountainsFront = new THREE.InstancedMesh(this.bgMountainGeo, this.bgMountainFrontMat, mtnCount);
+    this.bgSnowCaps = new THREE.InstancedMesh(this.bgMountainGeo, this.bgSnowCapMat, mtnCount);
+
+    for (let i = 0; i < mtnCount; i++) {
+      const mx = -18 + i * 9.5;
+      const ms = 0.85 + (i % 3) * 0.35;
+      this.bgCloudDummy.position.set(mx, -8 + ms * 4, -42);
+      this.bgCloudDummy.rotation.set(0, i * 0.5, 0);
+      this.bgCloudDummy.scale.set(ms * 1.25, ms * 1.35, ms);
+      this.bgCloudDummy.updateMatrix();
+      this.bgMountainsBack.setMatrixAt(i, this.bgCloudDummy.matrix);
+
+      const fx = -12 + i * 8.8;
+      const fs = 0.75 + ((i + 1) % 3) * 0.3;
+      const fy = -8 + fs * 3;
+      this.bgCloudDummy.position.set(fx, fy, -29);
+      this.bgCloudDummy.rotation.set(0, i * 0.4, 0);
+      this.bgCloudDummy.scale.set(fs * 1.1, fs * 1.05, fs);
+      this.bgCloudDummy.updateMatrix();
+      this.bgMountainsFront.setMatrixAt(i, this.bgCloudDummy.matrix);
+
+      this.bgCloudDummy.position.set(fx, fy + fs * 7.8, -29);
+      this.bgCloudDummy.scale.set(fs * 0.38, fs * 0.36, fs * 0.36);
+      this.bgCloudDummy.updateMatrix();
+      this.bgSnowCaps.setMatrixAt(i, this.bgCloudDummy.matrix);
+    }
+    this.bgMountainsBack.instanceMatrix.needsUpdate = true;
+    this.bgMountainsFront.instanceMatrix.needsUpdate = true;
+    this.bgSnowCaps.instanceMatrix.needsUpdate = true;
+    this.group.add(this.bgMountainsBack, this.bgMountainsFront, this.bgSnowCaps);
 
     this.deckGeo = new THREE.BoxGeometry(1, 1, 1);
     this.puffGeo = new THREE.SphereGeometry(0.62, 20, 16);
@@ -1315,7 +1374,7 @@ export class StarterLevel {
     let prevX = first.x;
     let prevY = first.y;
     let prevWidth = first.width;
-    let prevWasSpring = false;
+    let prevWasSpring: boolean = false;
 
     for (let i = 1; i < platCount; i++) {
       const isLast = i === platCount - 1;
@@ -1332,9 +1391,9 @@ export class StarterLevel {
       const y = Math.max(-3.0, Math.min(12.5, prevY + stepY));
 
       const roll = Math.random();
-      const isSpring = !isLast && !prevWasSpring && roll < 0.22;
-      const isMoving = !isLast && !isSpring && roll >= 0.22 && roll < 0.44;
-      const isSinking = !isLast && !isSpring && !isMoving && roll >= 0.44 && roll < 0.68;
+      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.22;
+      const isMoving: boolean = !isLast && !isSpring && roll >= 0.22 && roll < 0.44;
+      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.44 && roll < 0.68;
       const color = isSpring
         ? 0xff9f1c
         : isMoving
@@ -1432,6 +1491,8 @@ export class StarterLevel {
       index: base.index,
       hebrewTitle: base.hebrewTitle,
       skyColor: base.skyColor,
+      skyBottomColor: base.skyBottomColor,
+      isDarkSky: base.isDarkSky,
       startSpawn: new THREE.Vector3(first.x, first.y + 2.2, 0),
       goalPosition,
       platforms,
@@ -1753,6 +1814,10 @@ export class StarterLevel {
     this.bgTreeMat.dispose();
     this.bgButterflyGeo.dispose();
     this.bgButterflyMat.dispose();
+    this.bgMountainGeo.dispose();
+    this.bgMountainBackMat.dispose();
+    this.bgMountainFrontMat.dispose();
+    this.bgSnowCapMat.dispose();
     for (const geo of this.rainbowGeos) geo.dispose();
     for (const mat of this.rainbowMats) mat.dispose();
     for (const mat of this.platformMaterials.values()) {
