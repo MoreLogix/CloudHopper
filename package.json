@@ -17,7 +17,8 @@
     "legal:verify": "node scripts/legal-verify.mjs",
     "legal:dist": "node scripts/legal-distribute.mjs",
     "legal:build": "npm run legal:notices && npm run legal:bundle && npm run legal:verify",
-    "docs:snapshot": "node scripts/refresh-docs-snapshot.mjs"
+    "docs:snapshot": "node scripts/refresh-docs-snapshot.mjs",
+    "docs:html": "node scripts/export-readme-html.mjs"
   },
   "dependencies": {
     "three": "^0.174.0"

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Hopper (קופצני העננים) — README</title>
+    <style>
+      :root {
+        --sky-top: #7ec8ff;
+        --sky-bottom: #e8f6ff;
+        --navy: #1b2a4a;
+        --teal: #06d6a0;
+        --gold: #ffd166;
+        --coral: #ff6b6b;
+        --blue: #118ab2;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 42%, #ffffff 100%);
+        color: var(--navy);
+        line-height: 1.65;
+        padding: 28px 16px 56px;
+      }
+      .wrap {
+        max-width: 940px;
+        margin: 0 auto;
+      }
+      .hero {
+        background: linear-gradient(135deg, #1b2a4a 0%, #118ab2 60%, #06d6a0 100%);
+        color: #ffffff;
+        border-radius: 26px;
+        padding: 28px 32px;
+        box-shadow: 0 18px 42px rgba(27, 42, 74, 0.22);
+        margin-bottom: 24px;
+        border: 4px solid var(--gold);
+      }
+      .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffe66d;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 24px;
+        padding: 28px 32px;
+        box-shadow: 0 14px 34px rgba(27, 42, 74, 0.1);
+        border: 2px solid #cbe7ff;
+      }
+      h1 {
+        color: #1b2a4a;
+        border-bottom: 4px solid var(--gold);
+        padding-bottom: 8px;
+      }
+      h2 {
+        color: var(--blue);
+        margin-top: 28px;
+        border-left: 6px solid var(--teal);
+        padding-left: 12px;
+      }
+      h3 {
+        color: var(--coral);
+      }
+      code {
+        background: #eef6ff;
+        color: #0b4f6c;
+        padding: 2px 7px;
+        border-radius: 7px;
+        font-weight: 600;
+        font-size: 0.92em;
+      }
+      pre {
+        background: #14213d;
+        color: #f8f9fa;
+        padding: 16px 18px;
+        border-radius: 16px;
+        overflow-x: auto;
+        border-left: 6px solid var(--gold);
+      }
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin: 14px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      th {
+        background: linear-gradient(90deg, #1b2a4a, #118ab2);
+        color: #ffe66d;
+        text-align: left;
+        padding: 10px 14px;
+      }
+      td {
+        padding: 9px 14px;
+        border-bottom: 1px solid #e1effa;
+      }
+      tr:nth-child(even) td {
+        background: #f5faff;
+      }
+      a {
+        color: #0077b6;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      ul {
+        padding-left: 22px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div style="font-size: 28px; font-weight: 900;">☁️🌟 Cloud Hopper (קופצני העננים)</div>
+        <div style="opacity: 0.92; margin-top: 4px;">Colourful Project Documentation &amp; Quick-Start Guide</div>
+        <div class="hero-badges">
+          <span class="badge">Version: 0.1.0</span>
+          <span class="badge">Build #1</span>
+          <span class="badge">Built: 2026-12-15T13:15:00+02:00</span>
+          <span class="badge">Keyboard-First · Age 5</span>
+        </div>
+      </header>
+      <main class="card">
+        <h1>Cloud Hopper (<code>קופצני העננים</code>)</h1>
+<h2>Snapshot</h2>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Value</th></tr>
+<tr><td><strong>Written</strong></td><td>2026-12-15</td></tr>
+<tr><td><strong>Updated</strong></td><td>2026-12-15</td></tr>
+<tr><td><strong>Version</strong></td><td><code>0.1.0</code></td></tr>
+<tr><td><strong>Build</strong></td><td><code>#1</code> (<code>2026-12-15T13:15:00+02:00</code>)</td></tr>
+<tr><td><strong>Branch</strong></td><td><code>main</code></td></tr>
+<tr><td><strong>Git</strong></td><td><code>c23958d</code></td></tr>
+</table></div>
+<p>A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with <strong>Vite</strong>, <strong>TypeScript</strong>, and <strong>Three.js</strong>.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>100% Keyboard-First Controls (No Mouse Required):</strong> Every action—movement, jumping, character selection, stage selection, fullscreen, graphical help, mute, Hebrew voice, and restart—is controlled directly from the keyboard (mouse/touch buttons are optional).</li>
+<li><strong>Fullscreen &amp; Graphical Help:</strong> Press <code>F</code> for fullscreen and <code>H</code> (or <code>?</code>) for the graphical keycap Help overlay inside <code>index.html</code>, plus standalone <a href="./help.html">help.html</a>.</li>
+<li><strong>Expressive 3D Animation &amp; Hi-Res Graphics:</strong> Squash-and-stretch physics, velocity-responsive ear/fin flap, idle breathing, spring bounce reactions, pooled particle bursts, <code>ACESFilmicToneMapping</code>, <code>SRGBColorSpace</code>, and <code>2048x2048</code> soft shadows.</li>
+<li><strong>Zero Per-Frame Allocations:</strong> Pre-allocated geometries, materials, vectors, and pooled particles outside <code>requestAnimationFrame</code>.</li>
+<li><strong>Hebrew (<code>he-IL</code>) RTL &amp; Multi-Sensory Audio:</strong> Synthesized Web Audio API effects + Hebrew <code>speechSynthesis</code> feedback with independent mute and Hebrew voice toggles.</li>
+<li><strong>4 Characters &amp; 2 Stages:</strong> <code>קופצני</code>, <code>ענן שמש</code>, <code>נבט מנטה</code>, <code>תות כוכב</code> across 2 stages with moving cloud platforms and forgiving instant respawn.</li>
+<li><strong>Version &amp; Build Metadata:</strong> Tracked in <code>package.json</code>, <code>build.json</code>, <code>src/version.ts</code>, and displayed in <code>#build-badge</code> and <code>window.__CLOUD_HOPPER_BUILD__</code>.</li>
+</ul>
+<h2>Keyboard Controls (No Mouse Needed)</h2>
+<div class="table-wrap"><table>
+<tr><th>Action</th><th>Keys</th></tr>
+<tr><td>Move Left / Right</td><td><code>ArrowLeft</code> / <code>ArrowRight</code> or <code>A</code> / <code>D</code></td></tr>
+<tr><td>Jump</td><td><code>Space</code> / <code>ArrowUp</code> / <code>W</code></td></tr>
+<tr><td>Select Character (<code>1</code>–<code>4</code>)</td><td><code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> (or <code>C</code> to cycle)</td></tr>
+<tr><td>Select Stage (<code>1</code>–<code>2</code>)</td><td><code>5</code>, <code>6</code> (or <code>L</code> to cycle)</td></tr>
+<tr><td>Restart Stage</td><td><code>R</code></td></tr>
+<tr><td>Toggle Fullscreen</td><td><code>F</code> (or <code>F11</code>)</td></tr>
+<tr><td>Toggle Graphical Help</td><td><code>H</code> or <code>?</code> (<code>Esc</code> to close)</td></tr>
+<tr><td>Toggle Mute</td><td><code>M</code></td></tr>
+<tr><td>Toggle Hebrew Voice</td><td><code>V</code></td></tr>
+</table></div>
+<h2>Commands</h2>
+<pre><code>npm run dev          # Start local Vite dev server
+npm run typecheck    # Run TypeScript type-check (tsc --noEmit)
+npm run legal:build  # Generate third-party notices, legal bundle, and verify
+npm run docs:html    # Generate colourful README.html from README.md
+npm run build        # Full legal build + typecheck + Vite build + dist/legal/ + dist/help.html
+npm run build:bump   # Increment buildNumber and builtAt in build.json</code></pre>
+<h2>GitHub Backup &amp; CI Build Upload</h2>
+<p>Connect your GitHub repository and push:</p>
+<pre><code>git remote add origin https://github.com/&lt;your-user&gt;/&lt;your-repo&gt;.git
+git push -u origin main</code></pre>
+<p>Every push to <code>main</code> automatically runs <code>.github/workflows/ci-build.yml</code> to verify legal notices, type-check, build <code>dist/</code>, enforce the <code>&lt; 10 MB</code> bundle limit, and upload <code>dist/</code> as a downloadable GitHub Actions artifact.</p>
+<h2>Legal &amp; Help</h2>
+<ul>
+<li><a href="./help.html">Graphical Help Guide (help.html)</a></li>
+<li><a href="./README.html">Colourful README (README.html)</a></li>
+<li><a href="./legal/MIT%20LICENSE">MIT LICENSE</a></li>
+<li><a href="./legal/PRIVACY.md">Privacy &amp; Child Safety Policy</a></li>
+<li><a href="./legal/TERMS.md">Terms of Service</a></li>
+<li><a href="./legal/LICENSING.md">Licensing &amp; Third-Party Notices</a></li>
+</ul>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>עזרה ומדריך מקשים — קופצני העננים</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: linear-gradient(180deg, #7ec8ff 0%, #dff2ff 100%);
+        color: #1b2a4a;
+        padding: 24px 16px;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: 0 18px 45px rgba(27, 42, 74, 0.16);
+        border: 4px solid #ffd166;
+      }
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 30px;
+        color: #1b2a4a;
+      }
+      .subtitle {
+        margin: 0 0 22px 0;
+        font-size: 16px;
+        color: #3d5a80;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #f8fcff;
+        border-radius: 20px;
+        padding: 18px;
+        border: 2px solid #bde0fe;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+      }
+      .card h2 {
+        margin: 0 0 12px 0;
+        font-size: 18px;
+        color: #0077b6;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 10px;
+        border-radius: 10px;
+        background: #1b2a4a;
+        color: #ffe66d;
+        font-weight: 800;
+        font-size: 13px;
+        box-shadow: 0 3px 0 #0d1629;
+        direction: ltr;
+      }
+      .dot {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #1b2a4a;
+        margin-inline-end: 6px;
+        vertical-align: middle;
+      }
+      .banner {
+        margin-top: 20px;
+        background: #fff3b0;
+        border-radius: 16px;
+        padding: 14px 18px;
+        font-weight: 700;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>☁️🌟 קופצני העננים — מדריך מקשים וכפתורים</h1>
+      <p class="subtitle">משחק מותאם לילדים בני 5 — שליטה מלאה מהמקלדת, ללא צורך בעכבר!</p>
+      <div class="grid">
+        <section class="card">
+          <h2>🏃 תנועה וקפיצה</h2>
+          <div class="row"><span>תנועה שמאלה</span><span class="kbd">◀ / A</span></div>
+          <div class="row"><span>תנועה ימינה</span><span class="kbd">▶ / D</span></div>
+          <div class="row"><span>קפיצה</span><span class="kbd">רווח / ⬆ / W</span></div>
+          <div class="row"><span>התחלת שלב מחדש</span><span class="kbd">R</span></div>
+        </section>
+        <section class="card">
+          <h2>🧸 בחירת דמות ושלב</h2>
+          <div class="row"><span><span class="dot" style="background:#ff6b6b"></span>קופצני</span><span class="kbd">1</span></div>
+          <div class="row"><span><span class="dot" style="background:#fff3b0"></span>ענן שמש</span><span class="kbd">2</span></div>
+          <div class="row"><span><span class="dot" style="background:#06d6a0"></span>נבט מנטה</span><span class="kbd">3</span></div>
+          <div class="row"><span><span class="dot" style="background:#c77dff"></span>תות כוכב</span><span class="kbd">4</span></div>
+          <div class="row"><span>החלפת דמות הבאה</span><span class="kbd">C</span></div>
+          <div class="row"><span>שלב 1 / שלב 2</span><span class="kbd">5 / 6</span></div>
+        </section>
+        <section class="card">
+          <h2>🎛️ מסך, שמע ועזרה</h2>
+          <div class="row"><span>מסך מלא</span><span class="kbd">F</span></div>
+          <div class="row"><span>פתיחת עזרה במשחק</span><span class="kbd">H / ?</span></div>
+          <div class="row"><span>סגירת עזרה</span><span class="kbd">Esc</span></div>
+          <div class="row"><span>השתקת צלילים</span><span class="kbd">M</span></div>
+          <div class="row"><span>קול בעברית</span><span class="kbd">V</span></div>
+        </section>
+      </div>
+      <div class="banner">💡 נפלתם מענן? לא נורא! הדמות חוזרת מיד לענן הבטוח האחרון עם אפקט כוכבים.</div>
+    </main>
+  </body>
+</html>

@@ -9,16 +9,32 @@
 | **Version** | `0.1.0` |
 | **Build** | `#1` (`2026-12-15T13:15:00+02:00`) |
 | **Branch** | `main` |
-| **Git** | `initial` |
+| **Git** | `c23958d` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
 ## Features
+- **100% Keyboard-First Controls (No Mouse Required):** Every action—movement, jumping, character selection, stage selection, fullscreen, graphical help, mute, Hebrew voice, and restart—is controlled directly from the keyboard (mouse/touch buttons are optional).
+- **Fullscreen & Graphical Help:** Press `F` for fullscreen and `H` (or `?`) for the graphical keycap Help overlay inside `index.html`, plus standalone [help.html](./help.html).
 - **Expressive 3D Animation & Hi-Res Graphics:** Squash-and-stretch physics, velocity-responsive ear/fin flap, idle breathing, spring bounce reactions, pooled particle bursts, `ACESFilmicToneMapping`, `SRGBColorSpace`, and `2048x2048` soft shadows.
 - **Zero Per-Frame Allocations:** Pre-allocated geometries, materials, vectors, and pooled particles outside `requestAnimationFrame`.
 - **Hebrew (`he-IL`) RTL & Multi-Sensory Audio:** Synthesized Web Audio API effects + Hebrew `speechSynthesis` feedback with independent mute and Hebrew voice toggles.
 - **4 Characters & 2 Stages:** `קופצני`, `ענן שמש`, `נבט מנטה`, `תות כוכב` across 2 stages with moving cloud platforms and forgiving instant respawn.
-- **Version & Build Metadata:** Tracked in `package.json`, `build.json`, `src/version.ts`, and displayed in the HUD build badge.
+- **Version & Build Metadata:** Tracked in `package.json`, `build.json`, `src/version.ts`, and displayed in `#build-badge` and `window.__CLOUD_HOPPER_BUILD__`.
+
+## Keyboard Controls (No Mouse Needed)
+
+| Action | Keys |
+| --- | --- |
+| Move Left / Right | `ArrowLeft` / `ArrowRight` or `A` / `D` |
+| Jump | `Space` / `ArrowUp` / `W` |
+| Select Character (`1`–`4`) | `1`, `2`, `3`, `4` (or `C` to cycle) |
+| Select Stage (`1`–`2`) | `5`, `6` (or `L` to cycle) |
+| Restart Stage | `R` |
+| Toggle Fullscreen | `F` (or `F11`) |
+| Toggle Graphical Help | `H` or `?` (`Esc` to close) |
+| Toggle Mute | `M` |
+| Toggle Hebrew Voice | `V` |
 
 ## Commands
 
@@ -26,12 +42,13 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 npm run dev          # Start local Vite dev server
 npm run typecheck    # Run TypeScript type-check (tsc --noEmit)
 npm run legal:build  # Generate third-party notices, legal bundle, and verify
-npm run build        # Full legal build + typecheck + Vite build + dist/legal/
+npm run docs:html    # Generate colourful README.html from README.md
+npm run build        # Full legal build + typecheck + Vite build + dist/legal/ + dist/help.html
 npm run build:bump   # Increment buildNumber and builtAt in build.json
 ```
 
 ## GitHub Backup & CI Build Upload
-Initialize/connect your GitHub repository:
+Connect your GitHub repository and push:
 
 ```bash
 git remote add origin https://github.com/<your-user>/<your-repo>.git
@@ -40,7 +57,9 @@ git push -u origin main
 
 Every push to `main` automatically runs `.github/workflows/ci-build.yml` to verify legal notices, type-check, build `dist/`, enforce the `< 10 MB` bundle limit, and upload `dist/` as a downloadable GitHub Actions artifact.
 
-## Legal
+## Legal & Help
+- [Graphical Help Guide (help.html)](./help.html)
+- [Colourful README (README.html)](./README.html)
 - [MIT LICENSE](./legal/MIT%20LICENSE)
 - [Privacy & Child Safety Policy](./legal/PRIVACY.md)
 - [Terms of Service](./legal/TERMS.md)

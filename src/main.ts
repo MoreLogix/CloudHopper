@@ -27,11 +27,17 @@ const statusBanner = document.getElementById("status-banner");
 const starCounter = document.getElementById("star-counter");
 const muteBtn = document.getElementById("mute-btn");
 const hebrewVoiceBtn = document.getElementById("hebrew-voice-btn");
+const fullscreenBtn = document.getElementById("fullscreen-btn");
+const helpBtn = document.getElementById("help-btn");
+const helpModal = document.getElementById("help-modal");
+const helpCloseBtn = document.getElementById("help-close-btn");
 const charButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.char-btn"));
 const stageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.stage-btn"));
 const btnLeft = document.getElementById("btn-left");
 const btnRight = document.getElementById("btn-right");
 const btnJump = document.getElementById("btn-jump");
+
+const CHARACTER_ORDER: CharacterId[] = ["coral-hop", "sunny-cloud", "mint-sprout", "star-berry"];
 
 const gameScene = new GameScene(container);
 const level = new StarterLevel(0);
@@ -47,6 +53,7 @@ let stageCompleted = false;
 let celebrationTimer = 0;
 let celebrationBurstTimer = 0;
 let wasOnGround = false;
+let helpOpen = false;
 
 const burstOrigin = new THREE.Vector3();
 const keysDown = new Set<string>();
@@ -73,6 +80,62 @@ function updateStageButtons(activeIndex: number): void {
 function spawnFeetBurst(count: number, speed: number, upwardBias: number): void {
   burstOrigin.set(player.position.x, player.position.y - player.radius * 0.85, player.position.z);
   level.particles.spawnBurst(burstOrigin, count, speed, upwardBias, 0.45);
+}
+
+function setHelpOpen(open: boolean): void {
+  helpOpen = open;
+  if (helpModal) {
+    helpModal.classList.toggle("open", open);
+  }
+  if (open) {
+    keysDown.clear();
+    touchMoveX = 0;
+    touchJumpPending = false;
+    audio.speakHebrew("מדריך המקשים פתוח");
+  }
+}
+
+function toggleFullscreen(): void {
+  audio.unlock();
+  try {
+    if (!document.fullscreenElement) {
+      void document.documentElement.requestFullscreen();
+    } else {
+      void document.exitFullscreen();
+    }
+  } catch {
+    // Fullscreen may be blocked by browser sandbox
+  }
+}
+
+function updateFullscreenButton(): void {
+  if (!fullscreenBtn) return;
+  fullscreenBtn.innerHTML = document.fullscreenElement
+    ? '🗗 יציאה ממסך מלא <span class="keycap">F</span>'
+    : '⛶ מסך מלא <span class="keycap">F</span>';
+}
+
+function toggleMute(): void {
+  const isMuted = audio.toggleMute();
+  if (muteBtn) {
+    muteBtn.innerHTML = isMuted
+      ? '🔊 הפעל צליל <span class="keycap">M</span>'
+      : '🔇 השתקה <span class="keycap">M</span>';
+  }
+}
+
+function toggleHebrewVoice(): void {
+  audio.unlock();
+  const next = !audio.isHebrewSpeechEnabled();
+  audio.setHebrewSpeech(next);
+  if (hebrewVoiceBtn) {
+    hebrewVoiceBtn.innerHTML = next
+      ? '🔊 עברית <span class="keycap">V</span>'
+      : '🗣️ דיבור כבוי <span class="keycap">V</span>';
+  }
+  if (next) {
+    audio.speakHebrew("קול בעברית פעיל");
+  }
 }
 
 function selectCharacter(id: CharacterId): void {
@@ -141,14 +204,81 @@ function resetStage(): void {
   audio.speakHebrew("מתחילים מההתחלה! קופצים אל הכוכבים");
 }
 
+const PREVENT_SCROLL_CODES = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "F1"]);
+
 window.addEventListener("keydown", (e) => {
+  if (PREVENT_SCROLL_CODES.has(e.code)) {
+    e.preventDefault();
+  }
   keysDown.add(e.code);
   audio.unlock();
+
+  if (e.repeat) return;
+
+  if (e.code === "Escape" && helpOpen) {
+    setHelpOpen(false);
+    return;
+  }
+  if (e.code === "KeyH" || e.code === "Slash" || e.code === "F1") {
+    setHelpOpen(!helpOpen);
+    return;
+  }
+  if (e.code === "KeyF" || e.code === "F11") {
+    e.preventDefault();
+    toggleFullscreen();
+    return;
+  }
+  if (e.code === "KeyM") {
+    toggleMute();
+    return;
+  }
+  if (e.code === "KeyV") {
+    toggleHebrewVoice();
+    return;
+  }
+  if (e.code === "KeyR") {
+    resetStage();
+    return;
+  }
+  if (e.code === "Digit1" || e.code === "Numpad1") {
+    selectCharacter(CHARACTER_ORDER[0]);
+    return;
+  }
+  if (e.code === "Digit2" || e.code === "Numpad2") {
+    selectCharacter(CHARACTER_ORDER[1]);
+    return;
+  }
+  if (e.code === "Digit3" || e.code === "Numpad3") {
+    selectCharacter(CHARACTER_ORDER[2]);
+    return;
+  }
+  if (e.code === "Digit4" || e.code === "Numpad4") {
+    selectCharacter(CHARACTER_ORDER[3]);
+    return;
+  }
+  if (e.code === "KeyC") {
+    const idx = (CHARACTER_ORDER.indexOf(player.characterId) + 1) % CHARACTER_ORDER.length;
+    selectCharacter(CHARACTER_ORDER[idx]);
+    return;
+  }
+  if (e.code === "Digit5" || e.code === "Numpad5") {
+    switchStage(0, true);
+    return;
+  }
+  if (e.code === "Digit6" || e.code === "Numpad6") {
+    switchStage(1, true);
+    return;
+  }
+  if (e.code === "KeyL") {
+    switchStage(level.currentStageIndex === 0 ? 1 : 0, true);
+  }
 });
 
 window.addEventListener("keyup", (e) => {
   keysDown.delete(e.code);
 });
+
+document.addEventListener("fullscreenchange", updateFullscreenButton);
 
 btnLeft?.addEventListener("pointerdown", () => {
   audio.unlock();
@@ -177,27 +307,17 @@ btnJump?.addEventListener("pointerdown", () => {
   touchJumpPending = true;
 });
 
-muteBtn?.addEventListener("click", () => {
-  const isMuted = audio.toggleMute();
-  if (muteBtn) {
-    muteBtn.textContent = isMuted ? "🔊 הפעל צליל" : "🔇 השתקה";
-  }
-});
-
-hebrewVoiceBtn?.addEventListener("click", () => {
-  audio.unlock();
-  const next = !audio.isHebrewSpeechEnabled();
-  audio.setHebrewSpeech(next);
-  if (hebrewVoiceBtn) {
-    hebrewVoiceBtn.textContent = next ? "🔊 עברית" : "🗣️ דיבור כבוי";
-  }
-  if (next) {
-    audio.speakHebrew("קול בעברית פעיל");
-  }
+muteBtn?.addEventListener("click", toggleMute);
+hebrewVoiceBtn?.addEventListener("click", toggleHebrewVoice);
+fullscreenBtn?.addEventListener("click", toggleFullscreen);
+helpBtn?.addEventListener("click", () => setHelpOpen(!helpOpen));
+helpCloseBtn?.addEventListener("click", () => setHelpOpen(false));
+helpModal?.addEventListener("click", (e) => {
+  if (e.target === helpModal) setHelpOpen(false);
 });
 
 function readInput(): PlayerInputState {
-  if (stageCompleted) {
+  if (stageCompleted || helpOpen) {
     prevJumpHeld = false;
     touchJumpPending = false;
     return { moveX: 0, jumpPressed: false };

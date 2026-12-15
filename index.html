@@ -77,6 +77,18 @@
         font-size: 14px;
         font-weight: 700;
       }
+      .keycap {
+        display: inline-block;
+        background: rgba(27, 42, 74, 0.12);
+        color: #1b2a4a;
+        border: 1px solid rgba(27, 42, 74, 0.25);
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: 12px;
+        font-weight: 800;
+        margin-inline-start: 4px;
+        direction: ltr;
+      }
       button.char-btn, button.stage-btn {
         border: 3px solid transparent;
         border-radius: 14px;
@@ -96,13 +108,19 @@
       button.hud-btn {
         border: none;
         border-radius: 16px;
-        padding: 10px 16px;
-        font-size: 16px;
+        padding: 10px 14px;
+        font-size: 15px;
         font-weight: 700;
         cursor: pointer;
         background: #ffd166;
         color: #1b2a4a;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      }
+      button.hud-btn.help-btn {
+        background: #a8dadc;
+      }
+      button.hud-btn.fs-btn {
+        background: #caffbf;
       }
       button.hud-btn:active, button.char-btn:active, button.stage-btn:active {
         transform: scale(0.96);
@@ -154,6 +172,112 @@
         pointer-events: none;
         direction: ltr;
       }
+      .help-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(17, 34, 64, 0.72);
+        backdrop-filter: blur(6px);
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .help-overlay.open {
+        display: flex;
+      }
+      .help-card {
+        background: linear-gradient(160deg, #ffffff 0%, #eef8ff 100%);
+        color: #1b2a4a;
+        border-radius: 26px;
+        max-width: 760px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 22px 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        border: 4px solid #ffd166;
+      }
+      .help-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .help-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 900;
+      }
+      .help-close-btn {
+        border: none;
+        border-radius: 14px;
+        padding: 8px 14px;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        background: #ff6b6b;
+        color: #ffffff;
+      }
+      .help-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+      }
+      .help-box {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 14px;
+        box-shadow: 0 4px 12px rgba(27, 42, 74, 0.08);
+        border: 2px solid #d9efff;
+      }
+      .help-box h3 {
+        margin: 0 0 10px 0;
+        font-size: 16px;
+        color: #118ab2;
+      }
+      .key-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .kbd-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        padding: 4px 9px;
+        border-radius: 9px;
+        background: #1b2a4a;
+        color: #ffe66d;
+        font-size: 13px;
+        font-weight: 800;
+        box-shadow: 0 3px 0 #0d1629;
+        direction: ltr;
+      }
+      .char-dot {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        vertical-align: middle;
+        margin-inline-end: 6px;
+        border: 2px solid #1b2a4a;
+      }
+      .help-tip {
+        margin-top: 14px;
+        background: #fff3b0;
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+      }
     </style>
   </head>
   <body>
@@ -162,22 +286,24 @@
         <div class="hud-card" id="status-banner">קופצים אל הכוכבים!</div>
         <div class="hud-card" id="star-counter">⭐ 0 / 5</div>
         <div class="hud-controls">
-          <button class="hud-btn" id="hebrew-voice-btn" type="button">🔊 עברית</button>
-          <button class="hud-btn" id="mute-btn" type="button">🔇 השתקה</button>
+          <button class="hud-btn help-btn" id="help-btn" type="button">❓ עזרה <span class="keycap">H</span></button>
+          <button class="hud-btn fs-btn" id="fullscreen-btn" type="button">⛶ מסך מלא <span class="keycap">F</span></button>
+          <button class="hud-btn" id="hebrew-voice-btn" type="button">🔊 עברית <span class="keycap">V</span></button>
+          <button class="hud-btn" id="mute-btn" type="button">🔇 השתקה <span class="keycap">M</span></button>
         </div>
       </div>
       <div class="selectors-wrap">
         <div class="selector-group" id="character-bar" aria-label="בחירת דמויות">
           <span class="selector-label">בחירת דמויות:</span>
-          <button class="char-btn active" data-char="coral-hop" type="button">קופצני</button>
-          <button class="char-btn" data-char="sunny-cloud" type="button">ענן שמש</button>
-          <button class="char-btn" data-char="mint-sprout" type="button">נבט מנטה</button>
-          <button class="char-btn" data-char="star-berry" type="button">תות כוכב</button>
+          <button class="char-btn active" data-char="coral-hop" type="button">קופצני <span class="keycap">1</span></button>
+          <button class="char-btn" data-char="sunny-cloud" type="button">ענן שמש <span class="keycap">2</span></button>
+          <button class="char-btn" data-char="mint-sprout" type="button">נבט מנטה <span class="keycap">3</span></button>
+          <button class="char-btn" data-char="star-berry" type="button">תות כוכב <span class="keycap">4</span></button>
         </div>
         <div class="selector-group" id="stage-bar" aria-label="בחירת שלבים">
           <span class="selector-label">בחירת שלבים:</span>
-          <button class="stage-btn active" data-stage="0" type="button">שלב 1</button>
-          <button class="stage-btn" data-stage="1" type="button">שלב 2</button>
+          <button class="stage-btn active" data-stage="0" type="button">שלב 1 <span class="keycap">5</span></button>
+          <button class="stage-btn" data-stage="1" type="button">שלב 2 <span class="keycap">6</span></button>
         </div>
       </div>
       <div class="touch-bar">
@@ -190,6 +316,40 @@
         </div>
       </div>
       <div class="build-badge" id="build-badge"></div>
+
+      <div class="help-overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+        <div class="help-card">
+          <div class="help-header">
+            <h2 class="help-title" id="help-modal-title">🌟 מדריך מקשים וכפתורים — קופצני העננים</h2>
+            <button class="help-close-btn" id="help-close-btn" type="button">סגור <span class="keycap">Esc</span></button>
+          </div>
+          <div class="help-grid">
+            <div class="help-box">
+              <h3>🏃 תנועה וקפיצה (מקלדת בלבד!)</h3>
+              <div class="key-row"><span>זזים שמאלה</span><span class="kbd-pill">◀ / A</span></div>
+              <div class="key-row"><span>זזים ימינה</span><span class="kbd-pill">▶ / D</span></div>
+              <div class="key-row"><span>קופצים גבוה</span><span class="kbd-pill">רווח / ⬆ / W</span></div>
+              <div class="key-row"><span>התחלה מחדש</span><span class="kbd-pill">R</span></div>
+            </div>
+            <div class="help-box">
+              <h3>🧸 בחירת דמות ושלב</h3>
+              <div class="key-row"><span><span class="char-dot" style="background:#ff6b6b"></span>קופצני</span><span class="kbd-pill">1</span></div>
+              <div class="key-row"><span><span class="char-dot" style="background:#fff3b0"></span>ענן שמש</span><span class="kbd-pill">2</span></div>
+              <div class="key-row"><span><span class="char-dot" style="background:#06d6a0"></span>נבט מנטה</span><span class="kbd-pill">3</span></div>
+              <div class="key-row"><span><span class="char-dot" style="background:#c77dff"></span>תות כוכב</span><span class="kbd-pill">4</span></div>
+              <div class="key-row"><span>שלב 1 / שלב 2</span><span class="kbd-pill">5 / 6</span></div>
+            </div>
+            <div class="help-box">
+              <h3>🎛️ מסך, קול ועזרה</h3>
+              <div class="key-row"><span>מסך מלא</span><span class="kbd-pill">F</span></div>
+              <div class="key-row"><span>פתיחה/סגירה של עזרה</span><span class="kbd-pill">H / ?</span></div>
+              <div class="key-row"><span>השתקת כל הצלילים</span><span class="kbd-pill">M</span></div>
+              <div class="key-row"><span>הפעלה/כיבוי קול עברית</span><span class="kbd-pill">V</span></div>
+            </div>
+          </div>
+          <div class="help-tip">💡 אין צורך בעכבר! אפשר לשחק ולשלוט בהכל רק עם המקלדת (כפתורי המגע הם בונוס למסך מגע).</div>
+        </div>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

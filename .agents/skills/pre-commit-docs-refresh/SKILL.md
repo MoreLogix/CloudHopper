@@ -18,7 +18,8 @@ Run this **before every commit** unless the user explicitly skips it.
 3. **Refresh Snapshot blocks:**
    - Run `npm run docs:snapshot` to read current `version`, `buildNumber`, `builtAt`, `branch`, and `gitSha`.
    - Update the `## Snapshot` table at the top of every edited Markdown doc (`README.md`, `docs/ISSUES_AND_BUILDS_TRACKER.md`).
-4. **Verify build:**
+4. **Regenerate Colourful HTML & Verify Build:**
+   - Run `npm run docs:html` to regenerate `README.html` from `README.md`.
    - Run `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 5. **Stage docs with the commit:**
-   - Stage `README.md`, `docs/ISSUES_AND_BUILDS_TRACKER.md`, `legal/THIRD_PARTY_NOTICES.txt`, `src/legal.bundle.json`, and `LICENSE` alongside code changes.
+   - Stage `README.md`, `README.html`, `help.html`, `docs/ISSUES_AND_BUILDS_TRACKER.md`, `legal/THIRD_PARTY_NOTICES.txt`, `src/legal.bundle.json`, and `LICENSE` alongside code changes.
