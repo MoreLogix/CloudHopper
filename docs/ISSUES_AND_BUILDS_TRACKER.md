@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#9` (`2026-12-15T13:07:24.887Z`) |
+| **Build** | `#10` (`2026-12-15T13:09:24.601Z`) |
 | **Branch** | `main` |
-| **Git** | `2e4ac8b` |
+| **Git** | `ebf88ae` |
+
+---
+
+## CH-0013: Rich Layered 3D Background (Gradient Sky, Sun, Floating Islands, Rainbow, Butterflies) [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0013` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `scene` |
+| **Opened At** | `2026-12-15 16:18 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#10`) |
+| **Opened Git SHA** | `ebf88ae` (`main`) |
+| **Closed At** | `2026-12-15 16:22 (local)` |
+| **Closed In Build** | `0.1.0` Build `#11` |
+| **Last Updated** | `2026-12-15 16:22 (local)` |
+
+- **Reported Issue:** User reported: *"add much more background since it looks so poor."*
+- **Root Cause / Triage:** Background only had a flat `THREE.Color` sky and 18 plain white spheres.
+- **Implementation & Fix:**
+  - Added procedural vertical gradient sky `CanvasTexture` (`paintSkyGradient`) and glowing 3D Sun + halo with gentle parallax in `src/scene.ts`.
+  - Added instanced distant floating islands (14), lollipop trees (28), giant 5-band pastel rainbow arch, 36 multi-layer drifting clouds, and 36 fluttering background butterflies in `src/levels.ts` (zero per-frame allocations, clean disposal).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

@@ -10,15 +10,32 @@ export class GameScene {
   private slowFrameCount = 0;
   private downscaledPixelRatio = false;
 
+  private readonly skyCanvas: HTMLCanvasElement;
+  private readonly skyTexture: THREE.CanvasTexture;
+  private readonly skyTopColor = new THREE.Color(0x5bb2ff);
+  private readonly skyBottomColor = new THREE.Color(0xeaf7ff);
+  private readonly sunGroup = new THREE.Group();
+  private readonly sunGeo: THREE.SphereGeometry;
+  private readonly sunMat: THREE.MeshBasicMaterial;
+  private readonly haloGeo: THREE.SphereGeometry;
+  private readonly haloMat: THREE.MeshBasicMaterial;
+
   constructor(container: HTMLElement) {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x7ec8ff);
-    this.scene.fog = new THREE.FogExp2(0x9ad5ff, 0.012);
+
+    this.skyCanvas = document.createElement("canvas");
+    this.skyCanvas.width = 4;
+    this.skyCanvas.height = 512;
+    this.skyTexture = new THREE.CanvasTexture(this.skyCanvas);
+    this.skyTexture.colorSpace = THREE.SRGBColorSpace;
+    this.paintSkyGradient(0x7ec8ff);
+    this.scene.background = this.skyTexture;
+    this.scene.fog = new THREE.FogExp2(0xbde4ff, 0.009);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
-    this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 180);
+    this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 220);
     this.camera.position.set(0, 6.5, 13);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -35,7 +52,7 @@ export class GameScene {
 
     container.appendChild(this.renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xeef8ff, 0x6999b8, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xeef8ff, 0x6999b8, 0.95);
     this.scene.add(hemiLight);
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
@@ -55,7 +72,39 @@ export class GameScene {
     dirLight.shadow.bias = -0.0005;
     this.scene.add(dirLight);
 
+    // Glowing Sun + soft halo in distant sky
+    this.sunGeo = new THREE.SphereGeometry(3.4, 24, 20);
+    this.sunMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false });
+    this.haloGeo = new THREE.SphereGeometry(5.4, 24, 20);
+    this.haloMat = new THREE.MeshBasicMaterial({
+      color: 0xffe66d,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      fog: false,
+    });
+    const sunMesh = new THREE.Mesh(this.sunGeo, this.sunMat);
+    const haloMesh = new THREE.Mesh(this.haloGeo, this.haloMat);
+    this.sunGroup.add(sunMesh, haloMesh);
+    this.sunGroup.position.set(16, 22, -48);
+    this.scene.add(this.sunGroup);
+
     window.addEventListener("resize", this.handleResize);
+  }
+
+  private paintSkyGradient(topHex: number): void {
+    this.skyTopColor.setHex(topHex);
+    this.skyBottomColor.copy(this.skyTopColor).lerp(new THREE.Color(0xffffff), 0.68);
+    const ctx = this.skyCanvas.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 0, this.skyCanvas.height);
+      grad.addColorStop(0, `#${this.skyTopColor.getHexString()}`);
+      grad.addColorStop(0.65, `#${this.skyBottomColor.getHexString()}`);
+      grad.addColorStop(1, "#fff9ec");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, this.skyCanvas.width, this.skyCanvas.height);
+    }
+    this.skyTexture.needsUpdate = true;
   }
 
   private handleResize = (): void => {
@@ -93,12 +142,16 @@ export class GameScene {
 
     this.targetLookAt.set(playerPos.x + 1.4, playerPos.y + 1.1, playerPos.z);
     this.camera.lookAt(this.targetLookAt);
+
+    // Gentle parallax for distant sun
+    this.sunGroup.position.x = this.camera.position.x * 0.88 + 14;
+    this.sunGroup.position.y = this.camera.position.y * 0.55 + 16;
   }
 
   public setSkyTheme(skyHex: number): void {
-    (this.scene.background as THREE.Color).setHex(skyHex);
+    this.paintSkyGradient(skyHex);
     if (this.scene.fog) {
-      this.scene.fog.color.setHex(skyHex);
+      this.scene.fog.color.copy(this.skyBottomColor);
     }
   }
 
@@ -108,6 +161,11 @@ export class GameScene {
 
   public dispose(): void {
     window.removeEventListener("resize", this.handleResize);
+    this.skyTexture.dispose();
+    this.sunGeo.dispose();
+    this.sunMat.dispose();
+    this.haloGeo.dispose();
+    this.haloMat.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement) {
       this.renderer.domElement.parentElement.removeChild(this.renderer.domElement);

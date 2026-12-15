@@ -698,8 +698,24 @@ export class StarterLevel {
   private readonly bgCloudMat: THREE.MeshStandardMaterial;
   private readonly bgClouds: THREE.InstancedMesh;
   private readonly bgCloudDummy = new THREE.Object3D();
-  private readonly bgCloudCount = 18;
+  private readonly bgCloudCount = 36;
   private readonly bgCloudSeeds: { x: number; y: number; z: number; scaleX: number; scaleY: number; speed: number }[] = [];
+  private readonly bgIslandTopGeo: THREE.CylinderGeometry;
+  private readonly bgIslandBottomGeo: THREE.ConeGeometry;
+  private readonly bgIslandTopMat: THREE.MeshStandardMaterial;
+  private readonly bgIslandBottomMat: THREE.MeshStandardMaterial;
+  private readonly bgIslandsTop: THREE.InstancedMesh;
+  private readonly bgIslandsBottom: THREE.InstancedMesh;
+  private readonly bgTreeGeo: THREE.SphereGeometry;
+  private readonly bgTreeMat: THREE.MeshStandardMaterial;
+  private readonly bgTrees: THREE.InstancedMesh;
+  private readonly bgButterflyGeo: THREE.OctahedronGeometry;
+  private readonly bgButterflyMat: THREE.MeshStandardMaterial;
+  private readonly bgButterflies: THREE.InstancedMesh;
+  private readonly bgButterflyCount = 36;
+  private readonly bgButterflySeeds: { x: number; y: number; z: number; speed: number; phase: number }[] = [];
+  private readonly rainbowGeos: THREE.TorusGeometry[] = [];
+  private readonly rainbowMats: THREE.MeshBasicMaterial[] = [];
   private readonly platformMaterials = new Map<number, THREE.MeshStandardMaterial>();
 
   constructor(initialStageIndex = 0) {
@@ -731,15 +747,95 @@ export class StarterLevel {
     this.bgClouds = new THREE.InstancedMesh(this.bgCloudGeo, this.bgCloudMat, this.bgCloudCount);
     for (let i = 0; i < this.bgCloudCount; i++) {
       this.bgCloudSeeds.push({
-        x: -8 + i * 4.2,
-        y: 2.0 + ((i * 7) % 12),
-        z: -9 - (i % 4) * 3.5,
-        scaleX: 1.8 + (i % 3) * 0.7,
-        scaleY: 0.75 + (i % 2) * 0.25,
-        speed: 0.25 + (i % 3) * 0.12,
+        x: -10 + i * 3.1,
+        y: -1.0 + ((i * 7) % 18),
+        z: -8 - (i % 6) * 3.8,
+        scaleX: 1.9 + (i % 4) * 0.65,
+        scaleY: 0.72 + (i % 3) * 0.22,
+        speed: 0.22 + (i % 4) * 0.12,
       });
     }
     this.group.add(this.bgClouds);
+
+    // Distant Floating Islands + Lollipop Trees (InstancedMesh)
+    const islandCount = 14;
+    this.bgIslandTopGeo = new THREE.CylinderGeometry(2.6, 2.2, 0.75, 16);
+    this.bgIslandBottomGeo = new THREE.ConeGeometry(2.2, 2.6, 12);
+    this.bgIslandTopMat = new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.75 });
+    this.bgIslandBottomMat = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 0.85 });
+    this.bgIslandsTop = new THREE.InstancedMesh(this.bgIslandTopGeo, this.bgIslandTopMat, islandCount);
+    this.bgIslandsBottom = new THREE.InstancedMesh(this.bgIslandBottomGeo, this.bgIslandBottomMat, islandCount);
+
+    this.bgTreeGeo = new THREE.SphereGeometry(0.65, 10, 10);
+    this.bgTreeMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.65 });
+    this.bgTrees = new THREE.InstancedMesh(this.bgTreeGeo, this.bgTreeMat, islandCount * 2);
+
+    for (let i = 0; i < islandCount; i++) {
+      const ix = -6 + i * 7.2;
+      const iy = -2.5 + ((i * 5) % 11);
+      const iz = -16 - (i % 3) * 4.5;
+      const s = 0.8 + (i % 3) * 0.35;
+
+      this.bgCloudDummy.position.set(ix, iy, iz);
+      this.bgCloudDummy.rotation.set(0, 0, 0);
+      this.bgCloudDummy.scale.set(s, s, s);
+      this.bgCloudDummy.updateMatrix();
+      this.bgIslandsTop.setMatrixAt(i, this.bgCloudDummy.matrix);
+
+      this.bgCloudDummy.position.set(ix, iy - 1.65 * s, iz);
+      this.bgCloudDummy.rotation.set(Math.PI, 0, 0);
+      this.bgCloudDummy.updateMatrix();
+      this.bgIslandsBottom.setMatrixAt(i, this.bgCloudDummy.matrix);
+
+      for (let t = 0; t < 2; t++) {
+        this.bgCloudDummy.position.set(ix + (t === 0 ? -0.9 : 0.9) * s, iy + 0.95 * s, iz);
+        this.bgCloudDummy.rotation.set(0, 0, 0);
+        this.bgCloudDummy.scale.set(s * 0.85, s * 1.15, s * 0.85);
+        this.bgCloudDummy.updateMatrix();
+        this.bgTrees.setMatrixAt(i * 2 + t, this.bgCloudDummy.matrix);
+      }
+    }
+    this.bgIslandsTop.instanceMatrix.needsUpdate = true;
+    this.bgIslandsBottom.instanceMatrix.needsUpdate = true;
+    this.bgTrees.instanceMatrix.needsUpdate = true;
+    this.group.add(this.bgIslandsTop, this.bgIslandsBottom, this.bgTrees);
+
+    // Giant Pastel Rainbow Arch in the distant sky
+    const rainbowColors = [0xffadad, 0xffd6a5, 0xfdffb6, 0xcaffbf, 0x9bf6ff];
+    for (let r = 0; r < rainbowColors.length; r++) {
+      const geo = new THREE.TorusGeometry(24 - r * 1.15, 0.55, 10, 48, Math.PI);
+      const mat = new THREE.MeshBasicMaterial({
+        color: rainbowColors[r],
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+      });
+      this.rainbowGeos.push(geo);
+      this.rainbowMats.push(mat);
+      const arc = new THREE.Mesh(geo, mat);
+      arc.position.set(34, -4, -34);
+      this.group.add(arc);
+    }
+
+    // Fluttering Background Butterflies / Sky-Sprites (InstancedMesh)
+    this.bgButterflyGeo = new THREE.OctahedronGeometry(0.18, 0);
+    this.bgButterflyMat = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      emissive: 0xff85a1,
+      emissiveIntensity: 0.45,
+      roughness: 0.3,
+    });
+    this.bgButterflies = new THREE.InstancedMesh(this.bgButterflyGeo, this.bgButterflyMat, this.bgButterflyCount);
+    for (let i = 0; i < this.bgButterflyCount; i++) {
+      this.bgButterflySeeds.push({
+        x: -4 + i * 2.5,
+        y: 1 + ((i * 3) % 12),
+        z: -6.5 - (i % 4) * 2.0,
+        speed: 0.8 + (i % 5) * 0.25,
+        phase: i * 0.7,
+      });
+    }
+    this.group.add(this.bgButterflies);
 
     this.deckGeo = new THREE.BoxGeometry(1, 1, 1);
     this.puffGeo = new THREE.SphereGeometry(0.62, 20, 16);
@@ -1231,13 +1327,26 @@ export class StarterLevel {
 
     for (let i = 0; i < this.bgCloudCount; i++) {
       const seed = this.bgCloudSeeds[i];
-      const wrappedX = ((seed.x + elapsedSec * seed.speed + 12) % 72) - 12;
+      const wrappedX = ((seed.x + elapsedSec * seed.speed + 14) % 98) - 14;
       this.bgCloudDummy.position.set(wrappedX, seed.y + Math.sin(elapsedSec * 0.7 + i) * 0.22, seed.z);
+      this.bgCloudDummy.rotation.set(0, 0, 0);
       this.bgCloudDummy.scale.set(seed.scaleX, seed.scaleY, seed.scaleY * 1.15);
       this.bgCloudDummy.updateMatrix();
       this.bgClouds.setMatrixAt(i, this.bgCloudDummy.matrix);
     }
     this.bgClouds.instanceMatrix.needsUpdate = true;
+
+    for (let i = 0; i < this.bgButterflyCount; i++) {
+      const b = this.bgButterflySeeds[i];
+      const bx = b.x + Math.sin(elapsedSec * 0.5 + b.phase) * 1.4;
+      const by = b.y + Math.sin(elapsedSec * b.speed * 2.2 + b.phase) * 0.55;
+      this.bgCloudDummy.position.set(bx, by, b.z);
+      this.bgCloudDummy.rotation.set(elapsedSec * 2, elapsedSec * 3 + b.phase, 0);
+      this.bgCloudDummy.scale.set(1.2, 0.45 + Math.abs(Math.sin(elapsedSec * 10 + b.phase)) * 0.6, 1.2);
+      this.bgCloudDummy.updateMatrix();
+      this.bgButterflies.setMatrixAt(i, this.bgCloudDummy.matrix);
+    }
+    this.bgButterflies.instanceMatrix.needsUpdate = true;
 
     this.particles.update(dt);
   }
@@ -1310,6 +1419,16 @@ export class StarterLevel {
     this.shadowMat.dispose();
     this.bgCloudGeo.dispose();
     this.bgCloudMat.dispose();
+    this.bgIslandTopGeo.dispose();
+    this.bgIslandBottomGeo.dispose();
+    this.bgIslandTopMat.dispose();
+    this.bgIslandBottomMat.dispose();
+    this.bgTreeGeo.dispose();
+    this.bgTreeMat.dispose();
+    this.bgButterflyGeo.dispose();
+    this.bgButterflyMat.dispose();
+    for (const geo of this.rainbowGeos) geo.dispose();
+    for (const mat of this.rainbowMats) mat.dispose();
     for (const mat of this.platformMaterials.values()) {
       mat.dispose();
     }
