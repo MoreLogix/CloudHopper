@@ -49,9 +49,20 @@ export interface GateDefinition {
   gatePos: THREE.Vector3;
 }
 
+export interface WindZone {
+  mesh: THREE.Mesh;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  forceX: number;
+  forceY: number;
+}
+
 export interface StageDefinition {
   index: number;
   hebrewTitle: string;
+  skyColor: number;
   startSpawn: THREE.Vector3;
   goalPosition: THREE.Vector3;
   platforms: {
@@ -73,6 +84,14 @@ export interface StageDefinition {
     speed: number;
     phase: number;
   }[];
+  windZones?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    forceX: number;
+    forceY: number;
+  }[];
   gate?: GateDefinition;
 }
 
@@ -80,6 +99,7 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 0,
     hebrewTitle: "שלב 1: עננים קופצניים",
+    skyColor: 0x7ec8ff,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(44.5, 8.6, 0),
     platforms: [
@@ -132,6 +152,7 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 1,
     hebrewTitle: "שלב 2: פסגת הכוכבים",
+    skyColor: 0x72b5ff,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(52.2, 13.8, 0),
     platforms: [
@@ -185,6 +206,7 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
   {
     index: 2,
     hebrewTitle: "שלב 3: ממלכת הקשת",
+    skyColor: 0x9bf6ff,
     startSpawn: new THREE.Vector3(0, 2.4, 0),
     goalPosition: new THREE.Vector3(59.6, 14.8, 0),
     platforms: [
@@ -243,6 +265,235 @@ export const STAGE_DEFINITIONS: StageDefinition[] = [
     gate: {
       switchPos: new THREE.Vector3(40.4, 12.75, 0),
       gatePos: new THREE.Vector3(56.5, 14.8, 0),
+    },
+  },
+  {
+    index: 3,
+    hebrewTitle: "שלב 4: עמק הרוחות",
+    skyColor: 0xa0c4ff,
+    startSpawn: new THREE.Vector3(0, 2.4, 0),
+    goalPosition: new THREE.Vector3(64.5, 13.6, 0),
+    platforms: [
+      { x: 0, y: 0.2, width: 5.4, height: 0.75, depth: 3.4, color: 0x4ecdc4, isSpring: false },
+      { x: 6.2, y: 1.4, width: 4.4, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 12.0, y: 2.4, width: 3.6, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      { x: 17.4, y: 3.2, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      {
+        x: 23.0,
+        y: 6.0,
+        width: 4.2,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 23.0, baseY: 6.0, amplitudeX: 1.8, amplitudeY: 0.5, speed: 1.6, phase: 0 },
+      },
+      { x: 29.4, y: 7.0, width: 5.2, height: 0.75, depth: 3.2, color: 0x06d6a0, isSpring: false },
+      { x: 35.6, y: 8.2, width: 3.8, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      { x: 41.2, y: 9.2, width: 4.8, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 46.8, y: 10.2, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      {
+        x: 52.6,
+        y: 11.4,
+        width: 4.0,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 52.6, baseY: 11.4, amplitudeX: 1.5, amplitudeY: 1.1, speed: 1.7, phase: 1.2 },
+      },
+      { x: 58.6, y: 11.8, width: 3.8, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      { x: 63.8, y: 12.0, width: 5.6, height: 0.75, depth: 3.4, color: 0x4ecdc4, isSpring: false },
+    ],
+    stars: [
+      new THREE.Vector3(3.1, 2.0, 0),
+      new THREE.Vector3(6.2, 3.2, 0),
+      new THREE.Vector3(12.0, 4.2, 0),
+      new THREE.Vector3(17.4, 6.4, 0),
+      new THREE.Vector3(23.0, 8.1, 0),
+      new THREE.Vector3(29.4, 8.8, 0),
+      new THREE.Vector3(35.6, 10.0, 0),
+      new THREE.Vector3(41.2, 11.0, 0),
+      new THREE.Vector3(46.8, 13.4, 0),
+      new THREE.Vector3(52.6, 13.8, 0),
+      new THREE.Vector3(58.6, 13.6, 0),
+      new THREE.Vector3(62.0, 13.8, 0),
+    ],
+    bumpers: [
+      { x: 6.2, y: 2.35, patrolX: 1.2, speed: 1.6, phase: 0 },
+      { x: 29.4, y: 7.95, patrolX: 1.5, speed: 1.8, phase: 0.8 },
+      { x: 41.2, y: 10.15, patrolX: 1.4, speed: 1.9, phase: 1.5 },
+      { x: 62.0, y: 12.95, patrolX: 0.8, speed: 1.8, phase: 2.2 },
+    ],
+    windZones: [
+      { x: 14.5, y: 3.8, width: 2.8, height: 3.6, forceX: -2.4, forceY: 3.0 },
+      { x: 38.4, y: 9.8, width: 2.8, height: 3.8, forceX: -2.8, forceY: 3.2 },
+    ],
+  },
+  {
+    index: 4,
+    hebrewTitle: "שלב 5: גשר השקיעה",
+    skyColor: 0xffcad4,
+    startSpawn: new THREE.Vector3(0, 2.4, 0),
+    goalPosition: new THREE.Vector3(70.5, 16.2, 0),
+    platforms: [
+      { x: 0, y: 0.2, width: 5.4, height: 0.75, depth: 3.4, color: 0xff9f1c, isSpring: false },
+      { x: 6.2, y: 1.6, width: 3.6, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      {
+        x: 12.0,
+        y: 2.8,
+        width: 4.0,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 12.0, baseY: 2.8, amplitudeX: 1.6, amplitudeY: 0.4, speed: 1.6, phase: 0.3 },
+      },
+      { x: 18.0, y: 4.0, width: 4.8, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 23.6, y: 5.0, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      { x: 29.0, y: 8.0, width: 3.8, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      { x: 34.8, y: 9.2, width: 5.0, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
+      {
+        x: 41.0,
+        y: 10.6,
+        width: 3.8,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 41.0, baseY: 10.6, amplitudeX: 1.7, amplitudeY: 0.8, speed: 1.65, phase: 1.0 },
+      },
+      { x: 46.8, y: 11.8, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      // Switch high island
+      { x: 51.6, y: 15.4, width: 3.8, height: 0.75, depth: 3.0, color: 0x80ed99, isSpring: false },
+      // Lower route
+      { x: 52.8, y: 12.8, width: 4.6, height: 0.75, depth: 3.2, color: 0x06d6a0, isSpring: false },
+      { x: 58.6, y: 13.8, width: 3.6, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      {
+        x: 64.2,
+        y: 14.4,
+        width: 3.8,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 64.2, baseY: 14.4, amplitudeX: 1.2, amplitudeY: 0.6, speed: 1.75, phase: 2.1 },
+      },
+      { x: 69.8, y: 14.6, width: 5.6, height: 0.75, depth: 3.4, color: 0xc77dff, isSpring: false },
+    ],
+    stars: [
+      new THREE.Vector3(3.1, 2.0, 0),
+      new THREE.Vector3(6.2, 3.4, 0),
+      new THREE.Vector3(12.0, 4.8, 0),
+      new THREE.Vector3(18.0, 5.8, 0),
+      new THREE.Vector3(23.6, 8.2, 0),
+      new THREE.Vector3(29.0, 9.8, 0),
+      new THREE.Vector3(34.8, 11.0, 0),
+      new THREE.Vector3(41.0, 12.8, 0),
+      new THREE.Vector3(46.8, 15.0, 0),
+      new THREE.Vector3(51.6, 17.2, 0),
+      new THREE.Vector3(52.8, 14.6, 0),
+      new THREE.Vector3(58.6, 15.6, 0),
+      new THREE.Vector3(64.2, 16.4, 0),
+      new THREE.Vector3(68.0, 16.4, 0),
+    ],
+    bumpers: [
+      { x: 18.0, y: 4.95, patrolX: 1.4, speed: 1.7, phase: 0.1 },
+      { x: 34.8, y: 10.15, patrolX: 1.5, speed: 1.85, phase: 1.2 },
+      { x: 52.8, y: 13.75, patrolX: 1.3, speed: 1.9, phase: 0.6 },
+      { x: 67.8, y: 15.55, patrolX: 0.8, speed: 1.8, phase: 2.0 },
+    ],
+    windZones: [
+      { x: 26.2, y: 7.4, width: 2.6, height: 3.6, forceX: -2.6, forceY: 3.4 },
+    ],
+    gate: {
+      switchPos: new THREE.Vector3(51.6, 15.95, 0),
+      gatePos: new THREE.Vector3(67.5, 16.2, 0),
+    },
+  },
+  {
+    index: 5,
+    hebrewTitle: "שלב 6: ארמון העננים",
+    skyColor: 0xcdb4db,
+    startSpawn: new THREE.Vector3(0, 2.4, 0),
+    goalPosition: new THREE.Vector3(77.5, 18.0, 0),
+    platforms: [
+      { x: 0, y: 0.2, width: 5.2, height: 0.75, depth: 3.4, color: 0x06d6a0, isSpring: false },
+      { x: 6.0, y: 1.6, width: 3.6, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      {
+        x: 11.8,
+        y: 2.8,
+        width: 3.8,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 11.8, baseY: 2.8, amplitudeX: 1.7, amplitudeY: 0.5, speed: 1.75, phase: 0 },
+      },
+      { x: 17.6, y: 4.0, width: 4.6, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 23.2, y: 5.0, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      { x: 28.8, y: 8.2, width: 3.8, height: 0.75, depth: 3.0, color: 0xf4a261, isSpring: false, isSinking: true },
+      { x: 34.6, y: 9.4, width: 5.0, height: 0.75, depth: 3.2, color: 0x4ecdc4, isSpring: false },
+      {
+        x: 40.8,
+        y: 10.8,
+        width: 3.8,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 40.8, baseY: 10.8, amplitudeX: 1.8, amplitudeY: 1.0, speed: 1.8, phase: 0.9 },
+      },
+      { x: 46.8, y: 12.2, width: 4.8, height: 0.75, depth: 3.2, color: 0xc77dff, isSpring: false },
+      { x: 52.6, y: 13.4, width: 2.8, height: 0.75, depth: 2.8, color: 0xff9f1c, isSpring: true },
+      // Switch high island
+      { x: 57.6, y: 17.0, width: 3.8, height: 0.75, depth: 3.0, color: 0x80ed99, isSpring: false },
+      // Lower bridge
+      { x: 58.6, y: 14.4, width: 4.6, height: 0.75, depth: 3.2, color: 0xffe66d, isSpring: false },
+      { x: 64.6, y: 15.4, width: 3.6, height: 0.75, depth: 3.0, color: 0xffb5a7, isSpring: false, isSinking: true },
+      {
+        x: 70.6,
+        y: 16.0,
+        width: 3.8,
+        height: 0.75,
+        depth: 3.2,
+        color: 0xffffff,
+        isSpring: false,
+        motion: { baseX: 70.6, baseY: 16.0, amplitudeX: 1.5, amplitudeY: 0.8, speed: 1.85, phase: 1.6 },
+      },
+      { x: 76.8, y: 16.4, width: 5.8, height: 0.75, depth: 3.4, color: 0x06d6a0, isSpring: false },
+    ],
+    stars: [
+      new THREE.Vector3(3.0, 2.0, 0),
+      new THREE.Vector3(6.0, 3.4, 0),
+      new THREE.Vector3(11.8, 4.9, 0),
+      new THREE.Vector3(17.6, 5.8, 0),
+      new THREE.Vector3(23.2, 8.2, 0),
+      new THREE.Vector3(28.8, 10.0, 0),
+      new THREE.Vector3(34.6, 11.2, 0),
+      new THREE.Vector3(40.8, 13.0, 0),
+      new THREE.Vector3(46.8, 14.0, 0),
+      new THREE.Vector3(52.6, 16.6, 0),
+      new THREE.Vector3(57.6, 18.8, 0),
+      new THREE.Vector3(58.6, 16.2, 0),
+      new THREE.Vector3(64.6, 17.2, 0),
+      new THREE.Vector3(70.6, 18.2, 0),
+      new THREE.Vector3(75.0, 18.2, 0),
+    ],
+    bumpers: [
+      { x: 17.6, y: 4.95, patrolX: 1.4, speed: 1.8, phase: 0 },
+      { x: 34.6, y: 10.35, patrolX: 1.5, speed: 1.9, phase: 1.0 },
+      { x: 46.8, y: 13.15, patrolX: 1.4, speed: 2.0, phase: 1.8 },
+      { x: 58.6, y: 15.35, patrolX: 1.3, speed: 1.9, phase: 0.5 },
+      { x: 75.2, y: 17.35, patrolX: 0.9, speed: 1.9, phase: 2.3 },
+    ],
+    windZones: [
+      { x: 26.0, y: 7.4, width: 2.6, height: 3.8, forceX: -2.8, forceY: 3.4 },
+      { x: 55.2, y: 15.6, width: 2.6, height: 3.8, forceX: -2.8, forceY: 3.4 },
+    ],
+    gate: {
+      switchPos: new THREE.Vector3(57.6, 17.55, 0),
+      gatePos: new THREE.Vector3(74.4, 18.0, 0),
     },
   },
 ];
@@ -344,6 +595,7 @@ export class StarterLevel {
   public readonly platforms: PlatformBox[] = [];
   public readonly stars: CollectibleStar[] = [];
   public readonly bumpers: BumperObstacle[] = [];
+  public readonly windZones: WindZone[] = [];
   public readonly goalMesh: THREE.Mesh;
   public readonly particles = new ParticleBurstPool(72);
 
@@ -375,6 +627,8 @@ export class StarterLevel {
   private readonly switchMat: THREE.MeshStandardMaterial;
   private readonly gateGeo: THREE.BoxGeometry;
   private readonly gateMat: THREE.MeshStandardMaterial;
+  private readonly windGeo: THREE.TorusGeometry;
+  private readonly windMat: THREE.MeshStandardMaterial;
   private readonly deckTexture: THREE.CanvasTexture;
   private readonly shadowTexture: THREE.CanvasTexture;
   private readonly shadowGeo: THREE.CircleGeometry;
@@ -477,6 +731,16 @@ export class StarterLevel {
       roughness: 0.25,
     });
 
+    this.windGeo = new THREE.TorusGeometry(0.9, 0.1, 10, 24);
+    this.windMat = new THREE.MeshStandardMaterial({
+      color: 0xe0fbfc,
+      emissive: 0x98f5e1,
+      emissiveIntensity: 0.4,
+      transparent: true,
+      opacity: 0.65,
+      roughness: 0.2,
+    });
+
     this.gateSwitchMesh = new THREE.Mesh(this.switchGeo, this.switchMat);
     this.gateSwitchMesh.visible = false;
     this.stageContentGroup.add(this.gateSwitchMesh);
@@ -554,6 +818,11 @@ export class StarterLevel {
       this.stageContentGroup.remove(b.mesh);
     }
     this.bumpers.length = 0;
+
+    for (const w of this.windZones) {
+      this.stageContentGroup.remove(w.mesh);
+    }
+    this.windZones.length = 0;
   }
 
   public loadStage(stageIndex: number): StageDefinition {
@@ -598,6 +867,15 @@ export class StarterLevel {
         phase: b.phase,
         radius: 0.55,
       });
+    }
+
+    if (def.windZones) {
+      for (const w of def.windZones) {
+        const mesh = new THREE.Mesh(this.windGeo, this.windMat);
+        mesh.position.set(w.x, w.y, 0);
+        this.stageContentGroup.add(mesh);
+        this.windZones.push({ mesh, ...w });
+      }
     }
 
     if (def.gate) {
@@ -779,6 +1057,11 @@ export class StarterLevel {
       b.mesh.rotation.z = -Math.cos(elapsedSec * b.speed + b.phase) * 0.5;
     }
 
+    for (const w of this.windZones) {
+      w.mesh.rotation.z = elapsedSec * 4.2;
+      w.mesh.rotation.y = Math.sin(elapsedSec * 2.5) * 0.45;
+    }
+
     if (this.gateActive && this.gateOpen && this.gateBarrierMesh.visible) {
       this.gateBarrierMesh.position.y -= 5.5 * dt;
       if (this.gateBarrierMesh.position.y < this.gateBaseY - 4.5) {
@@ -866,6 +1149,8 @@ export class StarterLevel {
     this.switchMat.dispose();
     this.gateGeo.dispose();
     this.gateMat.dispose();
+    this.windGeo.dispose();
+    this.windMat.dispose();
     this.deckTexture.dispose();
     this.shadowTexture.dispose();
     this.shadowGeo.dispose();

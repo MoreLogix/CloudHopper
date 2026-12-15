@@ -95,6 +95,13 @@ export class GameScene {
     this.camera.lookAt(this.targetLookAt);
   }
 
+  public setSkyTheme(skyHex: number): void {
+    (this.scene.background as THREE.Color).setHex(skyHex);
+    if (this.scene.fog) {
+      this.scene.fog.color.setHex(skyHex);
+    }
+  }
+
   public render(): void {
     this.renderer.render(this.scene, this.camera);
   }

@@ -140,7 +140,7 @@ function updateStageButtons(activeIndex: number): void {
   for (const btn of stageButtons) {
     const idx = Number(btn.dataset.stage);
     if (!Number.isNaN(idx)) {
-      const keyNum = idx + 5;
+      const keyNum = (idx + 5) % 10;
       btn.innerHTML = `${s.stageShort[idx] ?? `Stage ${idx + 1}`} <span class="keycap">${keyNum}</span>`;
       btn.classList.toggle("active", idx === activeIndex);
     }
@@ -197,9 +197,18 @@ function populateNeighborsForStage(stageIndex: number): void {
   } else if (stageIndex === 1) {
     companions.addNeighbor(new THREE.Vector3(11.8, 4.05, -0.7), 0xffe66d, g.owl, "owl");
     companions.addNeighbor(new THREE.Vector3(28.4, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
-  } else {
+  } else if (stageIndex === 2) {
     companions.addNeighbor(new THREE.Vector3(24.0, 7.45, -0.7), 0xff9ebb, g.bunny, "bunny");
     companions.addNeighbor(new THREE.Vector3(42.0, 11.25, -0.7), 0xffe66d, g.owl, "owl");
+  } else if (stageIndex === 3) {
+    companions.addNeighbor(new THREE.Vector3(29.4, 8.05, -0.7), 0x80ed99, g.frog, "frog");
+    companions.addNeighbor(new THREE.Vector3(41.2, 10.25, -0.7), 0xa8dadc, g.bear, "bear");
+  } else if (stageIndex === 4) {
+    companions.addNeighbor(new THREE.Vector3(18.0, 5.05, -0.7), 0xff9ebb, g.bunny, "bunny");
+    companions.addNeighbor(new THREE.Vector3(52.8, 13.85, -0.7), 0xffe66d, g.owl, "owl");
+  } else {
+    companions.addNeighbor(new THREE.Vector3(34.6, 10.45, -0.7), 0x80ed99, g.frog, "frog");
+    companions.addNeighbor(new THREE.Vector3(58.6, 15.45, -0.7), 0xa8dadc, g.bear, "bear");
   }
   companions.resetCompanionAt(level.startSpawn);
 }
@@ -348,6 +357,7 @@ for (const btn of charButtons) {
 function switchStage(stageIndex: number, announce = true): void {
   audio.unlock();
   const stageDef = level.loadStage(stageIndex);
+  gameScene.setSkyTheme(stageDef.skyColor);
   saveManager.setLastPlayedStage(stageDef.index);
   updateStageButtons(stageDef.index);
   collectedCount = 0;
@@ -490,6 +500,18 @@ window.addEventListener("keydown", (e) => {
     switchStage(2, true);
     return;
   }
+  if (e.code === "Digit8" || e.code === "Numpad8") {
+    switchStage(3, true);
+    return;
+  }
+  if (e.code === "Digit9" || e.code === "Numpad9") {
+    switchStage(4, true);
+    return;
+  }
+  if (e.code === "Digit0" || e.code === "Numpad0") {
+    switchStage(5, true);
+    return;
+  }
   if (e.code === "KeyL") {
     switchStage((level.currentStageIndex + 1) % STAGE_DEFINITIONS.length, true);
     return;
@@ -615,6 +637,17 @@ function resolvePlatformCollisions(dt: number): void {
   }
 }
 
+function resolveWindZones(dt: number): void {
+  for (const w of level.windZones) {
+    const inX = Math.abs(player.position.x - w.x) <= w.width * 0.5;
+    const inY = Math.abs(player.position.y - w.y) <= w.height * 0.5;
+    if (inX && inY) {
+      player.velocity.x += w.forceX * dt;
+      player.velocity.y += w.forceY * dt;
+    }
+  }
+}
+
 function resolveBumperObstacles(dt: number): void {
   if (bumperCooldown > 0) {
     bumperCooldown = Math.max(0, bumperCooldown - dt);
@@ -734,6 +767,7 @@ const lifecycle = new GameLifecycleController({
       spawnFeetBurst(7, 3.2, 1.6);
     });
     resolvePlatformCollisions(stepSec);
+    resolveWindZones(stepSec);
     resolveBumperObstacles(stepSec);
   },
   onFrameUpdate: (frameDt, elapsedSec) => {
@@ -781,6 +815,7 @@ const detachWebGlGuard = attachWebGlContextGuard(
 
 const [initBodyHex, initWingHex] = PROFILE_THEMES[initialProfile.id];
 companions.setCompanionTheme(initBodyHex, initWingHex);
+gameScene.setSkyTheme(level.getCurrentStageDefinition().skyColor);
 applyLanguage(currentLang, false);
 updateStarCounter();
 gameScene.renderer.compile(gameScene.scene, gameScene.camera);

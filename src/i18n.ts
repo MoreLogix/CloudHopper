@@ -22,8 +22,8 @@ export interface LocalizedStrings {
   charNames: Record<CharacterId, string>;
   charSelected: (name: string) => string;
   charSelectedSpeak: (name: string) => string;
-  stageNames: [string, string, string];
-  stageShort: [string, string, string];
+  stageNames: string[];
+  stageShort: string[];
   stageSwitchSpeak: (title: string) => string;
   profileNames: Record<ProfileId, string>;
   profileGreeting: (emoji: string, name: string) => string;
@@ -90,8 +90,15 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     },
     charSelected: (name) => `נבחרה דמות: ${name}`,
     charSelectedSpeak: (name) => `נבחרה הדמות ${name}`,
-    stageNames: ["שלב 1: עננים קופצניים", "שלב 2: פסגת הכוכבים", "שלב 3: ממלכת הקשת"],
-    stageShort: ["שלב 1", "שלב 2", "שלב 3"],
+    stageNames: [
+      "שלב 1: עננים קופצניים",
+      "שלב 2: פסגת הכוכבים",
+      "שלב 3: ממלכת הקשת",
+      "שלב 4: עמק הרוחות",
+      "שלב 5: גשר השקיעה",
+      "שלב 6: ארמון העננים",
+    ],
+    stageShort: ["שלב 1", "שלב 2", "שלב 3", "שלב 4", "שלב 5", "שלב 6"],
     stageSwitchSpeak: (title) => `עוברים אל ${title}`,
     profileNames: {
       lion: "אריה",
@@ -127,7 +134,7 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     helpJumpKey: "רווח / ⬆ / W",
     helpRestart: "התחלה מחדש",
     helpCharsTitle: "🧸 בחירת דמות ושלב",
-    helpStagesRow: "שלב 1 / שלב 2 / שלב 3",
+    helpStagesRow: "שלבים 1–6",
     helpProfileRow: "החלפת פרופיל שחקן",
     helpControlsTitle: "🎛️ מסך, קול, שפה ועזרה",
     helpFsRow: "מסך מלא",
@@ -161,8 +168,15 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     },
     charSelected: (name) => `Character: ${name}`,
     charSelectedSpeak: (name) => `Selected ${name}`,
-    stageNames: ["Stage 1: Bouncy Clouds", "Stage 2: Star Summit", "Stage 3: Rainbow Kingdom"],
-    stageShort: ["Stage 1", "Stage 2", "Stage 3"],
+    stageNames: [
+      "Stage 1: Bouncy Clouds",
+      "Stage 2: Star Summit",
+      "Stage 3: Rainbow Kingdom",
+      "Stage 4: Wind Valley",
+      "Stage 5: Sunset Bridges",
+      "Stage 6: Cloud Palace",
+    ],
+    stageShort: ["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6"],
     stageSwitchSpeak: (title) => `Moving to ${title}`,
     profileNames: {
       lion: "Lion",
@@ -198,7 +212,7 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     helpJumpKey: "Space / ⬆ / W",
     helpRestart: "Restart Stage",
     helpCharsTitle: "🧸 Characters, Stages & Profiles",
-    helpStagesRow: "Stage 1 / Stage 2 / Stage 3",
+    helpStagesRow: "Stages 1–6",
     helpProfileRow: "Switch Player Profile",
     helpControlsTitle: "🎛️ Screen, Sound, Language & Help",
     helpFsRow: "Fullscreen",

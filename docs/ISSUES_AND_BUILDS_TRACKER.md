@@ -7,9 +7,34 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#6` (`2026-12-15T13:01:56.138Z`) |
+| **Build** | `#7` (`2026-12-15T13:03:58.258Z`) |
 | **Branch** | `main` |
-| **Git** | `12db122` |
+| **Git** | `1308ee0` |
+
+---
+
+## CH-0010: Expand to 6 Complex Stages with Wind Zones & Sky Themes [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0010` |
+| **Status** | `Closed` |
+| **Severity** | `High` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 14:59 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#7`) |
+| **Opened Git SHA** | `1308ee0` (`main`) |
+| **Closed At** | `2026-12-15 15:09 (local)` |
+| **Closed In Build** | `0.1.0` Build `#8` |
+| **Last Updated** | `2026-12-15 15:09 (local)` |
+
+- **Reported Issue:** User requested: *"make more stages, many more and more complex!"*
+- **Root Cause / Triage:** Only 3 stages existed (`STAGE_DEFINITIONS`).
+- **Implementation & Fix:**
+  - Expanded `STAGE_DEFINITIONS` in `src/levels.ts` to 6 progressively complex stages (10–15 platforms, 8–15 stars each): Bouncy Clouds, Star Summit, Rainbow Kingdom, Wind Valley, Sunset Bridges, and Cloud Palace.
+  - Added swirling `WindZone` push/lift gusts (`resolveWindZones` in `src/main.ts`) and per-stage sky/fog themes (`setSkyTheme` in `src/scene.ts`).
+  - Updated `index.html`, `help.html`, `src/i18n.ts`, and `src/main.ts` with Stage 1–6 buttons (`5`–`9`, `0` keys and `L` cycle).
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 
