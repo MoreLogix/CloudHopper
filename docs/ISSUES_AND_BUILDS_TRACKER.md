@@ -7,9 +7,31 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#14` (`2026-12-15T14:24:00Z`) |
+| **Build** | `#15` (`2026-12-15T14:26:00Z`) |
 | **Branch** | `main` |
-| **Git** | `c91cb48` |
+| **Git** | `b3920ff` |
+
+---
+
+## CH-0017: Vivid 7-Band Multicolor Sky Rainbow [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0017` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:21 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#14`) |
+| **Opened Git SHA** | `b3920ff` (`main`) |
+| **Closed At** | `2026-12-15 16:26 (local)` |
+| **Closed In Build** | `0.1.0` Build `#15` |
+| **Last Updated** | `2026-12-15 16:26 (local)` |
+
+- **Reported Issue:** User reported: *"the rainbow in the sky should be a rainbow multicolor."*
+- **Root Cause / Triage:** Scene exponential fog and low opacity (`0.45`) washed out the pastel rainbow bands at `z = -34`.
+- **Implementation & Fix:** Upgraded the sky rainbow in `src/levels.ts` to 7 vivid bands (Red, Orange, Yellow, Green, Cyan, Blue, Violet) with `fog: false` and `opacity: 0.86`.
+- **Validation:** Verified with `npm run docs:html` and `npm run build`.
 
 ---
 

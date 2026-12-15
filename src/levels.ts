@@ -869,15 +869,16 @@ export class StarterLevel {
     this.bgTrees.instanceMatrix.needsUpdate = true;
     this.group.add(this.bgIslandsTop, this.bgIslandsBottom, this.bgTrees);
 
-    // Giant Pastel Rainbow Arch in the distant sky
-    const rainbowColors = [0xffadad, 0xffd6a5, 0xfdffb6, 0xcaffbf, 0x9bf6ff];
+    // Vivid 7-Band Multicolor Rainbow Arch in the distant sky (fog: false so colors stay vibrant)
+    const rainbowColors = [0xff3b30, 0xff9500, 0xffcc00, 0x34c759, 0x00c7be, 0x007aff, 0xaf52de];
     for (let r = 0; r < rainbowColors.length; r++) {
-      const geo = new THREE.TorusGeometry(24 - r * 1.15, 0.55, 10, 48, Math.PI);
+      const geo = new THREE.TorusGeometry(25 - r * 0.82, 0.72, 12, 56, Math.PI);
       const mat = new THREE.MeshBasicMaterial({
         color: rainbowColors[r],
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.86,
         depthWrite: false,
+        fog: false,
       });
       this.rainbowGeos.push(geo);
       this.rainbowMats.push(mat);
