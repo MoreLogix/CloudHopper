@@ -9,7 +9,7 @@
 | **Version** | `0.1.0` |
 | **Build** | `#1` (`2026-12-15T13:15:00+02:00`) |
 | **Branch** | `main` |
-| **Git** | `652be25` |
+| **Git** | `5c004d3` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
@@ -20,6 +20,8 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 - **Zero Per-Frame Allocations:** Pre-allocated geometries, materials, vectors, and pooled particles outside `requestAnimationFrame`.
 - **Hebrew (`he-IL`) RTL & Multi-Sensory Audio:** Synthesized Web Audio API effects + Hebrew `speechSynthesis` feedback with independent mute and Hebrew voice toggles.
 - **4 Characters & 2 Stages:** `קופצני`, `ענן שמש`, `נבט מנטה`, `תות כוכב` across 2 stages with moving cloud platforms and forgiving instant respawn.
+- **Living World Companions:** A golden flying companion that trails the player and hints toward uncollected stars when idle, plus friendly platform neighbors that wave, hop, and greet in Hebrew (`src/companions.ts`).
+- **4 Local Family Profiles & Fixed-Timestep Lifecycle:** `🦁 אריה`, `🦋 פרפר`, `🐬 דולפין`, `🌟 כוכב` persisted in `localStorage` (`src/storage.ts`), paired with `1/120`s fixed-step physics and WebGL context recovery (`src/lifecycle.ts`).
 - **Version & Build Metadata:** Tracked in `package.json`, `build.json`, `src/version.ts`, and displayed in `#build-badge` and `window.__CLOUD_HOPPER_BUILD__`.
 
 ## Keyboard Controls (No Mouse Needed)
@@ -30,6 +32,7 @@ A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, 
 | Jump | `Space` / `ArrowUp` / `W` |
 | Select Character (`1`–`4`) | `1`, `2`, `3`, `4` (or `C` to cycle) |
 | Select Stage (`1`–`2`) | `5`, `6` (or `L` to cycle) |
+| Cycle Family Profile | `P` |
 | Restart Stage | `R` |
 | Toggle Fullscreen | `F` (or `F11`) |
 | Toggle Graphical Help | `H` or `?` (`Esc` to close) |

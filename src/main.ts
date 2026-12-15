@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { GameScene } from "./scene";
 import { CharacterId, PlayerCharacter, PlayerInputState } from "./player";
-import { StarterLevel } from "./levels";
+import { StarterLevel, STAGE_DEFINITIONS } from "./levels";
 import { MultiSensoryAudio } from "./audio";
+import { LivingWorldCompanions } from "./companions";
+import { ProfileId, SaveProfileManager } from "./storage";
+import { attachWebGlContextGuard, GameLifecycleController } from "./lifecycle";
 import { BUILD_META, BuildMetadata, formatBuildBadge } from "./version";
 
 declare global {
@@ -33,27 +36,40 @@ const helpModal = document.getElementById("help-modal");
 const helpCloseBtn = document.getElementById("help-close-btn");
 const charButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.char-btn"));
 const stageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.stage-btn"));
+const profileButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.profile-btn"));
 const btnLeft = document.getElementById("btn-left");
 const btnRight = document.getElementById("btn-right");
 const btnJump = document.getElementById("btn-jump");
 
 const CHARACTER_ORDER: CharacterId[] = ["coral-hop", "sunny-cloud", "mint-sprout", "star-berry"];
+const PROFILE_ORDER: ProfileId[] = ["lion", "butterfly", "dolphin", "star"];
+
+const saveManager = new SaveProfileManager();
+const initialProfile = saveManager.getActiveProfile();
+const savedAudioPrefs = saveManager.getAudioPreferences();
 
 const gameScene = new GameScene(container);
-const level = new StarterLevel(0);
+const level = new StarterLevel(initialProfile.lastPlayedStageIndex);
 gameScene.scene.add(level.group);
 
 const audio = new MultiSensoryAudio();
-const player = new PlayerCharacter(level.startSpawn, "coral-hop");
+audio.setMuted(savedAudioPrefs.muted);
+audio.setHebrewSpeech(savedAudioPrefs.hebrewSpeechEnabled);
+
+const player = new PlayerCharacter(level.startSpawn, initialProfile.selectedCharacter);
 gameScene.scene.add(player.group);
+
+const companions = new LivingWorldCompanions();
+gameScene.scene.add(companions.group);
 
 let currentSafeSpawn = level.startSpawn.clone();
 let collectedCount = 0;
-let stageCompleted = false;
 let celebrationTimer = 0;
 let celebrationBurstTimer = 0;
 let wasOnGround = false;
 let helpOpen = false;
+let idleTimeSec = 0;
+let lastNeighborSpeechMs = 0;
 
 const burstOrigin = new THREE.Vector3();
 const keysDown = new Set<string>();
@@ -64,13 +80,28 @@ let prevJumpHeld = false;
 
 container.addEventListener("contextmenu", (e) => e.preventDefault());
 
+function clearAllInputs(): void {
+  keysDown.clear();
+  leftPointers.clear();
+  rightPointers.clear();
+  touchJumpPending = false;
+  prevJumpHeld = false;
+}
+
 function setStatus(text: string): void {
   if (statusBanner) statusBanner.textContent = text;
 }
 
 function updateStarCounter(): void {
   if (starCounter) {
-    starCounter.textContent = `⭐ ${collectedCount} / ${level.stars.length}`;
+    const profile = saveManager.getActiveProfile();
+    starCounter.textContent = `⭐ ${collectedCount} / ${level.stars.length} (${profile.emoji} ${profile.totalCumulativeStars})`;
+  }
+}
+
+function updateCharacterButtons(activeId: CharacterId): void {
+  for (const btn of charButtons) {
+    btn.classList.toggle("active", btn.dataset.char === activeId);
   }
 }
 
@@ -78,6 +109,37 @@ function updateStageButtons(activeIndex: number): void {
   for (const btn of stageButtons) {
     btn.classList.toggle("active", Number(btn.dataset.stage) === activeIndex);
   }
+}
+
+function updateProfileButtons(activeId: ProfileId): void {
+  for (const btn of profileButtons) {
+    btn.classList.toggle("active", btn.dataset.profile === activeId);
+  }
+}
+
+function syncAudioButtons(): void {
+  if (muteBtn) {
+    muteBtn.innerHTML = audio.isMuted()
+      ? '🔊 הפעל צליל <span class="keycap">M</span>'
+      : '🔇 השתקה <span class="keycap">M</span>';
+  }
+  if (hebrewVoiceBtn) {
+    hebrewVoiceBtn.innerHTML = audio.isHebrewSpeechEnabled()
+      ? '🔊 עברית <span class="keycap">V</span>'
+      : '🗣️ דיבור כבוי <span class="keycap">V</span>';
+  }
+}
+
+function populateNeighborsForStage(stageIndex: number): void {
+  companions.clearNeighbors();
+  if (stageIndex === 0) {
+    companions.addNeighbor(new THREE.Vector3(6.2, 1.9, -0.7), 0xff9ebb, "שלום חבר!");
+    companions.addNeighbor(new THREE.Vector3(23.5, 5.5, -0.7), 0x80ed99, "קפיצה נהדרת!");
+  } else {
+    companions.addNeighbor(new THREE.Vector3(18.2, 6.6, -0.7), 0xffe66d, "איזה יופי!");
+    companions.addNeighbor(new THREE.Vector3(28.5, 8.6, -0.7), 0xa8dadc, "כמעט הגעת!");
+  }
+  companions.resetCompanionAt(level.startSpawn);
 }
 
 function spawnFeetBurst(count: number, speed: number, upwardBias: number): void {
@@ -91,10 +153,7 @@ function setHelpOpen(open: boolean): void {
     helpModal.classList.toggle("open", open);
   }
   if (open) {
-    keysDown.clear();
-    leftPointers.clear();
-    rightPointers.clear();
-    touchJumpPending = false;
+    clearAllInputs();
     audio.speakHebrew("מדריך המקשים פתוח", true);
   }
 }
@@ -121,22 +180,16 @@ function updateFullscreenButton(): void {
 
 function toggleMute(): void {
   const isMuted = audio.toggleMute();
-  if (muteBtn) {
-    muteBtn.innerHTML = isMuted
-      ? '🔊 הפעל צליל <span class="keycap">M</span>'
-      : '🔇 השתקה <span class="keycap">M</span>';
-  }
+  saveManager.setAudioPreferences(isMuted, audio.isHebrewSpeechEnabled());
+  syncAudioButtons();
 }
 
 function toggleHebrewVoice(): void {
   audio.unlock();
   const next = !audio.isHebrewSpeechEnabled();
   audio.setHebrewSpeech(next);
-  if (hebrewVoiceBtn) {
-    hebrewVoiceBtn.innerHTML = next
-      ? '🔊 עברית <span class="keycap">V</span>'
-      : '🗣️ דיבור כבוי <span class="keycap">V</span>';
-  }
+  saveManager.setAudioPreferences(audio.isMuted(), next);
+  syncAudioButtons();
   if (next) {
     audio.speakHebrew("קול בעברית פעיל");
   }
@@ -145,9 +198,8 @@ function toggleHebrewVoice(): void {
 function selectCharacter(id: CharacterId): void {
   audio.unlock();
   const preset = player.setCharacter(id);
-  for (const btn of charButtons) {
-    btn.classList.toggle("active", btn.dataset.char === id);
-  }
+  saveManager.setSelectedCharacter(id);
+  updateCharacterButtons(id);
   spawnFeetBurst(12, 4.2, 2.6);
   audio.playTone(440, 660, 0.16, "sine", 0.14);
   setStatus(`נבחרה דמות: ${preset.hebrewName}`);
@@ -157,24 +209,25 @@ function selectCharacter(id: CharacterId): void {
 for (const btn of charButtons) {
   btn.addEventListener("click", () => {
     const id = btn.dataset.char as CharacterId | undefined;
-    if (id) {
-      selectCharacter(id);
-    }
+    if (id) selectCharacter(id);
   });
 }
 
 function switchStage(stageIndex: number, announceInHebrew = true): void {
   audio.unlock();
   const stageDef = level.loadStage(stageIndex);
+  saveManager.setLastPlayedStage(stageDef.index);
   updateStageButtons(stageDef.index);
   collectedCount = 0;
-  stageCompleted = false;
   celebrationTimer = 0;
   celebrationBurstTimer = 0;
   wasOnGround = false;
+  idleTimeSec = 0;
+  lifecycle.setPhase("PLAYING");
   player.group.rotation.y = 0;
   currentSafeSpawn.copy(level.startSpawn);
   player.respawnAt(level.startSpawn);
+  populateNeighborsForStage(stageDef.index);
   spawnFeetBurst(12, 4.2, 2.6);
   updateStarCounter();
   setStatus(stageDef.hebrewTitle);
@@ -186,22 +239,40 @@ function switchStage(stageIndex: number, announceInHebrew = true): void {
 for (const btn of stageButtons) {
   btn.addEventListener("click", () => {
     const idx = Number(btn.dataset.stage);
-    if (!Number.isNaN(idx)) {
-      switchStage(idx, true);
-    }
+    if (!Number.isNaN(idx)) switchStage(idx, true);
+  });
+}
+
+function switchProfile(id: ProfileId): void {
+  audio.unlock();
+  const profile = saveManager.switchProfile(id);
+  updateProfileButtons(profile.id);
+  player.setCharacter(profile.selectedCharacter);
+  updateCharacterButtons(profile.selectedCharacter);
+  switchStage(profile.lastPlayedStageIndex, false);
+  setStatus(`שלום ${profile.emoji} ${profile.hebrewLabel}!`);
+  audio.speakHebrew(`שלום ${profile.hebrewLabel}`);
+}
+
+for (const btn of profileButtons) {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.profile as ProfileId | undefined;
+    if (id) switchProfile(id);
   });
 }
 
 function resetStage(): void {
   level.resetStars();
   collectedCount = 0;
-  stageCompleted = false;
   celebrationTimer = 0;
   celebrationBurstTimer = 0;
   wasOnGround = false;
+  idleTimeSec = 0;
+  lifecycle.setPhase("PLAYING");
   player.group.rotation.y = 0;
   currentSafeSpawn.copy(level.startSpawn);
   player.respawnAt(level.startSpawn);
+  companions.resetCompanionAt(level.startSpawn);
   spawnFeetBurst(10, 4.0, 2.4);
   updateStarCounter();
   setStatus(level.getCurrentStageDefinition().hebrewTitle);
@@ -275,6 +346,12 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.code === "KeyL") {
     switchStage(level.currentStageIndex === 0 ? 1 : 0, true);
+    return;
+  }
+  if (e.code === "KeyP") {
+    const curId = saveManager.getActiveProfile().id;
+    const nextIdx = (PROFILE_ORDER.indexOf(curId) + 1) % PROFILE_ORDER.length;
+    switchProfile(PROFILE_ORDER[nextIdx]);
   }
 });
 
@@ -318,7 +395,7 @@ helpModal?.addEventListener("click", (e) => {
 });
 
 function readInput(): PlayerInputState {
-  if (stageCompleted || helpOpen) {
+  if (!lifecycle.isPlaying() || helpOpen) {
     prevJumpHeld = false;
     touchJumpPending = false;
     return { moveX: 0, jumpPressed: false };
@@ -377,6 +454,20 @@ function resolvePlatformCollisions(dt: number): void {
   wasOnGround = player.onGround;
 }
 
+function findNearestUncollectedStarPos(): THREE.Vector3 | null {
+  let bestDistSq = Infinity;
+  let bestPos: THREE.Vector3 | null = null;
+  for (const star of level.stars) {
+    if (star.collected) continue;
+    const dSq = player.position.distanceToSquared(star.mesh.position);
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      bestPos = star.mesh.position;
+    }
+  }
+  return bestPos;
+}
+
 function checkPickupsAndGoal(): void {
   for (const star of level.stars) {
     if (star.collected) continue;
@@ -386,26 +477,35 @@ function checkPickupsAndGoal(): void {
       collectedCount += 1;
       updateStarCounter();
       player.triggerSquash(1.28, 1.28);
+      companions.triggerCompanionCheer();
       level.particles.spawnBurst(star.mesh.position, 16, 5.4, 3.4, 0.65);
       audio.onStarCollect(collectedCount, level.stars.length);
       setStatus(`כל הכבוד! כוכב ${collectedCount}`);
     }
   }
 
-  if (!stageCompleted && player.position.distanceTo(level.goalMesh.position) < player.radius + 1.1) {
-    stageCompleted = true;
+  if (lifecycle.isPlaying() && player.position.distanceTo(level.goalMesh.position) < player.radius + 1.1) {
+    lifecycle.setPhase("CELEBRATING");
     celebrationTimer = 2.4;
     celebrationBurstTimer = 0;
     level.setGoalCelebrating(true);
+    companions.triggerCompanionCheer();
     player.triggerSquash(1.38, 1.38);
     level.particles.spawnBurst(level.goalMesh.position, 24, 6.4, 4.4, 0.8);
+    const grade = saveManager.recordStageCompletion(
+      level.currentStageIndex,
+      collectedCount,
+      level.stars.length,
+      STAGE_DEFINITIONS.length
+    );
+    updateStarCounter();
     audio.onGoalReached();
-    setStatus("יש! הגענו ליעד! כל הכבוד!");
+    setStatus(`יש! ${"⭐".repeat(grade.gradeStars)} הגענו ליעד!`);
   }
 }
 
 function updateGoalCelebration(dt: number): void {
-  if (!stageCompleted) return;
+  if (lifecycle.getPhase() !== "CELEBRATING") return;
 
   celebrationTimer -= dt;
   celebrationBurstTimer -= dt;
@@ -428,47 +528,92 @@ function updateGoalCelebration(dt: number): void {
   }
 }
 
+let elapsedSecCache = 0;
+
+const lifecycle = new GameLifecycleController({
+  fixedStepSec: 1 / 120,
+  maxFrameDeltaSec: 0.05,
+  onClearInputs: clearAllInputs,
+  onFixedStep: (stepSec) => {
+    const input = readInput();
+    if (Math.abs(input.moveX) < 0.05 && !input.jumpPressed && player.onGround) {
+      idleTimeSec += stepSec;
+    } else {
+      idleTimeSec = 0;
+    }
+    player.update(stepSec, input, elapsedSecCache, () => {
+      audio.onJump();
+      spawnFeetBurst(7, 3.2, 1.6);
+    });
+    resolvePlatformCollisions(stepSec);
+  },
+  onFrameUpdate: (frameDt, elapsedSec) => {
+    elapsedSecCache = elapsedSec;
+    level.update(elapsedSec, frameDt);
+    level.updatePlayerShadow(player.position.x, player.position.y, player.radius);
+
+    const hintTarget = idleTimeSec > 4 ? findNearestUncollectedStarPos() : null;
+    companions.update(frameDt, elapsedSec, player.position, hintTarget, (pos, greeting) => {
+      level.particles.spawnBurst(pos, 10, 3.8, 2.5, 0.5);
+      setStatus(greeting);
+      const nowMs = performance.now();
+      if (nowMs - lastNeighborSpeechMs >= 3500) {
+        lastNeighborSpeechMs = nowMs;
+        audio.speakHebrew(greeting, true);
+      }
+    });
+
+    if (lifecycle.isPlaying() && player.position.y < level.fallThresholdY) {
+      const needsHelper = saveManager.registerFallAndCheckHelper(player.position.x);
+      player.respawnAt(currentSafeSpawn);
+      wasOnGround = false;
+      spawnFeetBurst(10, 3.8, 2.4);
+      if (needsHelper) {
+        setStatus("בוא ננסה יחד! חוזרים לענן הבטוח");
+        audio.speakHebrew("בוא ננסה יחד! חוזרים לענן הבטוח", true);
+      } else {
+        audio.onSafeRespawn();
+        setStatus("הופ! חוזרים לענן הבטוח");
+      }
+    }
+
+    checkPickupsAndGoal();
+    updateGoalCelebration(frameDt);
+    gameScene.updateCamera(player.position, frameDt);
+    gameScene.render();
+  },
+});
+
+const detachWebGlGuard = attachWebGlContextGuard(
+  gameScene.renderer.domElement,
+  () => lifecycle.setPhase("PAUSED"),
+  () => lifecycle.setPhase("PLAYING")
+);
+
+updateProfileButtons(initialProfile.id);
+updateCharacterButtons(initialProfile.selectedCharacter);
+updateStageButtons(initialProfile.lastPlayedStageIndex);
+syncAudioButtons();
+populateNeighborsForStage(initialProfile.lastPlayedStageIndex);
+updateStarCounter();
+gameScene.renderer.compile(gameScene.scene, gameScene.camera);
+
 let lastTime = performance.now();
-let elapsed = 0;
 
 function loop(now: number): void {
   const rawDt = (now - lastTime) / 1000;
   lastTime = now;
   gameScene.monitorFrameBudget(rawDt);
-  const dt = Math.min(Math.max(rawDt, 0), 0.05);
-  elapsed += dt;
-
-  level.update(elapsed, dt);
-
-  const input = readInput();
-  player.update(dt, input, elapsed, () => {
-    audio.onJump();
-    spawnFeetBurst(7, 3.2, 1.6);
-  });
-
-  resolvePlatformCollisions(dt);
-  level.updatePlayerShadow(player.position.x, player.position.y, player.radius);
-
-  if (!stageCompleted && player.position.y < level.fallThresholdY) {
-    player.respawnAt(currentSafeSpawn);
-    wasOnGround = false;
-    spawnFeetBurst(10, 3.8, 2.4);
-    audio.onSafeRespawn();
-    setStatus("הופ! חוזרים לענן הבטוח");
-  }
-
-  checkPickupsAndGoal();
-  updateGoalCelebration(dt);
-  gameScene.updateCamera(player.position, dt);
-  gameScene.render();
-
+  lifecycle.stepFrame(rawDt);
   requestAnimationFrame(loop);
 }
 
-updateStarCounter();
 requestAnimationFrame(loop);
 
 window.addEventListener("beforeunload", () => {
+  detachWebGlGuard();
+  lifecycle.dispose();
+  companions.dispose();
   level.dispose();
   player.dispose();
   gameScene.dispose();

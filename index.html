@@ -89,18 +89,18 @@
         margin-inline-start: 4px;
         direction: ltr;
       }
-      button.char-btn, button.stage-btn {
+      button.char-btn, button.stage-btn, button.profile-btn {
         border: 3px solid transparent;
         border-radius: 14px;
-        padding: 8px 14px;
-        font-size: 15px;
+        padding: 8px 12px;
+        font-size: 14px;
         font-weight: 800;
         cursor: pointer;
         background: rgba(255, 255, 255, 0.92);
         color: #1b2a4a;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
       }
-      button.char-btn.active, button.stage-btn.active {
+      button.char-btn.active, button.stage-btn.active, button.profile-btn.active {
         border-color: #1b2a4a;
         background: #ffe66d;
         transform: translateY(-2px);
@@ -305,6 +305,13 @@
           <button class="stage-btn active" data-stage="0" type="button">שלב 1 <span class="keycap">5</span></button>
           <button class="stage-btn" data-stage="1" type="button">שלב 2 <span class="keycap">6</span></button>
         </div>
+        <div class="selector-group" id="profile-bar" aria-label="בחירת פרופיל">
+          <span class="selector-label">פרופיל <span class="keycap" style="background:#ffe66d">P</span>:</span>
+          <button class="profile-btn active" data-profile="lion" type="button">🦁 אריה</button>
+          <button class="profile-btn" data-profile="butterfly" type="button">🦋 פרפר</button>
+          <button class="profile-btn" data-profile="dolphin" type="button">🐬 דולפין</button>
+          <button class="profile-btn" data-profile="star" type="button">🌟 כוכב</button>
+        </div>
       </div>
       <div class="touch-bar">
         <div class="touch-group">
@@ -338,6 +345,7 @@
               <div class="key-row"><span><span class="char-dot" style="background:#06d6a0"></span>נבט מנטה</span><span class="kbd-pill">3</span></div>
               <div class="key-row"><span><span class="char-dot" style="background:#c77dff"></span>תות כוכב</span><span class="kbd-pill">4</span></div>
               <div class="key-row"><span>שלב 1 / שלב 2</span><span class="kbd-pill">5 / 6</span></div>
+              <div class="key-row"><span>החלפת פרופיל שחקן</span><span class="kbd-pill">P</span></div>
             </div>
             <div class="help-box">
               <h3>🎛️ מסך, קול ועזרה</h3>

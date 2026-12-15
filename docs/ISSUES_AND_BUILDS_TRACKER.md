@@ -9,7 +9,31 @@
 | **Version** | `0.1.0` |
 | **Build** | `#1` (`2026-12-15T13:15:00+02:00`) |
 | **Branch** | `main` |
-| **Git** | `652be25` |
+| **Git** | `5c004d3` |
+
+---
+
+## CH-0004: Living World Companions, Local Save Profiles, and Lifecycle Sub-Stepping [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0004` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `player` |
+| **Opened At** | `2026-12-15 13:28 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#1`) |
+| **Opened Git SHA** | `5c004d3` (`main`) |
+| **Closed At** | `2026-12-15 13:33 (local)` |
+| **Closed In Build** | `0.1.0` Build `#1` (`5c004d3`) |
+| **Last Updated** | `2026-12-15 13:33 (local)` |
+
+- **Reported Issue:** Add skills and developments from `docs/Friendly Companions.md` and master blueprint (`living-world-companions`, `local-save-profiles`, `progression-layers-difficulty`, `game-architecture-lifecycle`, `camera-parent-safety`, plus `src/companions.ts`, `src/storage.ts`, `src/lifecycle.ts`).
+- **Implementation & Fix:**
+  - Added 5 skills in `skills/` and `.agents/skills/`: `living-world-companions`, `local-save-profiles`, `progression-layers-difficulty`, `game-architecture-lifecycle`, and `camera-parent-safety`.
+  - Implemented `src/companions.ts` (`LivingWorldCompanions`), `src/storage.ts` (`SaveProfileManager`), and `src/lifecycle.ts` (`GameLifecycleController`, `attachWebGlContextGuard`).
+  - Wired into `index.html`, `help.html`, and `src/main.ts` with 4 local profiles (`P` key + HUD buttons), 1–3 star grading, idle star-hint companion, platform neighbor greetings with 3.5s speech cooldown, and `1/120`s fixed-step physics.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 
