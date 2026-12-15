@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#27` (`2026-12-15T14:43:08.304Z`) |
+| **Build** | `#28` (`2026-12-15T14:44:12.476Z`) |
 | **Branch** | `main` |
-| **Git** | `fca97cd` |
+| **Git** | `2bbcfd8` |
+
+---
+
+## CH-0030: Guaranteed Return Spring Bridge Before Last Platform & Solid Switch Placement [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0030` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:43 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#27`) |
+| **Opened Git SHA** | `2bbcfd8` (`main`) |
+| **Closed At** | `2026-12-15 16:44 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#28`) |
+| **Last Updated** | `2026-12-15 16:44 (local)` |
+
+- **Request:** Ensure the player cannot get stuck on the last platform with no way to go back (e.g., if the Rainbow Gate is locked or stars were missed).
+- **Resolution:** Tracked `mainPlatforms` separately in `generateRandomizedStage` so `lastPlat` and `switchPlat` always reference main-path platforms (preferring a non-moving, non-spring platform for the Gold Switch), and added a guaranteed Return Spring Bridge (`isSpring: true`, `width: 2.6`) in the gap before `lastPlat` so the player can always bounce back to earlier platforms.
 
 ---
 

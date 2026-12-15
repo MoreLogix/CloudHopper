@@ -1590,6 +1590,7 @@ export class StarterLevel {
     const palette = [0x4ecdc4, 0xffe66d, 0x06d6a0, 0xc77dff, 0xffb5a7, 0xf4a261, 0x9bf6ff];
     const platCount = base.platforms.length;
     const platforms: StageDefinition["platforms"] = [];
+    const mainPlatforms: StageDefinition["platforms"] = [];
     const stars: THREE.Vector3[] = [];
     const bumpers: StageDefinition["bumpers"] = [];
     const monsters: NonNullable<StageDefinition["monsters"]> = [];
@@ -1598,6 +1599,7 @@ export class StarterLevel {
 
     const first = base.platforms[0];
     platforms.push({ ...first });
+    mainPlatforms.push(platforms[0]);
     let prevX = first.x;
     let prevY = first.y;
     let prevWidth = first.width;
@@ -1648,7 +1650,7 @@ export class StarterLevel {
             ? 0.1 + Math.random() * 0.25
             : 0.55 + Math.random() * 0.95;
 
-      platforms.push({
+      const mainPlat: StageDefinition["platforms"][number] = {
         x,
         y,
         width,
@@ -1668,7 +1670,9 @@ export class StarterLevel {
             pattern: chosenPattern,
           }
           : undefined,
-      });
+      };
+      platforms.push(mainPlat);
+      mainPlatforms.push(mainPlat);
 
       // Mid-gap floating Spring Pad object so players can bounce across wide gaps
       if (!isLast && gap > 2.75 && Math.random() < 0.72) {
@@ -1784,12 +1788,35 @@ export class StarterLevel {
       prevWasSpring = isSpring;
     }
 
-    const lastPlat = platforms[platforms.length - 1];
+    const lastPlat = mainPlatforms[mainPlatforms.length - 1];
+    const prevMainPlat = mainPlatforms.length >= 2 ? mainPlatforms[mainPlatforms.length - 2] : lastPlat;
     const goalPosition = new THREE.Vector3(lastPlat.x + 0.8, lastPlat.y + 1.6, 0);
 
+    // Always provide a guaranteed return spring bridge before the last platform so the player can never get stuck there
+    if (mainPlatforms.length >= 2) {
+      const bridgeX = (prevMainPlat.x + prevMainPlat.width * 0.5 + lastPlat.x - lastPlat.width * 0.5) * 0.5;
+      const bridgeY = Math.min(prevMainPlat.y, lastPlat.y) - 0.55;
+      platforms.push({
+        x: bridgeX,
+        y: bridgeY,
+        width: 2.6,
+        height: 0.6,
+        depth: 2.8,
+        color: 0xff9f1c,
+        isSpring: true,
+        isSinking: false,
+      });
+    }
+
     let gate: GateDefinition | undefined;
-    if (base.gate && platforms.length >= 5) {
-      const switchPlat = platforms[Math.floor(platforms.length * 0.65)];
+    if (base.gate && mainPlatforms.length >= 5) {
+      const targetIdx = Math.max(1, Math.floor(mainPlatforms.length * 0.65));
+      let switchPlat = mainPlatforms[targetIdx];
+      // Prefer a solid non-moving main platform for the Gold Switch
+      if (switchPlat.motion || switchPlat.isSpring) {
+        const solid = mainPlatforms.slice(1, -1).find((p) => !p.motion && !p.isSpring);
+        if (solid) switchPlat = solid;
+      }
       gate = {
         switchPos: new THREE.Vector3(switchPlat.x, switchPlat.y + 0.55, 0),
         gatePos: new THREE.Vector3(lastPlat.x - 1.9, lastPlat.y + 1.6, 0),
