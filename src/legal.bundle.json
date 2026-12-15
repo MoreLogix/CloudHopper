@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-15",
+  "sourceFiles": [
+    "legal/PRIVACY.md",
+    "legal/LICENSING.md",
+    "legal/TERMS.md",
+    "legal/MIT LICENSE",
+    "legal/THIRD_PARTY_NOTICES.txt"
+  ],
+  "terms": {
+    "summary": "Terms of Service for Logix Games: Cloud Hopper. Provided AS-IS for family entertainment under the MIT License.",
+    "lastUpdated": "2026-12-15",
+    "sections": [
+      {
+        "title": "DISCLAIMER (MANDATORY — PLEASE READ)",
+        "body": "**AS-IS SOFTWARE WARRANTY:** THE GAME / SOFTWARE IS PROVIDED **\"AS IS\"** AND **\"AS AVAILABLE\"**, WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, UNINTERRUPTED ACCESS, OR BUG-FREE OPERATION."
+      },
+      {
+        "title": "1. Entertainment Only — Scope",
+        "body": "Cloud Hopper is a **3D browser platformer for entertainment only**. It is provided free of charge for family and child play."
+      },
+      {
+        "title": "2. Open-Source License & Intellectual Property",
+        "body": "Cloud Hopper application source code is published under the [MIT License](./MIT%20LICENSE) and includes third-party open-source dependencies listed in [THIRD_PARTY_NOTICES.txt](./THIRD_PARTY_NOTICES.txt) and [LICENSING.md](./LICENSING.md)."
+      },
+      {
+        "title": "3. Limitation of Liability",
+        "body": "To the maximum extent permitted by law, MoreLogix shall not be liable for any indirect, incidental, consequential, special, or lost-profit damages arising from the use of this software. Total cumulative liability shall not exceed **$0** for free use."
+      },
+      {
+        "title": "4. Governing Law",
+        "body": "These Terms are governed by the laws of the **State of Israel**, without regard to conflict-of-law principles, with exclusive jurisdiction in the competent courts of **Tel Aviv-Yafo**, without prejudice to mandatory consumer-protection laws in your country of residence."
+      },
+      {
+        "title": "5. Contact",
+        "body": "Questions about these Terms: [morelogix1@gmail.com](mailto:morelogix1@gmail.com)"
+      }
+    ]
+  },
+  "privacy": {
+    "summary": "Privacy-first and offline-first. Cloud Hopper runs entirely in your browser with no cloud login, no analytics, no advertising SDKs, and no personal data collection from children or parents.",
+    "lastUpdated": "2026-12-15",
+    "sections": [
+      {
+        "title": "1. Offline-First & Zero Personal Data",
+        "body": "- **No Accounts or Logins:** Cloud Hopper does not require registration, names, email addresses, or user profiles.\n- **Local Browser Execution:** All 3D rendering, synthesized Web Audio API sound effects, and Hebrew (`he-IL`) speech synthesis run locally on your device.\n- **No Cloud Telemetry or Analytics:** This game does not include Google Analytics, Mixpanel, telemetry beacons, or behavioral tracking."
+      },
+      {
+        "title": "2. Children's Privacy (COPPA / GDPR-K / Israeli Privacy Protection Law)",
+        "body": "Cloud Hopper is designed for 5-year-old children and their families. We **do not knowingly or unknowingly collect, store, or transmit any personal information** from children or adults.\n\n- **No Advertising SDKs:** There are zero ads, zero in-app purchases, and zero external ad networks.\n- **No External Links in Gameplay:** Gameplay keeps children safely inside the game canvas without popups or outbound links."
+      },
+      {
+        "title": "3. Browser Audio & Speech Synthesis",
+        "body": "- **Web Audio API:** Sound effects are synthesized locally in memory.\n- **Speech Synthesis (`he-IL`):** Voice feedback uses your browser's built-in `window.speechSynthesis` API. No audio is recorded or transmitted by Cloud Hopper."
+      },
+      {
+        "title": "4. Hosting & Static Assets",
+        "body": "If you play Cloud Hopper via GitHub Pages or another static web host, standard web server logs operated by that host may record standard HTTP request metadata (such as IP address and browser user-agent) according to that host's privacy policy."
+      },
+      {
+        "title": "5. Contact",
+        "body": "For privacy questions or requests, contact MoreLogix at:\n\n- Email: [morelogix1@gmail.com](mailto:morelogix1@gmail.com)"
+      }
+    ]
+  },
+  "licensing": {
+    "summary": "Cloud Hopper application source is MIT. Bundled npm dependencies (Three.js, Vite, TypeScript) retain their respective open-source licenses.",
+    "mitLicenseText": "MIT License\n\nCopyright (c) 2026 Morelogix\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+    "otherNotices": [
+      {
+        "title": "Three.js",
+        "license": "MIT",
+        "href": "https://threejs.org/",
+        "body": "3D WebGL rendering engine used at runtime under the MIT License."
+      },
+      {
+        "title": "Vite & TypeScript",
+        "license": "MIT / Apache-2.0",
+        "href": "https://vite.dev/",
+        "body": "Build tooling and type checker used during development and bundling."
+      }
+    ],
+    "sections": [
+      {
+        "title": "1. Application Source Code",
+        "body": "Cloud Hopper (`קופצני העננים`) application source code is licensed under the **MIT License** (Copyright © 2026 Morelogix). See [MIT LICENSE](./MIT%20LICENSE)."
+      },
+      {
+        "title": "2. Third-Party Dependencies",
+        "body": "Runtime and build dependencies are documented in [THIRD_PARTY_NOTICES.txt](./THIRD_PARTY_NOTICES.txt), automatically generated from `package-lock.json` during `npm run legal:build`."
+      }
+    ]
+  }
+}

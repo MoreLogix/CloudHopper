@@ -1,0 +1,68 @@
+name: Cloud Hopper CI Build & Backup
+
+on:
+  push:
+    branches: ["main", "master"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Legal verify, Type-check, and Production Build
+        run: npm run build
+
+      - name: Verify dist/ bundle size under 10 MB
+        run: |
+          SIZE_BYTES=$(du -sb dist | cut -f1)
+          echo "dist/ size: $SIZE_BYTES bytes"
+          if [ "$SIZE_BYTES" -ge 10485760 ]; then
+            echo "ERROR: dist/ exceeds 10 MB limit!"
+            exit 1
+          fi
+
+      - name: Read version and build metadata
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          BUILD_NUM=$(node -p "require('./build.json').buildNumber")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_num=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifact (dist/)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-hopper-v${{ steps.meta.outputs.version }}-build-${{ steps.meta.outputs.build_num }}
+          path: dist/
+          retention-days: 90
+
+      - name: Package & Publish GitHub Release (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            LICENSE
+            legal/PRIVACY.md
+            legal/TERMS.md
+            legal/THIRD_PARTY_NOTICES.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

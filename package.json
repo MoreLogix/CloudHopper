@@ -1,0 +1,30 @@
+{
+  "name": "logix-games-cloudhopper",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cloud Hopper (קופצני העננים) — 3D browser platformer for 5-year-old children built with Vite, TypeScript, and Three.js",
+  "author": "MoreLogix",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run legal:build && tsc --noEmit && vite build && npm run legal:dist",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build:bump": "node scripts/bump-build.mjs",
+    "legal:notices": "node scripts/generate-third-party-notices.mjs",
+    "legal:bundle": "node scripts/generate-legal-bundle.mjs",
+    "legal:verify": "node scripts/legal-verify.mjs",
+    "legal:dist": "node scripts/legal-distribute.mjs",
+    "legal:build": "npm run legal:notices && npm run legal:bundle && npm run legal:verify",
+    "docs:snapshot": "node scripts/refresh-docs-snapshot.mjs"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.174.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}
