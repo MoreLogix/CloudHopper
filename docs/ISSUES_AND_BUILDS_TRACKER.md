@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#20` (`2026-12-15T14:33:41.218Z`) |
+| **Build** | `#21` (`2026-12-15T14:34:52.249Z`) |
 | **Branch** | `main` |
-| **Git** | `5804d32` |
+| **Git** | `4cd31bd` |
+
+---
+
+## CH-0023: Randomized Monster Types & Fur Colors Per Stage [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0023` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:34 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#20`) |
+| **Opened Git SHA** | `4cd31bd` (`main`) |
+| **Closed At** | `2026-12-15 16:35 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#21`) |
+| **Last Updated** | `2026-12-15 16:35 (local)` |
+
+- **Request:** Randomize monster types instead of spawning species in fixed sequential order.
+- **Resolution:** Extended `StageDefinition["monsters"]` with `species` and `colorIndex`, updated `createMonsterGroup(speciesIndex, colorIndex)` to mix any of the 4 animal monster species with any of the 4 fur colors (16 combinations), and randomized both in `generateRandomizedStage` and `loadStage`.
 
 ---
 

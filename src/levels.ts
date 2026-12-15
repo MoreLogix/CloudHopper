@@ -121,6 +121,8 @@ export interface StageDefinition {
     patrolX: number;
     speed: number;
     phase: number;
+    species?: number;
+    colorIndex?: number;
   }[];
   sweeps?: {
     x: number;
@@ -1147,11 +1149,12 @@ export class StarterLevel {
     this.sweeps.length = 0;
   }
 
-  private createMonsterGroup(variantIndex = 0): THREE.Group {
+  private createMonsterGroup(speciesIndex = 0, colorIndex = speciesIndex): THREE.Group {
     const group = new THREE.Group();
     group.scale.setScalar(1.38);
-    const species = ((variantIndex % 4) + 4) % 4;
-    const furMat = this.monsterBodyMats[variantIndex % this.monsterBodyMats.length];
+    const species = ((speciesIndex % 4) + 4) % 4;
+    const matCount = this.monsterBodyMats.length;
+    const furMat = this.monsterBodyMats[((colorIndex % matCount) + matCount) % matCount];
 
     if (species === 0) {
       // Species 0: Fluffy Yeti (tall furry torso, big round ears, golden horns, fangs)
@@ -1472,7 +1475,9 @@ export class StarterLevel {
     if (def.monsters) {
       for (let mi = 0; mi < def.monsters.length; mi++) {
         const m = def.monsters[mi];
-        const group = this.createMonsterGroup(mi);
+        const species = m.species ?? Math.floor(Math.random() * 4);
+        const colorIndex = m.colorIndex ?? Math.floor(Math.random() * this.monsterBodyMats.length);
+        const group = this.createMonsterGroup(species, colorIndex);
         group.position.set(m.x, m.y + 0.16, 0);
         this.stageContentGroup.add(group);
         this.monsters.push({
@@ -1605,6 +1610,8 @@ export class StarterLevel {
             patrolX: Math.min(1.6, width * 0.3),
             speed: 1.4 + Math.random() * 0.7,
             phase: Math.random() * Math.PI * 2,
+            species: Math.floor(Math.random() * 4),
+            colorIndex: Math.floor(Math.random() * this.monsterBodyMats.length),
           });
         }
         if (Math.random() < 0.45 + base.index * 0.06) {
