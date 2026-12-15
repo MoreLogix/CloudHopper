@@ -848,7 +848,7 @@ const lifecycle = new GameLifecycleController({
   },
   onFrameUpdate: (frameDt, elapsedSec) => {
     elapsedSecCache = elapsedSec;
-    level.update(elapsedSec, frameDt);
+    level.update(elapsedSec, frameDt, player.position.x);
     level.updatePlayerShadow(player.position.x, player.position.y, player.radius);
 
     const hintTarget = idleTimeSec > 4 ? findNearestUncollectedStarPos() : null;

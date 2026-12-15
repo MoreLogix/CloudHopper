@@ -7,9 +7,30 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#18` (`2026-12-15T14:29:47.956Z`) |
+| **Build** | `#20` (`2026-12-15T14:33:41.218Z`) |
 | **Branch** | `main` |
-| **Git** | `63c46c5` |
+| **Git** | `5804d32` |
+
+---
+
+## CH-0022: 4 Distinct Animal Monster Types, Grounded Positioning & Player-Facing Rotation [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0022` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:29 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#19`) |
+| **Opened Git SHA** | `5804d32` (`main`) |
+| **Closed At** | `2026-12-15 16:34 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#20`) |
+| **Last Updated** | `2026-12-15 16:34 (local)` |
+
+- **Reported Issue:** User reported: *"more monster types, looking to the user/player not looking to the computer front, they are not positioned right."*
+- **Root Cause / Triage:** All monsters shared one silhouette (`createMonsterGroup` only swapped fur color), faced `+Z` straight at the camera (`rotation.y = 0`), and sat slightly high (`y + 1.25`) above platform surfaces.
+- **Implementation & Fix:** In progress — building 4 distinct animal monster species (Fluffy Yeti, Winged Dragon-Dino, 6-Legged Octo-Crab, Horned Bull-Bear), grounding paws flush on platform tops (`platTopY + 0.78`), and rotating monsters to face the player (`±0.38π`).
 
 ---
 

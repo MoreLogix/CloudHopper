@@ -1150,93 +1150,262 @@ export class StarterLevel {
   private createMonsterGroup(variantIndex = 0): THREE.Group {
     const group = new THREE.Group();
     group.scale.setScalar(1.38);
+    const species = ((variantIndex % 4) + 4) % 4;
     const furMat = this.monsterBodyMats[variantIndex % this.monsterBodyMats.length];
 
-    // Core furry torso + surrounding fluff puffs
-    const body = new THREE.Mesh(this.monsterBodyGeo, furMat);
-    body.scale.set(1.05, 0.96, 1.0);
-    body.castShadow = true;
-    group.add(body);
+    if (species === 0) {
+      // Species 0: Fluffy Yeti (tall furry torso, big round ears, golden horns, fangs)
+      const body = new THREE.Mesh(this.monsterBodyGeo, furMat);
+      body.scale.set(1.05, 0.96, 1.0);
+      body.castShadow = true;
+      group.add(body);
 
-    const fluffOffsets: [number, number, number, number][] = [
-      [0, 0.36, 0, 1.0],
-      [-0.4, 0.14, 0.28, 0.92],
-      [-0.4, 0.14, -0.28, 0.92],
-      [0.4, 0.14, 0.28, 0.92],
-      [0.4, 0.14, -0.28, 0.92],
-      [0, -0.18, 0.44, 0.88],
-      [0, -0.18, -0.44, 0.88],
-      [-0.45, -0.18, 0, 0.9],
-      [0.45, -0.18, 0, 0.9],
-    ];
-    for (const [fx, fy, fz, fs] of fluffOffsets) {
-      const puff = new THREE.Mesh(this.monsterFluffGeo, furMat);
-      puff.position.set(fx, fy, fz);
-      puff.scale.setScalar(fs);
-      puff.castShadow = true;
-      group.add(puff);
+      const fluffOffsets: [number, number, number, number][] = [
+        [0, 0.36, 0, 1.0],
+        [-0.4, 0.14, 0.28, 0.92],
+        [-0.4, 0.14, -0.28, 0.92],
+        [0.4, 0.14, 0.28, 0.92],
+        [0.4, 0.14, -0.28, 0.92],
+        [0, -0.18, 0.44, 0.88],
+        [0, -0.18, -0.44, 0.88],
+        [-0.45, -0.18, 0, 0.9],
+        [0.45, -0.18, 0, 0.9],
+      ];
+      for (const [fx, fy, fz, fs] of fluffOffsets) {
+        const puff = new THREE.Mesh(this.monsterFluffGeo, furMat);
+        puff.position.set(fx, fy, fz);
+        puff.scale.setScalar(fs);
+        puff.castShadow = true;
+        group.add(puff);
+      }
+
+      const belly = new THREE.Mesh(this.monsterFluffGeo, this.monsterBellyMat);
+      belly.scale.set(0.95, 1.0, 0.85);
+      belly.position.set(0, -0.14, 0.42);
+      group.add(belly);
+
+      const earL = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      earL.scale.set(0.7, 1.05, 0.55);
+      earL.position.set(-0.42, 0.62, 0.2);
+      earL.rotation.z = 0.35;
+      const earR = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      earR.scale.set(0.7, 1.05, 0.55);
+      earR.position.set(0.42, 0.62, 0.2);
+      earR.rotation.z = -0.35;
+      group.add(earL, earR);
+
+      const hornL = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      hornL.position.set(-0.2, 0.72, 0.12);
+      hornL.rotation.z = 0.22;
+      const hornR = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      hornR.position.set(0.2, 0.72, 0.12);
+      hornR.rotation.z = -0.22;
+      group.add(hornL, hornR);
+
+      for (const [ex, ey, ez] of [
+        [-0.22, 0.26, 0.56],
+        [0.22, 0.26, 0.56],
+      ] as [number, number, number][]) {
+        const eye = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+        eye.position.set(ex, ey, ez);
+        const pupil = new THREE.Mesh(this.monsterPupilGeo, this.monsterPupilMat);
+        pupil.position.set(ex * 0.12, 0, 0.11);
+        eye.add(pupil);
+        group.add(eye);
+      }
+
+      const fangL = new THREE.Mesh(this.monsterHornGeo, this.monsterEyeMat);
+      fangL.scale.set(0.45, 0.5, 0.45);
+      fangL.rotation.z = Math.PI;
+      fangL.position.set(-0.16, 0.02, 0.62);
+      const fangR = new THREE.Mesh(this.monsterHornGeo, this.monsterEyeMat);
+      fangR.scale.set(0.45, 0.5, 0.45);
+      fangR.rotation.z = Math.PI;
+      fangR.position.set(0.16, 0.02, 0.62);
+      group.add(fangL, fangR);
+
+      const pawL = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      pawL.scale.set(0.65, 0.45, 0.85);
+      pawL.position.set(-0.32, -0.58, 0.18);
+      const pawR = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      pawR.scale.set(0.65, 0.45, 0.85);
+      pawR.position.set(0.32, -0.58, 0.18);
+      group.add(pawL, pawR);
+    } else if (species === 1) {
+      // Species 1: Winged Dragon-Dino (snout, back spikes, sweeping tail, wings)
+      const body = new THREE.Mesh(this.monsterBodyGeo, furMat);
+      body.scale.set(0.95, 0.88, 1.25);
+      body.castShadow = true;
+      group.add(body);
+
+      const head = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      head.scale.set(1.05, 0.95, 1.15);
+      head.position.set(0, 0.34, 0.36);
+      head.castShadow = true;
+      group.add(head);
+
+      const snout = new THREE.Mesh(this.monsterFluffGeo, this.monsterBellyMat);
+      snout.scale.set(0.85, 0.62, 1.05);
+      snout.position.set(0, 0.22, 0.72);
+      group.add(snout);
+
+      // Tail extending backward
+      const tail1 = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      tail1.scale.set(0.75, 0.65, 1.1);
+      tail1.position.set(0, -0.18, -0.62);
+      const tail2 = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      tail2.scale.set(0.9, 1.2, 0.9);
+      tail2.rotation.x = -Math.PI * 0.42;
+      tail2.position.set(0, -0.1, -1.0);
+      group.add(tail1, tail2);
+
+      // Dorsal spikes
+      for (let si = 0; si < 4; si++) {
+        const spike = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+        spike.scale.set(0.65, 0.85, 0.65);
+        spike.position.set(0, 0.68 - si * 0.12, 0.15 - si * 0.26);
+        spike.rotation.x = -0.35;
+        group.add(spike);
+      }
+
+      // Flapping wings
+      const wingL = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      wingL.scale.set(1.35, 0.24, 0.75);
+      wingL.position.set(-0.68, 0.24, -0.05);
+      wingL.rotation.z = 0.42;
+      const wingR = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      wingR.scale.set(1.35, 0.24, 0.75);
+      wingR.position.set(0.68, 0.24, -0.05);
+      wingR.rotation.z = -0.42;
+      group.add(wingL, wingR);
+
+      for (const [ex, ey, ez] of [
+        [-0.22, 0.48, 0.62],
+        [0.22, 0.48, 0.62],
+      ] as [number, number, number][]) {
+        const eye = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+        eye.position.set(ex, ey, ez);
+        const pupil = new THREE.Mesh(this.monsterPupilGeo, this.monsterPupilMat);
+        pupil.position.set(0, 0, 0.11);
+        eye.add(pupil);
+        group.add(eye);
+      }
+
+      const pawL = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      pawL.scale.set(0.62, 0.45, 0.85);
+      pawL.position.set(-0.34, -0.58, 0.22);
+      const pawR = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      pawR.scale.set(0.62, 0.45, 0.85);
+      pawR.position.set(0.34, -0.58, 0.22);
+      group.add(pawL, pawR);
+    } else if (species === 2) {
+      // Species 2: 6-Legged Fuzzy Octo-Crab (wide dome, 3 eyes, 2 antennae, 6 side legs)
+      const dome = new THREE.Mesh(this.monsterBodyGeo, furMat);
+      dome.scale.set(1.22, 0.76, 1.12);
+      dome.position.set(0, 0.02, 0);
+      dome.castShadow = true;
+      group.add(dome);
+
+      const cap = new THREE.Mesh(this.monsterFluffGeo, this.monsterBellyMat);
+      cap.scale.set(1.18, 0.65, 1.05);
+      cap.position.set(0, -0.18, 0.22);
+      group.add(cap);
+
+      // 3 big googly eyes across the front
+      for (const [ex, ey, ez] of [
+        [-0.32, 0.26, 0.52],
+        [0, 0.34, 0.56],
+        [0.32, 0.26, 0.52],
+      ] as [number, number, number][]) {
+        const eye = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+        eye.position.set(ex, ey, ez);
+        const pupil = new THREE.Mesh(this.monsterPupilGeo, this.monsterPupilMat);
+        pupil.position.set(0, 0, 0.11);
+        eye.add(pupil);
+        group.add(eye);
+      }
+
+      // 2 tall antennae
+      const antL = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      antL.scale.set(0.55, 1.15, 0.55);
+      antL.position.set(-0.24, 0.62, 0.2);
+      antL.rotation.z = 0.28;
+      const antR = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      antR.scale.set(0.55, 1.15, 0.55);
+      antR.position.set(0.24, 0.62, 0.2);
+      antR.rotation.z = -0.28;
+      group.add(antL, antR);
+
+      // 6 crab legs grounded at y = -0.58
+      for (const side of [-1, 1]) {
+        for (const zOff of [-0.32, 0, 0.32]) {
+          const leg = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+          leg.scale.set(0.58, 0.38, 0.48);
+          leg.position.set(side * 0.58, -0.52, zOff);
+          leg.rotation.z = side * 0.35;
+          group.add(leg);
+        }
+      }
+    } else {
+      // Species 3: Horned Bull-Bear (broad shoulders, wide bull horns, round snout, hooves)
+      const body = new THREE.Mesh(this.monsterBodyGeo, furMat);
+      body.scale.set(1.18, 0.98, 1.02);
+      body.castShadow = true;
+      group.add(body);
+
+      const shoulderL = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      shoulderL.scale.set(0.95, 0.95, 0.95);
+      shoulderL.position.set(-0.42, 0.18, 0.05);
+      const shoulderR = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      shoulderR.scale.set(0.95, 0.95, 0.95);
+      shoulderR.position.set(0.42, 0.18, 0.05);
+      group.add(shoulderL, shoulderR);
+
+      const snout = new THREE.Mesh(this.monsterFluffGeo, this.monsterBellyMat);
+      snout.scale.set(0.95, 0.68, 0.85);
+      snout.position.set(0, -0.02, 0.56);
+      group.add(snout);
+
+      // Wide curved bull horns sticking out sideways
+      const hornL = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      hornL.scale.set(1.05, 1.35, 1.05);
+      hornL.position.set(-0.46, 0.56, 0.16);
+      hornL.rotation.z = 0.85;
+      const hornR = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
+      hornR.scale.set(1.05, 1.35, 1.05);
+      hornR.position.set(0.46, 0.56, 0.16);
+      hornR.rotation.z = -0.85;
+      group.add(hornL, hornR);
+
+      // Round bear ears
+      const earL = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      earL.scale.set(0.55, 0.55, 0.45);
+      earL.position.set(-0.36, 0.64, -0.05);
+      const earR = new THREE.Mesh(this.monsterFluffGeo, furMat);
+      earR.scale.set(0.55, 0.55, 0.45);
+      earR.position.set(0.36, 0.64, -0.05);
+      group.add(earL, earR);
+
+      for (const [ex, ey, ez] of [
+        [-0.24, 0.28, 0.56],
+        [0.24, 0.28, 0.56],
+      ] as [number, number, number][]) {
+        const eye = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
+        eye.position.set(ex, ey, ez);
+        const pupil = new THREE.Mesh(this.monsterPupilGeo, this.monsterPupilMat);
+        pupil.position.set(0, 0, 0.11);
+        eye.add(pupil);
+        group.add(eye);
+      }
+
+      const pawL = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      pawL.scale.set(0.68, 0.45, 0.82);
+      pawL.position.set(-0.36, -0.58, 0.16);
+      const pawR = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
+      pawR.scale.set(0.68, 0.45, 0.82);
+      pawR.position.set(0.36, -0.58, 0.16);
+      group.add(pawL, pawR);
     }
-
-    // Soft belly + animal snout
-    const belly = new THREE.Mesh(this.monsterFluffGeo, this.monsterBellyMat);
-    belly.scale.set(0.95, 1.0, 0.85);
-    belly.position.set(0, -0.14, 0.42);
-    group.add(belly);
-
-    // Big fuzzy animal ears & golden monster horns
-    const earL = new THREE.Mesh(this.monsterFluffGeo, furMat);
-    earL.scale.set(0.7, 1.05, 0.55);
-    earL.position.set(-0.42, 0.62, 0.2);
-    earL.rotation.z = 0.35;
-    const earR = new THREE.Mesh(this.monsterFluffGeo, furMat);
-    earR.scale.set(0.7, 1.05, 0.55);
-    earR.position.set(0.42, 0.62, 0.2);
-    earR.rotation.z = -0.35;
-    group.add(earL, earR);
-
-    const hornL = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
-    hornL.position.set(-0.2, 0.72, 0.12);
-    hornL.rotation.z = 0.22;
-    const hornR = new THREE.Mesh(this.monsterHornGeo, this.monsterHornMat);
-    hornR.position.set(0.2, 0.72, 0.12);
-    hornR.rotation.z = -0.22;
-    group.add(hornL, hornR);
-
-    // Big googly animal monster eyes (front & sides so always readable)
-    const eyePositions: [number, number, number][] = [
-      [-0.24, 0.26, 0.56],
-      [0.24, 0.26, 0.56],
-      [-0.56, 0.26, 0.18],
-      [0.56, 0.26, 0.18],
-    ];
-    for (const [ex, ey, ez] of eyePositions) {
-      const eye = new THREE.Mesh(this.monsterEyeGeo, this.monsterEyeMat);
-      eye.position.set(ex, ey, ez);
-      const pupil = new THREE.Mesh(this.monsterPupilGeo, this.monsterPupilMat);
-      pupil.position.set(ex * 0.12, 0, 0.11);
-      eye.add(pupil);
-      group.add(eye);
-    }
-
-    // Cute little fangs
-    const fangL = new THREE.Mesh(this.monsterHornGeo, this.monsterEyeMat);
-    fangL.scale.set(0.45, 0.5, 0.45);
-    fangL.rotation.z = Math.PI;
-    fangL.position.set(-0.16, 0.02, 0.62);
-    const fangR = new THREE.Mesh(this.monsterHornGeo, this.monsterEyeMat);
-    fangR.scale.set(0.45, 0.5, 0.45);
-    fangR.rotation.z = Math.PI;
-    fangR.position.set(0.16, 0.02, 0.62);
-    group.add(fangL, fangR);
-
-    // Stomping monster paws
-    const pawL = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
-    pawL.scale.set(0.65, 0.45, 0.85);
-    pawL.position.set(-0.32, -0.58, 0.18);
-    const pawR = new THREE.Mesh(this.monsterFluffGeo, this.monsterHornMat);
-    pawR.scale.set(0.65, 0.45, 0.85);
-    pawR.position.set(0.32, -0.58, 0.18);
-    group.add(pawL, pawR);
 
     return group;
   }
@@ -1304,12 +1473,12 @@ export class StarterLevel {
       for (let mi = 0; mi < def.monsters.length; mi++) {
         const m = def.monsters[mi];
         const group = this.createMonsterGroup(mi);
-        group.position.set(m.x, m.y + 0.3, 0);
+        group.position.set(m.x, m.y + 0.16, 0);
         this.stageContentGroup.add(group);
         this.monsters.push({
           group,
           baseX: m.x,
-          baseY: m.y + 0.3,
+          baseY: m.y + 0.16,
           patrolX: m.patrolX,
           speed: m.speed,
           phase: m.phase,
@@ -1622,7 +1791,7 @@ export class StarterLevel {
     }
   }
 
-  public update(elapsedSec: number, dt: number): void {
+  public update(elapsedSec: number, dt: number, playerX?: number): void {
     for (const plat of this.platforms) {
       if (plat.motion) {
         const prevX = plat.mesh.position.x;
@@ -1671,9 +1840,13 @@ export class StarterLevel {
     for (const m of this.monsters) {
       if (m.defeated) continue;
       const nextX = m.baseX + Math.sin(elapsedSec * m.speed + m.phase) * m.patrolX;
-      const hop = Math.abs(Math.sin(elapsedSec * 6 + m.phase)) * 0.22;
+      const hop = Math.abs(Math.sin(elapsedSec * 6 + m.phase)) * 0.2;
       m.group.position.set(nextX, m.baseY + hop, 0);
       m.group.rotation.z = Math.sin(elapsedSec * 8 + m.phase) * 0.1;
+      if (playerX !== undefined) {
+        const targetYaw = playerX >= nextX ? Math.PI * 0.36 : -Math.PI * 0.36;
+        m.group.rotation.y += (targetYaw - m.group.rotation.y) * (1 - Math.exp(-8 * dt));
+      }
     }
 
     for (const sw of this.sweeps) {
