@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#11` (`2026-12-15T14:19:30.116Z`) |
+| **Build** | `#12` (`2026-12-15T14:21:08.023Z`) |
 | **Branch** | `main` |
-| **Git** | `671471d` |
+| **Git** | `b4d1d40` |
+
+---
+
+## CH-0015: Add Version, Build & Developer Information (MoreLogix) to Skill & App [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0015` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `build` |
+| **Opened At** | `2026-12-15 16:19 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#12`) |
+| **Opened Git SHA** | `b4d1d40` (`main`) |
+| **Closed At** | `2026-12-15 16:28 (local)` |
+| **Closed In Build** | `0.1.0` Build `#13` |
+| **Last Updated** | `2026-12-15 16:28 (local)` |
+
+- **Reported Issue:** User requested: *"add also in skill: version and build and developer information (MoreLogix)."*
+- **Root Cause / Triage:** `version-and-build-metadata` skill and `BUILD_META` / `#build-badge` did not include the `MoreLogix` developer attribution, contact email, and repository metadata.
+- **Implementation & Fix:**
+  - Updated `.agents/skills/version-and-build-metadata/SKILL.md` and `skills/version-and-build-metadata/SKILL.md` to require `MoreLogix` developer information alongside version, build number, timestamp, and git SHA.
+  - Updated `src/version.ts` (`developer: "MoreLogix"`, `contactEmail`, `repository`), `#build-badge`, `#help-dev-footer` (`index.html`, `src/main.ts`), `help.html`, and `README.md`.
+- **Validation:** Verified with `npm run docs:html` and `npm run build` (`legal:build` + `tsc --noEmit` + `vite build` + `legal:dist`).
 
 ---
 

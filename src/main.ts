@@ -26,6 +26,10 @@ const buildBadge = document.getElementById("build-badge");
 if (buildBadge) {
   buildBadge.textContent = formatBuildBadge();
 }
+const helpDevFooter = document.getElementById("help-dev-footer");
+if (helpDevFooter) {
+  helpDevFooter.textContent = `Developer: ${BUILD_META.developer} · v${BUILD_META.version} · Build #${BUILD_META.buildNumber} · ${BUILD_META.contactEmail}`;
+}
 
 const statusBanner = document.getElementById("status-banner");
 const starCounter = document.getElementById("star-counter");

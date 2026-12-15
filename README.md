@@ -4,12 +4,13 @@
 
 | Field | Value |
 | --- | --- |
+| **Developer** | `MoreLogix` (`morelogix1@gmail.com`) |
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#12` (`2026-12-15T14:25:00Z`) |
+| **Build** | `#13` (`2026-12-15T14:25:00Z`) |
 | **Branch** | `main` |
-| **Git** | `671471d` |
+| **Git** | `b4d1d40` |
 
 A lightweight, high-DPI 3D browser platformer designed for 5-year-old children, built with **Vite**, **TypeScript**, and **Three.js**.
 
