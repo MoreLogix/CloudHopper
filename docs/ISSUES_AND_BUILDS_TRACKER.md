@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#15` (`2026-12-15T14:26:00Z`) |
+| **Build** | `#15` (`2026-12-15T14:24:45.175Z`) |
 | **Branch** | `main` |
-| **Git** | `b3920ff` |
+| **Git** | `1497be6` |
+
+---
+
+## CH-0018: Procedural Stage Randomization on Load & Restart [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0018` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:22 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#15`) |
+| **Opened Git SHA** | `1497be6` (`main`) |
+| **Closed At** | `2026-12-15 16:29 (local)` |
+| **Closed In Build** | `0.1.0` Build `#16` |
+| **Last Updated** | `2026-12-15 16:29 (local)` |
+
+- **Reported Issue:** User requested: *"the game levels need to be randomized more."*
+- **Root Cause / Triage:** Stages 1–6 used static coordinates and fixed obstacle placements on every run.
+- **Implementation & Fix:**
+  - Added `generateRandomizedStage(base)` in `src/levels.ts` (called on every `loadStage`) to randomize platform elevations up and down (`-2.4` to `+1.85`m, higher after springs), gaps, widths, colors, moving/sinking/spring types, monsters, push-out bumper balls, sweepers, wind zones, and stars within safe age-5 reachability.
+  - Updated `populateNeighborsForStage` and `resetStage()` in `src/main.ts` so every restart (`R` or stage completion) generates a fresh randomized layout and places neighbors cleanly on the generated platforms.
+- **Validation:** Verified with `npm run docs:html` and `npm run build`.
 
 ---
 

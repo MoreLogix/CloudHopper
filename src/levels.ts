@@ -1117,7 +1117,8 @@ export class StarterLevel {
 
   public loadStage(stageIndex: number): StageDefinition {
     const safeIndex = ((stageIndex % STAGE_DEFINITIONS.length) + STAGE_DEFINITIONS.length) % STAGE_DEFINITIONS.length;
-    const def = STAGE_DEFINITIONS[safeIndex];
+    const baseDef = STAGE_DEFINITIONS[safeIndex];
+    const def = this.generateRandomizedStage(baseDef);
     this.currentStageIndex = safeIndex;
     this.celebrating = false;
 
@@ -1229,6 +1230,150 @@ export class StarterLevel {
     }
 
     return def;
+  }
+
+  private generateRandomizedStage(base: StageDefinition): StageDefinition {
+    const palette = [0x4ecdc4, 0xffe66d, 0x06d6a0, 0xc77dff, 0xffb5a7, 0xf4a261, 0x9bf6ff];
+    const platCount = base.platforms.length;
+    const platforms: StageDefinition["platforms"] = [];
+    const stars: THREE.Vector3[] = [];
+    const bumpers: StageDefinition["bumpers"] = [];
+    const monsters: NonNullable<StageDefinition["monsters"]> = [];
+    const sweeps: NonNullable<StageDefinition["sweeps"]> = [];
+    const windZones: NonNullable<StageDefinition["windZones"]> = [];
+
+    const first = base.platforms[0];
+    platforms.push({ ...first });
+    let prevX = first.x;
+    let prevY = first.y;
+    let prevWidth = first.width;
+    let prevWasSpring = false;
+
+    for (let i = 1; i < platCount; i++) {
+      const isLast = i === platCount - 1;
+      const width = isLast ? 5.8 : 3.4 + Math.random() * 1.9;
+      const gap = 1.25 + Math.random() * 1.1;
+      const x = prevX + prevWidth * 0.5 + gap + width * 0.5;
+
+      let stepY = (Math.random() - 0.48) * 3.8; // goes up AND down!
+      if (prevWasSpring) {
+        stepY = 1.6 + Math.random() * 2.1;
+      } else {
+        stepY = Math.max(-2.4, Math.min(1.85, stepY));
+      }
+      const y = Math.max(-3.0, Math.min(12.5, prevY + stepY));
+
+      const roll = Math.random();
+      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.22;
+      const isMoving: boolean = !isLast && !isSpring && roll >= 0.22 && roll < 0.44;
+      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.44 && roll < 0.68;
+      const color = isSpring
+        ? 0xff9f1c
+        : isMoving
+        ? 0xffffff
+        : palette[Math.floor(Math.random() * palette.length)];
+
+      platforms.push({
+        x,
+        y,
+        width,
+        height: 0.75,
+        depth: isSpring ? 2.8 : 3.2,
+        color,
+        isSpring,
+        isSinking,
+        motion: isMoving
+          ? {
+              baseX: x,
+              baseY: y,
+              amplitudeX: 1.1 + Math.random() * 0.8,
+              amplitudeY: 0.25 + Math.random() * 0.85,
+              speed: 1.2 + Math.random() * 0.65,
+              phase: Math.random() * Math.PI * 2,
+            }
+          : undefined,
+      });
+
+      // Star above most platforms
+      if (i % 1 === 0 && stars.length < base.stars.length + 2) {
+        stars.push(new THREE.Vector3(x, y + (isSpring ? 3.0 : 1.85), 0));
+      }
+
+      // Obstacles on non-spring, non-first platforms
+      if (!isSpring && !isMoving && width >= 3.8) {
+        const obsRoll = Math.random();
+        if (obsRoll < 0.45 + base.index * 0.06) {
+          monsters.push({
+            x,
+            y: y + 0.95,
+            patrolX: Math.min(1.6, width * 0.3),
+            speed: 1.4 + Math.random() * 0.7,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+        if (Math.random() < 0.45 + base.index * 0.06) {
+          bumpers.push({
+            x,
+            y: y + 0.95,
+            patrolX: Math.min(1.7, width * 0.32),
+            speed: 1.5 + Math.random() * 0.7,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+        if (!isLast && Math.random() < 0.28 + base.index * 0.05) {
+          sweeps.push({
+            x,
+            y: y + 1.25,
+            patrolX: Math.min(1.5, width * 0.28),
+            speed: 1.9 + Math.random() * 0.6,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      if (!isLast && base.index >= 2 && Math.random() < 0.22) {
+        windZones.push({
+          x: x - width * 0.4,
+          y: y + 2.0,
+          width: 2.6,
+          height: 3.6,
+          forceX: -2.4,
+          forceY: 3.1,
+        });
+      }
+
+      prevX = x;
+      prevY = y;
+      prevWidth = width;
+      prevWasSpring = isSpring;
+    }
+
+    const lastPlat = platforms[platforms.length - 1];
+    const goalPosition = new THREE.Vector3(lastPlat.x + 0.8, lastPlat.y + 1.6, 0);
+
+    let gate: GateDefinition | undefined;
+    if (base.gate && platforms.length >= 5) {
+      const switchPlat = platforms[Math.floor(platforms.length * 0.65)];
+      gate = {
+        switchPos: new THREE.Vector3(switchPlat.x, switchPlat.y + 0.55, 0),
+        gatePos: new THREE.Vector3(lastPlat.x - 1.9, lastPlat.y + 1.6, 0),
+      };
+    }
+
+    return {
+      index: base.index,
+      hebrewTitle: base.hebrewTitle,
+      skyColor: base.skyColor,
+      startSpawn: new THREE.Vector3(first.x, first.y + 2.2, 0),
+      goalPosition,
+      platforms,
+      stars,
+      bumpers,
+      monsters,
+      sweeps,
+      windZones,
+      gate,
+    };
   }
 
   public getCurrentStageDefinition(): StageDefinition {

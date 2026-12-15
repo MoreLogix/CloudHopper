@@ -195,24 +195,19 @@ function syncAudioButtons(): void {
 function populateNeighborsForStage(stageIndex: number): void {
   const g = t().neighborGreetings;
   companions.clearNeighbors();
-  if (stageIndex === 0) {
-    companions.addNeighbor(new THREE.Vector3(6.0, 2.05, -0.7), 0xff9ebb, g.bunny, "bunny");
-    companions.addNeighbor(new THREE.Vector3(23.6, 5.35, -0.7), 0x80ed99, g.frog, "frog");
-  } else if (stageIndex === 1) {
-    companions.addNeighbor(new THREE.Vector3(11.8, 4.65, -0.7), 0xffe66d, g.owl, "owl");
-    companions.addNeighbor(new THREE.Vector3(28.4, 4.25, -0.7), 0xa8dadc, g.bear, "bear");
-  } else if (stageIndex === 2) {
-    companions.addNeighbor(new THREE.Vector3(24.0, 3.05, -0.7), 0xff9ebb, g.bunny, "bunny");
-    companions.addNeighbor(new THREE.Vector3(42.0, 7.45, -0.7), 0xffe66d, g.owl, "owl");
-  } else if (stageIndex === 3) {
-    companions.addNeighbor(new THREE.Vector3(29.4, 3.85, -0.7), 0x80ed99, g.frog, "frog");
-    companions.addNeighbor(new THREE.Vector3(41.2, 3.45, -0.7), 0xa8dadc, g.bear, "bear");
-  } else if (stageIndex === 4) {
-    companions.addNeighbor(new THREE.Vector3(18.0, 7.55, -0.7), 0xff9ebb, g.bunny, "bunny");
-    companions.addNeighbor(new THREE.Vector3(52.8, 8.25, -0.7), 0xffe66d, g.owl, "owl");
-  } else {
-    companions.addNeighbor(new THREE.Vector3(34.6, -0.45, -0.7), 0x80ed99, g.frog, "frog");
-    companions.addNeighbor(new THREE.Vector3(58.6, 8.85, -0.7), 0xa8dadc, g.bear, "bear");
+  const plats = level.platforms;
+  if (plats.length >= 4) {
+    const p1 = plats[1];
+    const p2 = plats[Math.max(2, Math.floor(plats.length * 0.6))];
+    const x1 = p1.mesh.position.x;
+    const x2 = p2.mesh.position.x;
+    if (stageIndex % 2 === 0) {
+      companions.addNeighbor(new THREE.Vector3(x1, p1.topY + 0.68, -0.7), 0xff9ebb, g.bunny, "bunny");
+      companions.addNeighbor(new THREE.Vector3(x2, p2.topY + 0.68, -0.7), 0x80ed99, g.frog, "frog");
+    } else {
+      companions.addNeighbor(new THREE.Vector3(x1, p1.topY + 0.68, -0.7), 0xffe66d, g.owl, "owl");
+      companions.addNeighbor(new THREE.Vector3(x2, p2.topY + 0.68, -0.7), 0xa8dadc, g.bear, "bear");
+    }
   }
   companions.resetCompanionAt(level.startSpawn);
 }
@@ -413,7 +408,7 @@ for (const btn of profileCardButtons) {
 }
 
 function resetStage(): void {
-  level.resetStars();
+  const stageDef = level.loadStage(level.currentStageIndex);
   collectedCount = 0;
   celebrationTimer = 0;
   celebrationBurstTimer = 0;
@@ -423,10 +418,10 @@ function resetStage(): void {
   player.group.rotation.y = 0;
   currentSafeSpawn.copy(level.startSpawn);
   player.respawnAt(level.startSpawn);
-  companions.resetCompanionAt(level.startSpawn);
+  populateNeighborsForStage(stageDef.index);
   spawnFeetBurst(10, 4.0, 2.4);
   updateStarCounter();
-  setStatus(t().stageNames[level.currentStageIndex] ?? level.getCurrentStageDefinition().hebrewTitle);
+  setStatus(t().stageNames[level.currentStageIndex] ?? stageDef.hebrewTitle);
   audio.speak(t().restartSpeak);
 }
 
