@@ -89,6 +89,22 @@ let helpOpen = false;
 let idleTimeSec = 0;
 let lastNeighborSpeechMs = 0;
 let bumperCooldown = 0;
+let welcomeSpoken = false;
+const alertCooldowns = new Map<string, number>();
+
+function speakAlert(key: string, phrase: string, cooldownMs = 5500): void {
+  const now = performance.now();
+  const prev = alertCooldowns.get(key) ?? 0;
+  if (now - prev < cooldownMs) return;
+  alertCooldowns.set(key, now);
+  audio.speak(phrase, true);
+}
+
+function maybeSpeakWelcome(): void {
+  if (welcomeSpoken) return;
+  welcomeSpoken = true;
+  speakAlert("welcome", t().welcomeSpeak, 60000);
+}
 
 const burstOrigin = new THREE.Vector3();
 const keysDown = new Set<string>();
@@ -433,6 +449,7 @@ window.addEventListener("keydown", (e) => {
   }
   keysDown.add(e.code);
   audio.unlock();
+  maybeSpeakWelcome();
 
   if (e.repeat) return;
 
@@ -608,6 +625,7 @@ function resolvePlatformCollisions(dt: number): void {
         audio.onBounce();
         spawnFeetBurst(14, 5.5, 3.8);
         setStatus(t().springBounce);
+        speakAlert("spring", t().springSpeak, 5000);
       } else {
         plat.stoodOnThisFrame = true;
         player.position.x += plat.deltaX;
@@ -625,13 +643,14 @@ function resolvePlatformCollisions(dt: number): void {
 
   wasOnGround = player.onGround;
 
-  // Rainbow gate barrier collision (Stage 3)
+  // Rainbow gate barrier collision (Stage 3, 5, 6)
   if (level.gateActive && !level.gateOpen) {
     const gateMinX = level.gatePosition.x - 0.35 - player.radius * 0.8;
     if (player.position.x > gateMinX && player.position.x < level.gatePosition.x + 0.6) {
       player.position.x = gateMinX;
       player.velocity.x = Math.min(0, player.velocity.x);
       setStatus(t().gateLocked);
+      speakAlert("gate", t().gateLocked, 5500);
     }
   }
 }
@@ -643,6 +662,8 @@ function resolveWindZones(dt: number): void {
     if (inX && inY) {
       player.velocity.x += w.forceX * dt;
       player.velocity.y += w.forceY * dt;
+      setStatus(t().windAlert);
+      speakAlert("wind", t().windAlert, 6500);
     }
   }
 }
@@ -651,7 +672,11 @@ function resolveMonsters(dt: number): void {
   if (bumperCooldown > 0) return;
   for (const m of level.monsters) {
     if (m.defeated) continue;
-    if (player.position.distanceTo(m.group.position) < player.radius + m.radius) {
+    const dist = player.position.distanceTo(m.group.position);
+    if (dist < 4.4 && dist >= player.radius + m.radius && m.group.position.x > player.position.x) {
+      speakAlert("monsterNear", t().monsterNearAlert, 8000);
+    }
+    if (dist < player.radius + m.radius) {
       const isStomp = player.velocity.y <= 0.8 && player.position.y >= m.group.position.y + 0.15;
       if (isStomp) {
         m.defeated = true;
@@ -664,7 +689,7 @@ function resolveMonsters(dt: number): void {
         audio.playTone(300, 75, 0.22, "sawtooth", 0.15);
         setTimeout(() => audio.playTone(523.25, 880, 0.16, "sine", 0.14), 80);
         setStatus(t().monsterPopped);
-        audio.speak(t().monsterPopped);
+        audio.speak(t().monsterPopped, true);
       } else {
         bumperCooldown = 0.4;
         const pushDir = player.position.x >= m.group.position.x ? 1 : -1;
@@ -674,6 +699,7 @@ function resolveMonsters(dt: number): void {
         player.triggerSquash(1.28, 0.78);
         audio.playTone(260, 150, 0.18, "triangle", 0.14);
         setStatus(t().monsterSideBump);
+        speakAlert("monsterSide", t().monsterSideBump, 4500);
       }
       break;
     }
@@ -697,6 +723,7 @@ function resolveBumperObstacles(dt: number): void {
       audio.onBounce();
       level.particles.spawnBurst(b.mesh.position, 14, 5.0, 3.0, 0.55);
       setStatus(t().bumperBounce);
+      speakAlert("bumper", t().bumperSpeak, 5000);
       return;
     }
   }
@@ -711,6 +738,7 @@ function resolveBumperObstacles(dt: number): void {
       audio.onBounce();
       level.particles.spawnBurst(sw.mesh.position, 14, 5.2, 3.0, 0.55);
       setStatus(t().bumperBounce);
+      speakAlert("bumper", t().bumperSpeak, 5000);
       return;
     }
   }
@@ -824,6 +852,9 @@ const lifecycle = new GameLifecycleController({
     level.updatePlayerShadow(player.position.x, player.position.y, player.radius);
 
     const hintTarget = idleTimeSec > 4 ? findNearestUncollectedStarPos() : null;
+    if (idleTimeSec > 5.5 && lifecycle.isPlaying()) {
+      speakAlert("idle", t().idleAdviceSpeak, 14000);
+    }
     companions.update(frameDt, elapsedSec, player.position, hintTarget, (pos, greeting) => {
       level.particles.spawnBurst(pos, 10, 3.8, 2.5, 0.5);
       setStatus(greeting);

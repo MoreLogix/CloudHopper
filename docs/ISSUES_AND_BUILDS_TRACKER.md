@@ -7,9 +7,33 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#17` (`2026-12-15T14:28:08.732Z`) |
+| **Build** | `#18` (`2026-12-15T14:29:47.956Z`) |
 | **Branch** | `main` |
-| **Git** | `b9f8723` |
+| **Git** | `63c46c5` |
+
+---
+
+## CH-0021: More Verbal Instructions, Alerts & Gameplay Advice (HE/EN) [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0021` |
+| **Status** | `Closed` |
+| **Severity** | `Medium` |
+| **Component** | `audio` |
+| **Opened At** | `2026-12-15 16:28 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#18`) |
+| **Opened Git SHA** | `63c46c5` (`main`) |
+| **Closed At** | `2026-12-15 16:35 (local)` |
+| **Closed In Build** | `0.1.0` Build `#19` |
+| **Last Updated** | `2026-12-15 16:35 (local)` |
+
+- **Reported Issue:** User requested: *"more verbal instructions and alerts and advices."*
+- **Root Cause / Triage:** Speech synthesis only spoke on star pickups, respawns, goal reached, and neighbor greetings—missing proactive instructions, obstacle alerts, wind/gate alerts, and idle tips.
+- **Implementation & Fix:**
+  - Added bilingual (`he-IL` / `en-US`) spoken phrases in `src/i18n.ts`: welcome instruction (`welcomeSpeak`), idle advice (`idleAdviceSpeak`), approaching monster alert (`monsterNearAlert`), side-bump coaching (`monsterSideBump`), bumper/sweeper advice (`bumperSpeak`), wind gust alert (`windAlert`), spring bounce cheer (`springSpeak`), and locked Rainbow Gate alert (`gateLocked`).
+  - Wired `speakAlert(key, phrase, cooldownMs)` into `src/main.ts` so every alert respects Mute (`M`) and Voice (`V`) toggles without flooding speech synthesis.
+- **Validation:** Verified with `npm run docs:html` and `npm run build`.
 
 ---
 

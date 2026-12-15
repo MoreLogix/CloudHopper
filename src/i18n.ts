@@ -30,9 +30,15 @@ export interface LocalizedStrings {
   profileGreetingSpeak: (name: string) => string;
   restartSpeak: string;
   springBounce: string;
+  springSpeak: string;
   bumperBounce: string;
+  bumperSpeak: string;
   monsterPopped: string;
   monsterSideBump: string;
+  monsterNearAlert: string;
+  windAlert: string;
+  idleAdviceSpeak: string;
+  welcomeSpeak: string;
   gateOpened: string;
   gateLocked: string;
   starCollected: (count: number) => string;
@@ -112,9 +118,15 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     profileGreetingSpeak: (name) => `שלום ${name}`,
     restartSpeak: "מתחילים מההתחלה! קופצים אל הכוכבים",
     springBounce: "קפיצה גבוהה על מקפצה!",
+    springSpeak: "וואו! קפיצה גבוהה על המקפצה!",
     bumperBounce: "בוינג! קופצים מעל הכדור!",
+    bumperSpeak: "בוינג! קפצו גבוה מעל המכשול!",
     monsterPopped: "בום! המפלצת התפוצצה!",
     monsterSideBump: "אופס! קפצו על המפלצת מלמעלה!",
+    monsterNearAlert: "זהירות! מפלצת פרוותית קדימה — קפצו לה על הראש!",
+    windAlert: "משב רוח! החזיקו חזק וקפצו קדימה!",
+    idleAdviceSpeak: "טיפ! לחצו על רווח כדי לקפוץ לכוכב הבא, או על H לעזרה!",
+    welcomeSpeak: "ברוכים הבאים לקופצני העננים! זוזו עם החצים וקפצו עם הרווח אל הכוכבים!",
     gateOpened: "יש! שער הקשת נפתח!",
     gateLocked: "קפצו על הכפתור הצהוב לפתיחת השער!",
     starCollected: (count) => `כל הכבוד! כוכב ${count}`,
@@ -192,9 +204,15 @@ export const STRINGS: Record<AppLanguage, LocalizedStrings> = {
     profileGreetingSpeak: (name) => `Hello ${name}`,
     restartSpeak: "Starting fresh! Hop to the stars",
     springBounce: "Super spring bounce!",
+    springSpeak: "Whoa! Super high spring bounce!",
     bumperBounce: "Boing! Jump over the ball!",
+    bumperSpeak: "Boing! Jump high over the obstacle!",
     monsterPopped: "Boom! Monster exploded!",
     monsterSideBump: "Oops! Jump on top of the monster!",
+    monsterNearAlert: "Watch out! Fluffy monster ahead — jump on its head!",
+    windAlert: "Wind gust! Hold steady and jump forward!",
+    idleAdviceSpeak: "Tip! Press Space to jump to the next star, or H for help!",
+    welcomeSpeak: "Welcome to Cloud Hopper! Move with the arrows and press Space to jump to the stars!",
     gateOpened: "Yay! Rainbow gate opened!",
     gateLocked: "Hop on the gold switch to open the gate!",
     starCollected: (count) => `Great job! Star ${count}`,
