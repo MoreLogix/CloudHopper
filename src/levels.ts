@@ -7,6 +7,7 @@ export interface MovingPlatformMotion {
   amplitudeY: number;
   speed: number;
   phase: number;
+  pattern?: "lissajous" | "horizontal" | "elevator" | "figure8";
 }
 
 export interface PlatformBox {
@@ -1608,14 +1609,34 @@ export class StarterLevel {
       const y = Math.max(-2.2, Math.min(14.5, prevY + stepY));
 
       const roll = Math.random();
-      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.22;
-      const isMoving: boolean = !isLast && !isSpring && roll >= 0.22 && roll < 0.44;
-      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.44 && roll < 0.68;
+      const isSpring: boolean = !isLast && !prevWasSpring && roll < 0.2;
+      const isMoving: boolean = !isLast && !isSpring && roll >= 0.2 && roll < 0.54;
+      const isSinking: boolean = !isLast && !isSpring && !isMoving && roll >= 0.54 && roll < 0.74;
       const color = isSpring
         ? 0xff9f1c
         : isMoving
           ? 0xffffff
           : palette[Math.floor(Math.random() * palette.length)];
+
+      const patterns: NonNullable<MovingPlatformMotion["pattern"]>[] = [
+        "horizontal",
+        "elevator",
+        "figure8",
+        "lissajous",
+      ];
+      const chosenPattern = patterns[Math.floor(Math.random() * patterns.length)];
+      const motionAmpX =
+        chosenPattern === "horizontal"
+          ? 1.9 + Math.random() * 1.35
+          : chosenPattern === "elevator"
+            ? 0.2 + Math.random() * 0.3
+            : 1.35 + Math.random() * 1.1;
+      const motionAmpY =
+        chosenPattern === "elevator"
+          ? 1.35 + Math.random() * 0.95
+          : chosenPattern === "horizontal"
+            ? 0.1 + Math.random() * 0.25
+            : 0.55 + Math.random() * 0.95;
 
       platforms.push({
         x,
@@ -1630,10 +1651,11 @@ export class StarterLevel {
           ? {
             baseX: x,
             baseY: y,
-            amplitudeX: 1.1 + Math.random() * 0.8,
-            amplitudeY: 0.25 + Math.random() * 0.85,
-            speed: 1.2 + Math.random() * 0.65,
+            amplitudeX: motionAmpX,
+            amplitudeY: motionAmpY,
+            speed: 1.05 + Math.random() * 1.05 + base.index * 0.08,
             phase: Math.random() * Math.PI * 2,
+            pattern: chosenPattern,
           }
           : undefined,
       });
@@ -1889,11 +1911,19 @@ export class StarterLevel {
         const prevX = plat.mesh.position.x;
         const prevY = plat.mesh.position.y;
 
-        const nextX =
-          plat.motion.baseX + Math.sin(elapsedSec * plat.motion.speed + plat.motion.phase) * plat.motion.amplitudeX;
-        const nextY =
-          plat.motion.baseY +
-          Math.cos(elapsedSec * plat.motion.speed * 1.4 + plat.motion.phase) * plat.motion.amplitudeY;
+        const tMotion = elapsedSec * plat.motion.speed + plat.motion.phase;
+        const pat = plat.motion.pattern ?? "lissajous";
+        const nextX = plat.motion.baseX + Math.sin(tMotion) * plat.motion.amplitudeX;
+        let nextY = plat.motion.baseY;
+        if (pat === "figure8") {
+          nextY += Math.sin(tMotion * 2) * plat.motion.amplitudeY;
+        } else if (pat === "elevator") {
+          nextY += Math.sin(tMotion) * plat.motion.amplitudeY;
+        } else if (pat === "horizontal") {
+          nextY += Math.cos(tMotion * 0.8) * plat.motion.amplitudeY;
+        } else {
+          nextY += Math.cos(tMotion * 1.4) * plat.motion.amplitudeY;
+        }
 
         plat.mesh.position.set(nextX, nextY, 0);
         plat.deltaX = nextX - prevX;

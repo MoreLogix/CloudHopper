@@ -7,9 +7,29 @@
 | **Written** | 2026-12-15 |
 | **Updated** | 2026-12-15 |
 | **Version** | `0.1.0` |
-| **Build** | `#24` (`2026-12-15T14:39:41.409Z`) |
+| **Build** | `#25` (`2026-12-15T14:40:45.212Z`) |
 | **Branch** | `main` |
-| **Git** | `41722ac` |
+| **Git** | `07861c9` |
+
+---
+
+## CH-0027: More Varied & Randomized Moving Platform Patterns [Closed]
+
+| Field | Value |
+| --- | --- |
+| **Ticket ID** | `CH-0027` |
+| **Status** | `Closed` |
+| **Severity** | `Low` |
+| **Component** | `levels` |
+| **Opened At** | `2026-12-15 16:40 (local)` |
+| **Opened In Version** | `0.1.0` (Build `#24`) |
+| **Opened Git SHA** | `07861c9` (`main`) |
+| **Closed At** | `2026-12-15 16:41 (local)` |
+| **Closed In Build** | `0.1.0` (Build `#25`) |
+| **Last Updated** | `2026-12-15 16:41 (local)` |
+
+- **Request:** Add more random moves of platforms.
+- **Resolution:** Increased moving platform frequency to `34%` in `generateRandomizedStage`, added 4 randomized motion patterns (`"horizontal"`, `"elevator"`, `"figure8"`, `"lissajous"`) with wider randomized amplitudes and speeds (`1.05–2.1+`), and updated `StarterLevel.update` to animate each pattern smoothly with zero allocations.
 
 ---
 
